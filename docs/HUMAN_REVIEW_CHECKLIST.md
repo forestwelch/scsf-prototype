@@ -98,12 +98,10 @@ pages and Studio navigation were inspected; no Sanity records were changed.
 
 ## What still needs to be prepared
 
-1. The `staging` dataset is seeded from published and draft production content
-   and connected to the stable staging URL above. Confirm access before the
-   session; do not run write-flow reviews against the production-connected
-   local app.
-2. Run `bun run seed:site-pages` against `staging` to review missing fixed-page
-   baselines. Apply only after confirming the target dataset and intended
-   effect.
-3. Schedule the two-editor session, capture screenshots, fix blockers, and
-   repeat the failed tasks. Then make a dated go/no-go decision for January.
+1. The site owner confirms access to the canonical staging preview, verifies
+   the dataset, and prepares disposable records for the write checks.
+2. Check the built-in pages and Website settings for missing staging fields.
+   Review any proposed backfill against staging drafts before applying it.
+3. The site owner completes the staging checks and reviews the production
+   release. After deployment, schedule the board members' independent
+   production walkthroughs. Capture screenshots and assign fixes.
