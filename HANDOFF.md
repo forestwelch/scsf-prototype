@@ -17,7 +17,7 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 | Task | Branch and worktree | Locked files |
 | --- | --- | --- |
-| STUDIO-07 | `task/STUDIO-07` · `.` | `sanity/structure.ts`, `sanity/components/CollapseFolders.tsx`, `sanity/components/collapse-folders-state.ts`, `tests/studio-collapse-folders.test.ts` |
+| STUDIO-05 | `task/STUDIO-05` · `../scsf-studio-05` | `components/ExitVisualPreview.tsx`, `sanity/lib/preview-actions.ts`, `visual-tests/home-spotlight.browser.ts` |
 
 ## Self-Serve Pickup Protocol (Read First)
 
@@ -62,15 +62,15 @@ Each task can be handed to any builder by ID. Take one at a time. The existing `
 - **Exact file lock.** `sanity/structure.ts`. Read `lib/website-pages.ts` for route-to-document IDs.
 - **Proof.** In staging, reach both editors without opening Website settings or finding a loose page row. Verify the FAQ collection, Coaches directory, and two distinct page-copy destinations. Check that **Edit this page** on `/faqs` and `/scsf-coaches` still resolves to the existing documents. Keep this click path as the focused regression.
 
-### STUDIO-04 · In review · Give Tests Passed page copy one editing home
+### STUDIO-04 · Ready · Review and stage the Tests Passed fix
 
 - **Start here.** The public menu's **Tests** item and **Tests Passed** child both use `/tests-passed`. The Studio builder adds page copy and tools at both levels. The page copy exists once, in `site-page-tests-passed`. Results are separate `testPassed` records.
 - **Change.** Keep **Tests** as the group. Inside **Tests → Tests Passed**, show **Tests Passed page text & links**, **All test records**, discipline filters, and **Upload a spreadsheet** once. Keep the other Tests submenu links and their order. Limit this deduplication to Tests and preserve the child pane IDs where possible.
-- **Exact file lock.** `sanity/structure.ts`. Read `lib/website-pages.ts` for the page ID.
+- **Exact file locks.** `sanity/structure.ts` and `tests/studio-structure.test.ts`. Read `lib/website-pages.ts` for the page ID.
 - **Proof.** In staging, count one reachable page-copy pane and one set of tools within **Tests**. Open the public page's **Edit this page** link and confirm it reaches the same `site-page-tests-passed` document. Check the public Tests menu and the registration and policy destinations. Keep this click path as the focused regression.
-- **Review finding.** The staging structure resolver produced one **Page text & links** item under **Tests Passed**. It produced **All test records**, **Skating Skills**, **Singles**, **Dance**, and **Upload a spreadsheet** in both **Tests** and **Tests Passed**. Finish STUDIO-04 by removing the parent tool rows, applying the requested page-copy label, and verifying the signed-in click path.
+- **Pickup.** The fix and regression are uncommitted in `~/scsf-studio-04` on `task/STUDIO-04-fix`, based on staging commit `5fb8142`. OpenCode reproduced the duplicate parent tools and missing child label. The fix passed six focused tests, all 31 unit tests, and lint. Review the two-file diff, align the indentation of the Tests group predicate, and confirm the regression covers submenu order. Run `bun run test`, then commit and push the fix with this handoff to `staging`. Verify CI and the Vercel preview. If `/studio` still redirects to Vercel sign-in, record the block and keep the signed-in click path open under EDITOR-01.
 
-### STUDIO-05 · Ready · Make Exit preview return to the published page
+### STUDIO-05 · Active · Make Exit preview return to the published page
 
 - **Start here.** `ExitVisualPreview` appears on a standalone draft page, outside the Presentation iframe. Its form submits `exitVisualPreview`, which calls `draftMode().disable()`. Reproduce on the canonical staging host to verify whether the request, cookie removal, or page refresh fails.
 - **Change.** Make the button return the current page to published content in one click, including on reload. Keep the button out of the iframe and preserve the existing authenticated preview entry flow.
@@ -84,14 +84,13 @@ Each task can be handed to any builder by ID. Take one at a time. The existing `
 - **Exact file locks.** `components/FooterEditorLinks.tsx`, `visual-tests/smoke.browser.ts` if stronger signed-out coverage is needed.
 - **Proof.** Signed in on staging, verify the two actions on Home and a non-home route and open both destinations. In a fresh signed-out session, confirm there are no editor links. The fixture smoke test already checks that the **Club editors** navigation is absent signed out.
 
-### STUDIO-07 · In review · Collapse previous Studio folders globally
+### STUDIO-07 · Ready · Collapse Studio folders while editing
 
-- **Start here.** Deep Studio paths such as **Pages → Tests → Tests Passed** leave every preceding folder column open, reducing the room available for the active pane. Sanity exposes a supported global layout-collapse state through `useStructureTool()`.
-- **Change.** Add a **Collapse previous folders** action to the Website editor's structure lists. It should collapse all preceding structure panes at once, keep the active pane usable, and provide an obvious **Show previous folders** action to restore the full path. Keep the state global so it works from Pages, Tests, and other nested folders without changing routes or content.
-- **Exact file locks.** `sanity/structure.ts`, `sanity/components/CollapseFolders.tsx`, `sanity/components/collapse-folders-state.ts`, and `tests/studio-collapse-folders.test.ts` (new focused regression).
-- **Proof.** Verify the action from a deep Tests path at 1440×900, confirm only the active pane remains expanded and the active content is still usable, restore the folders, and repeat the toggle from a Pages path. Cover the toggle labels and state transitions in the focused regression.
+- **Reported issue.** The editor's screenshot shows **Import Tests Passed** open alongside the **Website editor**, **Pages**, and **Tests** columns, with no visible collapse control. Confirm the behavior on the current staging deployment. The existing implementation opens a separate control pane from a structure list.
+- **Change.** Make **Collapse previous folders** and **Show previous folders** reachable while the editor or importer is open. Collapse the preceding columns so the active pane gains width. Restore the same folder path without leaving the active pane or losing work. Apply the control across nested Structure panes.
+- **Exact file locks.** `sanity/structure.ts`, `sanity/components/CollapseFolders.tsx`, `sanity/components/collapse-folders-state.ts`, and `tests/studio-collapse-folders.test.ts`. Start after STUDIO-04 integrates because both tasks edit `sanity/structure.ts`.
+- **Proof.** In signed-in staging at 1440×900, open **Pages → Tests → Tests Passed → Upload a spreadsheet** after STUDIO-04. Load a synthetic workbook and toggle the folders with the keyboard. Confirm the importer gains width, the selected file and parsed rows stay in place, and restoring the folders reopens the same path. Repeat from a page editor. Capture before and after screenshots in EDITOR-01.
 - **Local evidence.** `bun test tests/studio-collapse-folders.test.ts` passed 2 tests; `bun run lint` passed; `bun run build` passed; `bun run test:smoke` passed 3 checks; `bun run test` passed 25 unit tests and 94 browser checks with 23 expected skips; Impeccable changed-file detection returned no findings.
-- **Remaining verification.** Verify the 1440×900 Pages and Tests click paths in EDITOR-01. The action opens a dedicated control pane. Check that the intended editor stays usable under collapse and that an editor can reach the restore action after returning to their work.
 
 ### EDITOR-01 · Ready · Run the full staging editor suite
 
@@ -142,6 +141,8 @@ Use published content read-only and local fixtures for public-site acceptance. T
 | STUDIO-06 | `c5e4845` (branch `task/STUDIO-06`) | Applied the footer change from this commit to staging. The combined suite passed 29 unit tests and 94 browser checks, with 23 skips. The signed-out footer passed at mobile, tablet, and desktop widths. The signed-in footer links on Home and a second route remain open under EDITOR-01. |
 
 ## Staging readiness — 2026-11-29
+
+Staging `5fb8142` includes STUDIO-01 through STUDIO-04, STUDIO-06, and STUDIO-07. The STUDIO-04 correction above is pending. The superseded local branches for those six tasks and the remote STUDIO-01 and STUDIO-03 branches were removed after checking staging. STUDIO-05 is active in its own worktree. [Staging CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46320116572)
 
 The persistent [staging preview](https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app) uses the separate `staging` Sanity dataset. The preview requires Vercel sign-in. The tester verifies the dataset in Studio before starting EDITOR-01. A previous review recorded a failing Google Drive image URL in the production draft `hero-slide-1`. Use a disposable staging record if reproducing it.
 
