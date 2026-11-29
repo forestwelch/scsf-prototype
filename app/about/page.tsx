@@ -88,20 +88,27 @@ export default async function AboutPage() {
       </section>
     ),
     history: (
-      <section id="history">
+      <section id="history" className="max-w-[75ch]">
         <h2 className="text-3xl font-bold text-brand-charcoal mb-6">{pageCopy?.aboutHistoryHeading}</h2>
-        <div className="bg-white rounded-lg shadow-sm p-8 space-y-6">
+        <div className="bg-white rounded-lg shadow-sm p-5 sm:p-8">
           {(pageCopy?.aboutHistorySections ?? []).map((section) => (
-            <div key={section._key}>
+            <section key={section._key} className="not-first:mt-6 not-first:border-t not-first:border-gray-200 not-first:pt-6">
               <h3 className="text-xl font-semibold text-brand-charcoal mb-3">{section.title}</h3>
-              {section.paragraphs.map((paragraph, index) => (
-                <p key={index} className="text-gray-700 leading-relaxed [&:not(:first-of-type)]:mt-3">
-                  {paragraph.replaceAll('{venue}', venue).replaceAll('{vStreet}', vStreet)}
-                </p>
-              ))}
-            </div>
+              <div className="flex flex-col gap-3">
+                {section.paragraphs.map((paragraph, index) => (
+                  <p key={index} className="text-gray-700 leading-relaxed">
+                    {paragraph.replaceAll('{venue}', venue).replaceAll('{vStreet}', vStreet)}
+                  </p>
+                ))}
+                {section.photo && (
+                  <PagePhoto image={section.photo} marker={field?.(['aboutHistorySections', {_key: section._key}, 'photo'])} />
+                )}
+              </div>
+            </section>
           ))}
-          <p className="text-sm text-gray-500 italic pt-2">{pageCopy?.aboutHistoryCredit}</p>
+          {pageCopy?.aboutHistoryCredit && (
+            <p className="mt-6 border-t border-gray-200 pt-4 text-sm text-gray-600 italic">{pageCopy.aboutHistoryCredit}</p>
+          )}
         </div>
       </section>
     ),

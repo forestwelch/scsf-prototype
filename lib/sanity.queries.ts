@@ -228,9 +228,10 @@ export interface Page {
   content?: any[];
 }
 
-export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQuickLinks'>>, Partial<typeof aboutPageDefaults> {
+export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQuickLinks'>>, Partial<Omit<typeof aboutPageDefaults, 'aboutHistorySections'>> {
   aboutProgramsIntro?: string;
   aboutSections?: AboutPageSection[];
+  aboutHistorySections?: Array<(typeof aboutPageDefaults.aboutHistorySections)[number] & {photo?: SanityImage & {caption?: string}}>;
   cardGroups?: ContentCardGroups;
   featuredImage?: SanityImage & {caption?: string};
   homeQuickLinks?: Array<(typeof homePageDefaults.homeQuickLinks)[number] & {image?: SanityImage}>;
