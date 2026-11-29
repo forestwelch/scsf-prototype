@@ -1,19 +1,28 @@
 # Handoff
 
 ## GOAL
-Make the SCSF site easy to take over. Editors should find page content in Sanity and be able to change it from the website preview.
+Make the SCSF site easy to take over. Editors should find page content in Sanity and use click-to-edit from the website preview.
 
 ## DONE
-- `sanity/structure.ts`, `sanity/schemaTypes/`, and `lib/site-content-backfill.ts` organize pages and preserve existing content in new fields.
-- `sanity/presentation.ts`, `sanity/lib/`, and `app/api/draft-mode/enable/route.ts` enable signed-in Visual Editing. Home and Membership click-to-edit worked locally.
-- `components/ContentCards.tsx`, `components/FeaturedPageImage.tsx`, and page templates support reusable cards, page photos, and movable About sections. Studio has an image library.
-- `components/HeaderNav.tsx` fixes the mobile menu and desktop overflow. `visual-tests/`, `.githooks/`, and `.github/workflows/regression.yml` run fixture-based checks.
-- Localhost runs from `~/Projects/scsf-prototype` with its original ignored `.env.local`. Lint passed, with 11 unit and 41 browser tests passing.
+- Local `main` has release candidate `e1b0818`. Sanity’s page structure, Visual Editing, image library, and reusable cards work locally.
+- `components/HeaderNav.tsx` fixes the mobile menu. Lint, 11 unit tests, 41 browser tests, and the 94-route content audit passed.
+- GitHub account `forestwelch` has push access. GitHub records a successful Vercel Production deployment of remote `main` at `26d8df3`. The Git integration can deploy without the Vercel CLI.
+- 2026-11-28: pushed `e1b0818` to `review/scsf-editor`. Vercel Preview deployed that exact commit at `https://scsf-prototype-r6y56vxby-forests-projects-99e1a069.vercel.app` (deployment `7SyXTyhbDhPyzosyhXeBq4Ab4oF5`).
+- Read-only preview smoke test passed: Home and Membership render, mobile menu opens, no editor links signed out, no page errors. Signed in via Zen, "Website editor"/"Edit this page" appear; "Edit visually" does not. Membership Categories focuses `membershipCategoriesTitle`; Home Latest News fields hold the expected values but have no auto-focus. Preview host added to Sanity CORS with credentials. No content was changed.
 
-## BROKEN / UNFINISHED
-- The site code has yet to be deployed from this checkout. GitHub CI and authenticated Visual Editing on a deployed preview are unverified.
-- Home slide `hero-slide-1` has used a Google Drive viewer URL in its draft. The preview can load, but that URL does not render a photo. Select a real image in Studio.
-- Some built-in page sections still have fixed layouts. The browser suite checks representative templates and uses fixture content.
+## REVIEW FLOW (preview vs production)
+- A Vercel Preview runs the **candidate commit** but reads the **production Sanity dataset**. It tests unreleased code against real content; it is not the same as the live production site (older commit) and not a staging write test. Keep every preview check read-only.
+- Push the candidate to a non-production branch; find the URL via GitHub's Vercel commit status/deployment records. Use the existing browser session if Vercel Deployment Protection asks for login.
+- If Studio shows "Connect this studio to your project", add the preview URL as a Sanity CORS origin with credentials (or Add development host). This is a host allowlist, not a second Studio or dataset.
+- When reusing Zen cookies in headless Chromium, copy `cookies.sqlite`, preserve `SameSite=None` on `sanitySession`, and strip the leading dot from cookie domains. Use the signed-in Zen browser itself for any UI check that must reflect the real session.
 
 ## NEXT STEP
-Open `docs/HUMAN_REVIEW_CHECKLIST.md` and run the signed-in Home and Membership review on a deployment preview before releasing.
+1. Run `git status --short --branch` and `gh auth status` in `~/Projects/scsf-prototype` before any new push.
+2. Decide whether to ship `e1b0818` to production (only on explicit request) or fix the two review gaps first: Latest News pane auto-focus and the missing Viewer token for "Edit visually".
+3. Staging write-flow and human editor testing remain separate: needs a non-production dataset and board-member feedback. See `BACKLOG.md` and `docs/HUMAN_REVIEW_CHECKLIST.md`.
+
+## BROKEN / UNFINISHED
+- Preview Studio has no Viewer token, so "Edit visually" is absent for signed-in editors.
+- Home's "Homepage text & links" pane does not auto-focus the Latest News fields (Membership Categories does focus `membershipCategoriesTitle`).
+- `docs/HUMAN_REVIEW_CHECKLIST.md` is the separate staging write-flow and usability review. A staging dataset and board-member feedback are needed for that review. They do not block the read-only technical check above.
+- The draft for Home slide `hero-slide-1` has used a Google Drive viewer link that cannot render as a photo.
