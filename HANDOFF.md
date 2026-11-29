@@ -1,6 +1,6 @@
 # SCSF parallel handoff
 
-Read [AGENTS.md](AGENTS.md), [PRODUCT.md](PRODUCT.md), and [DESIGN.md](DESIGN.md) before claiming work. This board tracks assignments, exact file locks, and verification. [BACKLOG.md](BACKLOG.md) tracks the club's project priorities.
+Read [AGENTS.md](AGENTS.md) and the assigned task. This board tracks assignments, exact file locks, and verification. [BACKLOG.md](BACKLOG.md) tracks project priorities.
 
 ## Shared design and architecture locks
 
@@ -13,40 +13,18 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 | Dependencies and verification | `package.json`, `bun.lock`, `skills-lock.json`, rule files, shared Playwright config and fixtures, screenshot baselines, and CI. Review intentional screenshot changes on macOS before accepting them. |
 | Sanity and deployment | Keep checks against the production dataset read-only, including localhost and Vercel Previews that point to it. Coordinate test writes by dataset and record ID. Use disposable staging records and get approval before destructive actions. |
 
-## Active agent lanes and file locks
+## Active task and file locks
 
-Select the lane for the running model. The **Locked files** column is the current write grant. Codex Low is retired; OpenCode is the sole implementation lane. Antigravity remains in the record for completed work.
-
-| Lane | Model | Owns by default | Active task and worktree | Locked files |
-| --- | --- | --- | --- | --- |
-| Codex High | GPT-6.2 Sol, high | Coordination, release approval, architecture, and Sanity contract review. No routine feature coding, UI polish, or Playwright work. | **Available** · None | None |
-| OpenCode | `opencode/deepseek-v4.1-flash-free` / `openrouter/free` | All implementation, interactive pages, UI polish, scoped feature work, content checks, and Playwright tests. | Available | None |
+| Task | Branch and worktree | Locked files |
+| --- | --- | --- |
+| None | None | None |
 
 ## Self-Serve Pickup Protocol (Read First)
 
-When told to pick up your next task, execute this exact sequence without scanning unrelated files:
-
-1. **Identify Your Lane & Claim One `Ready` Task:**
-   - Check the **Idea and critique backlog** for the highest-priority Ready task in your lane. Take `P0` before `P1` before `P2`. Break ties by row order.
-   - Skip any `Blocked` or `Active` tasks. If no `Ready` task exists for your lane, stop immediately and report `"No Ready tasks in my lane."`
-   - Update `HANDOFF.md` immediately: set your lane's **Active task and worktree** and **Locked files**, and change the backlog row status from `Ready` to `Active`.
-
-2. **Isolate & Respect File Locks:**
-   - Work in a dedicated git branch and worktree using `codex-high/` or `opencode/` followed by the task slug (Codex Low and `codex-low/` are retired). Pick an unused local port if starting a dev server.
-   - **Hard Lock Rule:** Only create or modify paths in your task's **Exact file locks**, plus `HANDOFF.md` for status updates. Shared paths also require the agreement described above. Never touch files locked by another lane.
-
-3. **Execute with Minimal Context:**
-   - Read only `AGENTS.md`, `DESIGN.md`, `PRODUCT.md`, and the specific files in your **Exact file locks**. Do not crawl the repository.
-   - Use the applicable Impeccable, shadcn, and pstack workflows listed in AGENTS.md.
-
-4. **Run the Targeted Verification Gate:**
-   - Run `bun run lint` and `bun run test:smoke` (plus your task's new `*.browser.ts` spec) across `375x812`, `768x1024`, and `1440x900`.
-   - Only claim or update PNG screenshot baselines if your task explicitly requires an intentional visual change.
-
-5. **Close Out & Update `HANDOFF.md`:**
-   - Execute the claimed task end-to-end in one run: claim → implement → test → commit → mark `Done`. Do not stop after claiming or after any partial step.
-   - Commit your work to your task branch.
-   - Update `HANDOFF.md`: move the task to **Done** (with branch/commit hash, changed files, and exact test results), set your lane back to `Available` / `None`, and stop.
+1. **Claim one task.** Use the ID the maintainer gives you, regardless of your tool or model. If asked for the next task, take the first Ready Studio task in queue order. With that queue complete, take a Ready backlog task in priority and row order. Record the task ID, branch, and exact file locks above. Set the task to Active.
+2. **Make the smallest fix.** Start a `task/<id>` branch from current `main` in a worktree. For a verification-only task, use the existing staging deployment. Read the task, its listed files, and its named read-only references. Add a lock before changing an unlisted file. Use the existing UI and test tools. Keep production Sanity checks read-only.
+3. **Prove the task on staging.** Run its focused regression, `bun run lint`, and `bun run test`. Push task code changes to `staging` for verification on the [canonical staging preview](https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app). Sign in with an authorized test session and confirm the Studio dataset is `staging` before writes. Use unique `QA TEST ONLY <task ID>` records, spreadsheets, and links. Track their IDs and remove only those items. If verification is blocked, record the exact blocker and leave the task open.
+4. **Ship and close.** After the task passes staging, promote its verified changes to `main`. Check that the promotion contains only the intended release changes. Wait for CI and the Vercel Production deployment, then smoke-check the affected path read-only. Record the commit, deployment, and test evidence here, mark Done, and clear the active lock. Verification-only tasks record their results in this handoff without an app change.
 
 ## Production audit
 
@@ -58,18 +36,71 @@ On 2026-11-29, GitHub and Vercel confirmed that `6eb9781` contains PUBLIC-01 thr
 - Impeccable and axe found contrast issues. At default text size, the seven audited public routes had no horizontal overflow at widths 320, 375, 768, and 1440 px. A 200% root font-size check at 320 px exposed overflow, especially in Membership, Announcements, Resources, and Programs. Doctor reported no automatic repairs. Its optional entries were compacting DESIGN.md and installing the Impeccable design hook.
 - The release check covered signed-out production and automated fixtures. Owner staging write checks and the two board walkthroughs are open. The protected staging preview requires Vercel sign-in. Club cutover readiness is tracked separately in [BACKLOG.md](BACKLOG.md).
 
+## Studio queue
+
+Each task can be handed to any builder by ID. Take one at a time. The existing `bun run test` uses an isolated fixture server, so run the signed-in staging cases as well.
+
+### STUDIO-01 · Ready · P0 · Unblock Tests Passed imports
+
+- **Reproduce first.** In staging Studio, open **Pages → Tests → Tests Passed → Upload a spreadsheet** and load a valid two-row workbook with **Skater** and **Test Name** headers. The editor reports a plain text field and cannot import after rows load. Record whether **Import** stays disabled or whether clicking it fails to save. Use a synthetic workbook and record the browser.
+- **Start here.** The importer passes `type="month"` to Sanity UI's `TextInput` and initializes `batchDate` to an empty string. That is the code's requested control type. The observed UI is a plain field. The button requires at least one selected row, a value matching the `YYYY-MM` pattern, and no import in progress. If clicking fails after the button enables, trace the transaction and report its actual error before choosing a fix.
+- **Change.** Use two labeled Sanity selects, **Month** with full month names and **Year** with the current year first and past years through 1900. Start with both blank. Show what is needed before **Import** can be used. Enable it after a valid month and year are selected with at least one included row, and clear both on **Start over**. Fix the reproduced import blocker in the same task. Keep the saved `testPassed.passedDate` format `YYYY-MM`, existing record IDs, and separate upload timestamp.
+- **Exact file locks.** `sanity/tools/importTestsPassed/ImportTestsPassedTool.tsx`, `sanity/tools/importTestsPassed/batch-date.ts` and `tests/import-tests-passed-date.test.ts` (new if needed for the focused regression).
+- **Proof.** Confirm neither select alone enables import. Select January of a prior year, exclude one row, and click **Import**. Check the success count, the exact saved `YYYY-01`, and the public year and month in `/tests-passed`. Reimport once to confirm the same record ID, then remove that record. Cover January, December, and missing selections in the focused regression. Keep the task open if the staging write is still blocked.
+
+### STUDIO-02 · Ready · Fix the spreadsheet picker and its initial state
+
+- **Start here.** The same importer renders an unstyled file input. Its critical card is gated by `parseError`, which starts as null. Reproduce the reported initial error in a fresh staging tab before changing the error handling.
+- **Change.** Use one neutral Sanity-style **Choose spreadsheet** control with visible keyboard focus, accepted file types, and a selected filename. Show parse feedback after an attempted bad selection. Make cancel, valid replacement, and **Start over** leave the expected clean state. A failed parse must clear the rows from the previous workbook.
+- **Exact file lock.** `sanity/tools/importTestsPassed/ImportTestsPassedTool.tsx`. Read `sanity/tools/importTestsPassed/parse.ts` for file rules. Change parsing only if the reproduction points there and the lock is expanded.
+- **Proof.** In signed-in staging, open the pane, tab to the chooser and cancel, select a workbook with wrong headers, replace it with a valid one, then reset and select the same valid file again. Confirm a neutral open/reset, one actionable error for the invalid file, and preview rows for the valid file. Keep these cases as the focused UI regression.
+
+### STUDIO-03 · Ready · Put FAQs and Coaches under their related pages
+
+- **Start here.** `sanity/structure.ts` mirrors the public menu and appends unmatched built-in routes as loose entries. **Website settings** edits one shared contact, social, and analytics document. FAQs page copy and FAQ records are separate. The Coaches listing draws from one shared `coach` collection. The existing About menu link points to `/resources#coaches`, while the standalone page at `/scsf-coaches` has its own page copy.
+- **Change.** Put **FAQs** under **Pages → About** with page copy and **Questions & answers** together. Use the existing **About → SCSF Coaches** item as the home for coach records and clearly distinguish any available Resources section copy from standalone Coaches page copy. Keep the same public URLs, menu destinations, documents, field IDs, and fallback **All built-in pages** index.
+- **Exact file lock.** `sanity/structure.ts`. Read `lib/website-pages.ts` for route-to-document IDs.
+- **Proof.** In staging, reach both editors without opening Website settings or finding a loose page row. Verify the FAQ collection, Coaches directory, and two distinct page-copy destinations. Check that **Edit this page** on `/faqs` and `/scsf-coaches` still resolves to the existing documents. Keep this click path as the focused regression.
+
+### STUDIO-04 · Ready · Give Tests Passed page copy one editing home
+
+- **Start here.** The public menu's **Tests** item and **Tests Passed** child both use `/tests-passed`. The Studio builder adds page copy and tools at both levels. The page copy exists once, in `site-page-tests-passed`. Results are separate `testPassed` records.
+- **Change.** Keep **Tests** as the group. Inside **Tests → Tests Passed**, show **Tests Passed page text & links**, **All test records**, discipline filters, and **Upload a spreadsheet** once. Keep the other Tests submenu links and their order. Limit this deduplication to Tests and preserve the child pane IDs where possible.
+- **Exact file lock.** `sanity/structure.ts`. Read `lib/website-pages.ts` for the page ID.
+- **Proof.** In staging, count one reachable page-copy pane and one set of tools within **Tests**. Open the public page's **Edit this page** link and confirm it reaches the same `site-page-tests-passed` document. Check the public Tests menu and the registration and policy destinations. Keep this click path as the focused regression.
+
+### STUDIO-05 · Ready · Make Exit preview return to the published page
+
+- **Start here.** `ExitVisualPreview` appears on a standalone draft page, outside the Presentation iframe. Its form submits `exitVisualPreview`, which calls `draftMode().disable()`. Reproduce on the canonical staging host to verify whether the request, cookie removal, or page refresh fails.
+- **Change.** Make the button return the current page to published content in one click, including on reload. Keep the button out of the iframe and preserve the existing authenticated preview entry flow.
+- **Exact file locks.** `components/ExitVisualPreview.tsx`, `sanity/lib/preview-actions.ts`, `visual-tests/home-spotlight.browser.ts`. Read `app/layout.tsx` and `sanity/presentation.ts` only if needed to trace where the button or preview opens.
+- **Proof.** Extend the fixture browser test that sees **Skate with us (draft)**. Click **Exit preview**, confirm **Skate with us** is published, and reload to prove draft mode stayed off. Use a disposable staging page with distinct published and draft text to repeat the actual standalone flow.
+
+### STUDIO-06 · Ready · Simplify the signed-in footer links
+
+- **Start here.** `FooterEditorLinks` checks the Sanity session, then shows **Website editor**, **Edit this page**, and, when available, **Edit visually**.
+- **Change.** Remove **Website editor** from the footer. Keep **Edit this page** for editing fields and **Edit visually** for opening the current page in Presentation when available. Preserve the sign-in check and existing destinations.
+- **Exact file locks.** `components/FooterEditorLinks.tsx`, `visual-tests/smoke.browser.ts` if stronger signed-out coverage is needed.
+- **Proof.** Signed in on staging, verify the two actions on Home and a non-home route and open both destinations. In a fresh signed-out session, confirm there are no editor links. The fixture smoke test already checks that the **Club editors** navigation is absent signed out.
+
+### EDITOR-01 · Ready · Run the full staging editor suite
+
+- **Goal.** Run once the Studio fixes have reached staging for final acceptance. This task can also be picked explicitly for a baseline run beforehand. Run the full `bun run test` fixture suite. Then run `NEXT_PUBLIC_SANITY_DATASET=staging bun run audit:site-parity https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app`. The parity script needs access to the site. If Vercel sign-in blocks the CLI, run it against a local app explicitly configured for the staging dataset and record that target.
+- **Live suite.** Use the cases in [Human editor review](docs/HUMAN_REVIEW_CHECKLIST.md). Cover signed-in editor shortcuts, preview and exit, publishing and undo, announcement and event lifecycle, and a custom page with photo reuse or PDF/embed, submenu link, duplicate, unpublish, and delete. Also cover importing a synthetic Tests Passed workbook, verifying its public month, reimporting without duplicates, editing a test record, and deleting the test records. Check a clean browser for each publish/unpublish result and honor the current cache window. Read the Board and navigation entries without editing real records.
+- **Exact file lock.** `HANDOFF.md` for the run log. Use staging records only for live writes. If a case fails, record the exact steps, result, and task ID or proposed follow-up. Keep the suite open until failed or blocked cases are resolved or explicitly deferred.
+- **Evidence.** Record the tested staging deployment, dataset, result by case, record IDs, and cleanup. Confirm the disposable pages, test records, and menu links are gone. The two independent production walkthroughs in EDITOR-02 are still a separate read-only review.
+
 ## Idea and critique backlog
 
 Use published content read-only and local fixtures for public-site acceptance. The shared lock rules above apply when claiming these paths.
 
-| ID | Lane and status | Routes and proposed change | Exact file locks | Acceptance checks |
+| ID | Role and status | Routes and proposed change | Exact file locks | Acceptance checks |
 | --- | --- | --- | --- | --- |
-| AUDIT-01 | OpenCode · Ready · P1 | Make announcement dates and year groups consistent across server and browser time zones. Keep keyboard focus in the search box when clearing a query. | `app/announcements/AnnouncementsList.tsx`, `visual-tests/announcement-list.browser.ts` | Use a fixture near a date or year boundary. Check stable dates and year groups in UTC, Los Angeles, and Tokyo, with no hydration errors. Check that both clear buttons restore focus and that search still filters and resets at all three viewports. |
-| AUDIT-02 | OpenCode · Ready · P1 | Restore readable contrast for yellow-on-blue header and footer text, the orange Home news link on off-white, and the Announcements post count. | `components/Header.tsx`, `components/Footer.tsx`, `app/page.tsx`, `app/announcements/page.tsx`, `visual-tests/site.browser.ts` | Measure at least 4.5:1 for the affected text in normal, hover, and focus states. Keep the existing brand palette. Run the full visual suite and request locks for any intentional baseline updates. |
-| AUDIT-03 | OpenCode · Ready · P1 | Fix text resizing overflow on Membership, Announcements, Resources, and Programs. | `app/membership/MembershipCategories.tsx`, `app/announcements/AnnouncementsList.tsx`, `app/resources/page.tsx`, `app/programs/page.tsx`, `visual-tests/membership-categories.browser.ts`, `visual-tests/announcement-list.browser.ts`, `visual-tests/resources-jump-links.browser.ts`, `visual-tests/site.browser.ts` | At 320 px and 200% root font size, keep membership prices, search, and jump links readable and operable without page overflow. Recheck the About and Events minor overflow and request any additional locks before editing shared files. |
-| EDITOR-01 | Site owner · Ready · P1 | Run the [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) write cases on the canonical staging preview. | None (human review only) | Confirm the Studio dataset is `staging`. Run photo reuse, publish and unpublish, undo, submenu moves, and deletion on disposable `QA TEST ONLY` records. Record results and remove the disposable records. |
-| EDITOR-02 | OpenCode · Ready · P1 | Collect independent read-only production walkthroughs from two board members using the [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md). | None until review identifies a fix | Record how each reviewer finds the intended page and field, how long it takes, where help is needed, and any issues. |
-| AUDIT-04 | OpenCode · Ready · P2 | Fix the skipped heading level in About’s Programs section. Keep the About Mission prose at a readable desktop line length. | `app/about/page.tsx`, `visual-tests/about-history.browser.ts` | Check that Programs links use the level immediately below their section heading. Review 375, 768, and 1440 px layouts. Request locks for any intentional baseline updates. |
+| AUDIT-01 | Builder · Ready · P1 | Make announcement dates and year groups consistent across server and browser time zones. Keep keyboard focus in the search box when clearing a query. | `app/announcements/AnnouncementsList.tsx`, `visual-tests/announcement-list.browser.ts` | Use a fixture near a date or year boundary. Check stable dates and year groups in UTC, Los Angeles, and Tokyo, with no hydration errors. Check that both clear buttons restore focus and that search still filters and resets at all three viewports. |
+| AUDIT-02 | Builder · Ready · P1 | Restore readable contrast for yellow-on-blue header and footer text, the orange Home news link on off-white, and the Announcements post count. | `components/Header.tsx`, `components/Footer.tsx`, `app/page.tsx`, `app/announcements/page.tsx`, `visual-tests/site.browser.ts` | Measure at least 4.5:1 for the affected text in normal, hover, and focus states. Keep the existing brand palette. Run the full visual suite and request locks for any intentional baseline updates. |
+| AUDIT-03 | Builder · Ready · P1 | Fix text resizing overflow on Membership, Announcements, Resources, and Programs. | `app/membership/MembershipCategories.tsx`, `app/announcements/AnnouncementsList.tsx`, `app/resources/page.tsx`, `app/programs/page.tsx`, `visual-tests/membership-categories.browser.ts`, `visual-tests/announcement-list.browser.ts`, `visual-tests/resources-jump-links.browser.ts`, `visual-tests/site.browser.ts` | At 320 px and 200% root font size, keep membership prices, search, and jump links readable and operable without page overflow. Recheck the About and Events minor overflow and request any additional locks before editing shared files. |
+| EDITOR-02 | Builder · Ready · P1 | Collect independent read-only production walkthroughs from two board members using the [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md). | None until review identifies a fix | Record how each reviewer finds the intended page and field, how long it takes, where help is needed, and any issues. |
+| AUDIT-04 | Builder · Ready · P2 | Fix the skipped heading level in About’s Programs section. Keep the About Mission prose at a readable desktop line length. | `app/about/page.tsx`, `visual-tests/about-history.browser.ts` | Check that Programs links use the level immediately below their section heading. Review 375, 768, and 1440 px layouts. Request locks for any intentional baseline updates. |
 
 ## Verification gate
 
@@ -89,10 +120,10 @@ Use published content read-only and local fixtures for public-site acceptance. T
 | PUBLIC-04 | `2e3458f` | Shareable event type view and past events links. |
 | PUBLIC-05 | `d27347f`, `b09cda2` | Announcement titles, excerpts, and search controls on narrow screens. |
 | PUBLIC-06 | `9b8dbfe` | Resource jump links, touch targets, and sticky-header offsets. |
-| EDITOR-PREP | [PR #1](https://github.com/forestwelch/scsf-prototype/pull/1), [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) | Editor improvements deployed. The site owner handles staging write checks. Board members use production for read-only walkthroughs. |
+| EDITOR-PREP | [PR #1](https://github.com/forestwelch/scsf-prototype/pull/1), [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) | Editor improvements deployed. Staging write checks and board walkthroughs were prepared. EDITOR-01 tracks the staging suite. Board members use production for read-only walkthroughs. |
 
 ## Staging readiness — 2026-11-29
 
-The persistent [staging preview](https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app) uses the separate `staging` Sanity dataset. The preview requires Vercel sign-in. The owner verifies the dataset in Studio before starting EDITOR-01. A previous review recorded a failing Google Drive image URL in the production draft `hero-slide-1`. Use a disposable staging record if reproducing it.
+The persistent [staging preview](https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app) uses the separate `staging` Sanity dataset. The preview requires Vercel sign-in. The tester verifies the dataset in Studio before starting EDITOR-01. A previous review recorded a failing Google Drive image URL in the production draft `hero-slide-1`. Use a disposable staging record if reproducing it.
 
 The [handoff before this audit](https://github.com/forestwelch/scsf-prototype/blob/6eb9781a5b576861e8cab9eee1e631a91327939d/HANDOFF.md) preserves past task locks, exact test runs, editor verification, staging setup, and reviewer prep.
