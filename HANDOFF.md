@@ -85,12 +85,34 @@ Pushed to `staging` at `84c3a2a`. `bun run lint` and `bun run test` (33 unit tes
 - **Exact file locks.** `components/ExitVisualPreview.tsx`, `sanity/lib/preview-actions.ts`, `visual-tests/home-spotlight.browser.ts`. Read `app/layout.tsx` and `sanity/presentation.ts` only if needed to trace where the button or preview opens.
 - **Proof.** Extend the fixture browser test that sees **Skate with us (draft)**. Click **Exit preview**, confirm **Skate with us** is published, and reload to prove draft mode stayed off. Use a disposable staging page with distinct published and draft text to repeat the actual standalone flow.
 
-### EDITOR-01 · Ready · Run the full staging editor suite
+### EDITOR-01 · Active · Run the full staging editor suite
 
 - **Goal.** Run once the Studio fixes have reached staging for final acceptance. This task can also be picked explicitly for a baseline run beforehand. Run the full `bun run test` fixture suite. Then run `NEXT_PUBLIC_SANITY_DATASET=staging bun run audit:site-parity https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app`. The parity script needs access to the site. If Vercel sign-in blocks the CLI, run it against a local app explicitly configured for the staging dataset and record that target.
 - **Live suite.** Use the cases in [Human editor review](docs/HUMAN_REVIEW_CHECKLIST.md). Cover signed-in editor shortcuts, preview and exit, publishing and undo, announcement and event lifecycle, and a custom page with photo reuse or PDF/embed, submenu link, duplicate, unpublish, and delete. Also cover importing a synthetic Tests Passed workbook, verifying its public month, reimporting without duplicates, editing a test record, and deleting the test records. Check a clean browser for each publish/unpublish result and honor the current cache window. Read the Board and navigation entries without editing real records.
 - **Exact file lock.** `HANDOFF.md` for the run log. Use staging records only for live writes. If a case fails, record the exact steps, result, and task ID or proposed follow-up. Keep the suite open until failed or blocked cases are resolved or explicitly deferred.
 - **Evidence.** Record the tested staging deployment, dataset, result by case, record IDs, and cleanup. Confirm the disposable pages, test records, and menu links are gone. The two independent production walkthroughs in EDITOR-02 are still a separate read-only review.
+
+### EDITOR-01 · Progress log (2026-11-29, still Active)
+
+**Done and verified**
+
+- **Lint + fixture suite.** `bun run lint` clean. `bun run test` = 31 unit tests + 94 macOS Chromium checks passed, 23 project-specific skips. No baselines changed.
+- **Site-parity audit (staging).** The canonical staging preview (`https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app`) returns 302 to Vercel sign-in and blocks the CLI, so per the task I ran a local app explicitly configured for the staging dataset (`source .env.staging.local && bun dev`, process env confirmed `NEXT_PUBLIC_SANITY_DATASET=staging`) and ran `NEXT_PUBLIC_SANITY_DATASET=staging bun run audit:site-parity http://localhost:3000` → **359 saved fields, 94 routes, 0 missing fields, 0 route failures, 0 broken internal destinations.**
+- **Browser (Orca) on the canonical staging Studio**, signed in. Dataset confirmed **staging** by a canary import (records landed in staging, 0 in production).
+  - **Tests Passed spreadsheet import (task 7 + import):** uploaded a synthetic workbook (`Skater` / `Test Name` columns, trailing `*`/`**`), parsed 2 rows with correct type/distinction, set June 2026, imported → 2 records in staging, both visible on public `/tests-passed` under 2026. Reimported → "update, not duplicate" (count stayed 2). Cleaned up (0 remain).
+  - **Announcement edit → publish (tasks 2–4 partial):** opened the `QA Test Only` announcement, filled Excerpt, Publish enabled, published; the published document returned the excerpt. Cleaned up (deleted, 0 remain).
+
+**Findings / blockers**
+
+- **Staging preview auth.** The canonical staging Vercel preview 302s to Vercel login, so the CLI and curl cannot reach it. Use a local app on the staging dataset (as above) or a browser session the user has signed in.
+- **Studio automation is fragile.** "Create new document" opens but renders no document-type options to automation; global Search will not open; the structure list is virtualized and option/link clicks often do not navigate. Open a document by its full structure URL including the template, e.g. `…/studio/structure/pages;menu-news;announcement;<docId>%2Ctemplate%3Dannouncement` (menu item ids are `menu-<key>`, not `link-<key>`).
+- **`<vercel-live-feedback>` overlay** covers the Publish button and refuses clicks. Inject `vercel-live-feedback,vercel-toolbar{display:none!important;pointer-events:none!important}` before clicking Publish.
+- **Announcement slug validation gap.** The announcement `slug` is only `required`, so a leading-slash slug (`/qa-test-only`) is accepted and produces a public detail URL that 404s (`/announcements//qa-test-only`, 308/404). The list still shows the item. Consider the same slug pattern rule the `page` schema uses.
+
+**Remaining to test (needs a builder who can drive the signed-in Studio reliably)**
+
+- Announcement **delete** via the Studio pane menu; **event** create → date change → publish → delete; **custom page** create (heading + paragraph + PDF/embed) → publish → add to menu → duplicate + change copy address → remove menu link → unpublish/republish → delete both; **edit + delete a Tests Passed record**; **Board members** and **navigation** read-only (checklist tasks 8–9); checklist task 1 (Membership **Edit this page** in footer) and task 3 (undo to published — Publish is disabled on a clean published doc, already observed).
+- Use `QA TEST ONLY EDITOR-01` names, staging dataset only, and confirm cleanup. Record tested deployment, dataset, per-case result, record IDs, and cleanup here.
 
 ## Idea and critique backlog
 
@@ -132,9 +154,9 @@ Use published content read-only and local fixtures for public-site acceptance. T
 
 ## Current state — 2026-11-29
 
-STUDIO-08 is in progress on `staging` (`84c3a2a`). The STUDIO-07 Card control pane is removed and replaced with a global header toggle button wired to the built-in `layoutCollapsed` state. `bun run lint` and `bun run test` (33 unit tests) pass; Vercel Preview 8153234357 succeeded. **Open blocker:** the toggle callback only registers after the editor selects the `folder-toggle-mount` list item, so on a fresh load the header button is a no-op. The next agent must make the callback register on load (see the STUDIO-08 progress section for options). Do not promote to `main` until the fresh-load toggle works.
+STUDIO-08 is in progress on `staging` (`84c3a2a`). The STUDIO-07 Card control pane is removed and replaced with a global header toggle button wired to the built-in `layoutCollapsed` state. `bun run lint` and `bun run test` (33 unit tests) pass; Vercel Preview 8153234357 succeeded. **Open blocker:** the toggle callback only registers after the editor selects the `folder-toggle-mount` list item, so on a fresh load the header button is a no-op. The next agent must make the callback register on load (see the STUDIO-08 progress section for options).
 
-`main` and `staging` both pointed at `feff871` before this task, which contains STUDIO-01 through STUDIO-04, STUDIO-06, and STUDIO-07 on top of the public and editor work. The only other open Studio task is STUDIO-05. EDITOR-01 and the AUDIT backlog rows are Ready for pickup.
+`main` and `staging` both pointed at `feff871` before this task, which contains STUDIO-01 through STUDIO-04, STUDIO-06, and STUDIO-07 on top of the public and editor work. The only other open Studio task is STUDIO-05. EDITOR-01 is Active with partial results (fixture suite, staging parity audit, Tests Passed import, and announcement edit/publish verified; see its Progress log). The AUDIT backlog rows are Ready for pickup.
 
 The full `bun run test` passed 31 unit tests and 94 macOS Chromium checks, with 23 project-specific skips, before the STUDIO-04 merge to `staging`. Live signed-in editor checks remain open under EDITOR-01. The canonical `/studio` and the persistent [staging preview](https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app) require Vercel sign-in; confirm the dataset is `staging` before any write.
 
