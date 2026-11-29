@@ -76,6 +76,22 @@ const documents = [
     eventType: 'gala', startDate: '2099-03-15T20:00:00Z', isFeatured: true, location: 'Yerba Buena Ice Skating Center',
     description: [block('Join us for a performance from our club skaters.')],
   },
+  {
+    _id: 'event-test-session', _type: 'event', title: 'Spring test session', slug: {current: 'spring-test-session'},
+    eventType: 'testSession', startDate: '2099-04-10T17:00:00Z', location: 'Yerba Buena Ice Skating Center',
+    description: [block('Register for the spring US Figure Skating test session.')],
+  },
+  {
+    _id: 'event-past-competition', _type: 'event', title: 'Skate San Francisco 2025', slug: {current: 'skate-san-francisco-2025'},
+    eventType: 'competition', startDate: '2025-08-22T21:42:00Z',
+    location: 'Yerba Buena Ice Skating Center, 750 Folsom St., San Francisco, CA',
+    description: [block('Results from our annual competition are available.')],
+  },
+  {
+    _id: 'event-past-test-session', _type: 'event', title: 'Fall test session', slug: {current: 'fall-test-session'},
+    eventType: 'testSession', startDate: '2025-11-08T18:00:00Z', location: 'Yerba Buena Ice Skating Center',
+    description: [block('The fall test session welcomed skaters from across the Bay Area.')],
+  },
   {_id: 'membership', _type: 'membershipCategory', name: 'Full membership', price: '$135', features: ['Club events', 'Testing']},
   {_id: 'faq', _type: 'faq', question: 'How do I join?', answer: 'Visit the membership page to get started.', category: 'Membership', order: 1},
   {_id: 'board', _type: 'boardMember', name: 'Board Member', role: 'President', order: 1},

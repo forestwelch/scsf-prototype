@@ -22,25 +22,20 @@ editor workflow/discoverability, then net-new features.
   pages and shared components. For each visible item, find its Sanity field,
   check that the field contains the displayed value, and verify a staging
   edit reaches the right place. Log and fix every gap before cutover.
-- **P0 — Prepare a safe staging environment.** Confirm or create a non-
-  production Sanity dataset and connect a Vercel preview deployment to it.
-  The current local app points at `production`; do not run write-flow reviews
-  against it. Confirm the deployment branch and preview credentials.
-- **P0 — Initialize built-in page baselines in staging.** Review
-  `bun run seed:site-pages` against the staging dataset, then apply only after
-  confirming the missing fields, existing drafts, and releases. Include the
-  current site settings in the review.
+- **P0 — Verify built-in page baselines in staging.** The staging dataset was
+  seeded from production. Check built-in pages and Website settings for any
+  missing fields. If backfill is needed, review `bun run seed:site-pages`
+  against staging with existing drafts and releases in view before applying it.
 - **P0 — Confirm transition content and destinations.** On November 28 the
   prototype showed 2026–27 membership, the rink reopening announcement, and
   seven board members. Confirm current CCIA and Grant Policy PDFs, move them
   off WordPress, and verify the Ice Theatre casting form link. The Events
   archive and current-season decision is deferred.
-- **P1 — Run human editor acceptance testing.** Have at least two nontechnical
-  board members complete the tasks in
-  [docs/HUMAN_REVIEW_CHECKLIST.md](docs/HUMAN_REVIEW_CHECKLIST.md) independently.
-  Log hesitation, help needed, completion time, and screenshots; fix blockers
-  and retest with someone else. Diane must not be the only tester or sign-off.
-- **P1 — Verify publish and delete behavior end to end.** On staging, test
+- **P1 — Run human editor acceptance testing.** After deployment, have at least
+  two nontechnical board members independently walk through the
+  [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) in production with
+  read-only checks. Log hesitation, help needed, completion time, and screenshots.
+- **P1 — Verify publish and delete behavior end to end.** The site owner tests on staging:
   first publish, edit/undo against a published document, custom page duplicate
   and delete, and a page that has a draft or release version. Use only `QA TEST
   ONLY` records and remove those records at the end.
@@ -50,6 +45,10 @@ editor workflow/discoverability, then net-new features.
 
 ## Done
 
+- **2026-11-29 — Prepare a safe staging environment.** The persistent
+  `staging` branch and canonical Vercel Preview use a separate Sanity dataset
+  seeded from production. The local default remains `production`. EDITOR-PREP
+  tracks tester access to the protected Preview. See [staging readiness](HANDOFF.md#staging-readiness--2026-11-29).
 - **2026-10-31 — Studio controls visibility and editor navigation.** Removed
   public site chrome from Studio, flattened the built-in Pages list, grouped
   People and Website settings, moved spreadsheet import into Tests Passed,

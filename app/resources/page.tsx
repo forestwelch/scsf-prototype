@@ -46,7 +46,7 @@ export default async function ResourcesPage() {
       {/* Jump Nav */}
       <div className="bg-white border-b border-gray-200 sticky top-16 z-40">
         <Container>
-          <nav className="flex gap-6 overflow-x-auto py-3 text-sm font-medium">
+          <nav aria-label="Resource sections" className="flex flex-wrap gap-x-6 gap-y-1 py-2 text-sm font-medium">
             {[
               { label: copy.supportShortcut, href: copy.supportShortcutUrl },
               { label: copy.competitionShortcut, href: copy.competitionShortcutUrl },
@@ -58,7 +58,7 @@ export default async function ResourcesPage() {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-brand-royal-blue hover:text-brand-bridge-orange transition-colors whitespace-nowrap"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-sm text-brand-royal-blue transition-colors hover:text-brand-bridge-orange focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-bridge-orange"
               >
                 {link.label}
               </a>
@@ -70,13 +70,13 @@ export default async function ResourcesPage() {
       <Container className="py-12 md:py-16 space-y-20">
 
         {/* Support Programs */}
-        <section id="support">
+        <section id="support" className="scroll-mt-44 md:scroll-mt-32">
           {support.heading && <h2 className="mb-6 text-3xl font-bold text-brand-charcoal">{support.heading}</h2>}
           <ContentCards group={support} id="support" documentId={pageCopy?._id} preview={preview} />
         </section>
 
         {/* Competition Resources */}
-        <section id="competition">
+        <section id="competition" className="scroll-mt-44 md:scroll-mt-32">
           <h2 className="text-3xl font-bold text-brand-charcoal mb-6">{copy.competitionCompetitionResources}</h2>
           <div className="bg-white rounded-lg shadow-sm p-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -143,7 +143,7 @@ export default async function ResourcesPage() {
         </section>
 
         {/* Testing */}
-        <section id="testing">
+        <section id="testing" className="scroll-mt-44 md:scroll-mt-32">
           <h2 className="text-3xl font-bold text-brand-charcoal mb-6">{copy.testingTesting}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-white rounded-lg shadow-sm p-6">
@@ -167,7 +167,7 @@ export default async function ResourcesPage() {
         </section>
 
         {/* Coaches */}
-        <section id="coaches">
+        <section id="coaches" className="scroll-mt-44 md:scroll-mt-32">
           <h2 className="text-3xl font-bold text-brand-charcoal mb-2">{copy.coachesScsfCoaches}</h2>
           <p className="text-gray-600 mb-8">{copy.coachesOurCoachingStaffRepresentsDecades} </p>
 
@@ -237,7 +237,7 @@ export default async function ResourcesPage() {
         </section>
 
         {/* Ice Time */}
-        <section id="ice-time">
+        <section id="ice-time" className="scroll-mt-44 md:scroll-mt-32">
           <h2 className="text-3xl font-bold text-brand-charcoal mb-6">{copy.iceTimeIceTime}</h2>
           <div className="bg-white rounded-lg shadow-sm p-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -272,7 +272,7 @@ export default async function ResourcesPage() {
         </section>
 
         {/* Club Jackets */}
-        <section id="jackets">
+        <section id="jackets" className="scroll-mt-44 md:scroll-mt-32">
           <h2 className="text-3xl font-bold text-brand-charcoal mb-6">{copy.jacketsOrderClubJackets}</h2>
           <div className="bg-white rounded-lg shadow-sm p-8">
             <p className="text-gray-600 mb-6">{copy.jacketsShowYourScsfPrideWith} </p>

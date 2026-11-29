@@ -15,26 +15,26 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 ## Active agent lanes and file locks
 
-Lane scope is the default assignment. The **Locked files** column is the current write grant.
+Select the lane for the running model. The **Locked files** column is the current write grant. Antigravity remains in the record for completed work.
 
-| Lane | Owns by default | Active task and worktree | Locked files |
-| --- | --- | --- | --- |
-| Codex | Thought Leader, Architect, and Complex Builder. Owns design direction, `$impeccable critique`, and cross-cutting implementation and Sanity contracts. | PUBLIC-02 · `codex/public-02-about-history` | `app/about/page.tsx`, `sanity/schemaTypes/sitePage.ts`, `lib/sanity.queries.ts`, `visual-tests/about-history.browser.ts` |
-| OpenCode | Mid-Complexity Builder. Owns interactive features, filters, and multi-component builds within assigned files. | Available | None |
-| Antigravity | Scoped UI and Playwright QA. Owns single-component polish, typography and spacing refinements, and browser assertions. | PUBLIC-07 · `antigravity/public-07-home-spotlight` | `visual-tests/fixtures/content.ts`, `visual-tests/home-spotlight.browser.ts` |
+| Lane | Model | Owns by default | Active task and worktree | Locked files |
+| --- | --- | --- | --- | --- |
+| Codex High | GPT-6.2 Sol, high | Staging integration, release blockers, architecture, and Sanity contracts. | **Available** · None | None |
+| Codex Low | GPT-5.6 Luna, medium | Editor QA preparation, scoped UI polish, and Playwright checks. | Available | None |
+| OpenCode | `opencode/deepseek-v4.1-flash-free` | Interactive pages, scoped implementation, and content checks. | Available | None |
 
 ## Self-Serve Pickup Protocol (Read First)
 
 When told to pick up your next task, execute this exact sequence without scanning unrelated files:
 
 1. **Identify Your Lane & Claim One `Ready` Task:**
-   - Check the **Idea and critique backlog** for the highest-priority (`P1` before `P2`) task assigned to your lane (`Codex`, `OpenCode`, or `Antigravity`) with status `Ready`.
+   - Check the **Idea and critique backlog** for the highest-priority Ready task in your lane. Take `P0` before `P1` before `P2`. Break ties by row order.
    - Skip any `Blocked` or `Active` tasks. If no `Ready` task exists for your lane, stop immediately and report `"No Ready tasks in my lane."`
    - Update `HANDOFF.md` immediately: set your lane's **Active task and worktree** and **Locked files**, and change the backlog row status from `Ready` to `Active`.
 
 2. **Isolate & Respect File Locks:**
-   - Work in a dedicated git branch and worktree (`<lane>/<task-id-slug>`), and pick an unused local port if starting a dev server.
-   - **Hard Lock Rule:** Only create or modify files listed in your task's **Exact file locks** (plus `HANDOFF.md` for status updates). Never touch files locked by another lane or listed under **Shared design and architecture locks**.
+   - Work in a dedicated git branch and worktree using `codex-high/`, `codex-low/`, or `opencode/` followed by the task slug. Pick an unused local port if starting a dev server.
+   - **Hard Lock Rule:** Only create or modify paths in your task's **Exact file locks**, plus `HANDOFF.md` for status updates. Shared paths also require the agreement described above. Never touch files locked by another lane.
 
 3. **Execute with Minimal Context:**
    - Read only `AGENTS.md`, `DESIGN.md`, `PRODUCT.md`, and the specific files in your **Exact file locks**. Do not crawl the repository.
@@ -50,29 +50,31 @@ When told to pick up your next task, execute this exact sequence without scannin
 
 ## Idea and critique backlog
 
-Codex leads feature discovery and `$impeccable critique`. Each lane can submit a proposal with the affected route, evidence, exact write paths, and acceptance checks. The coordinator grants locks when a lane claims a task.
+Before new public features land, integrate the completed public branches and the smoke-test harness through STAGING-01. Editor access prep and work on independent public tasks can start in parallel. The coordinator grants locks when a lane claims a task.
 
-The public-site proposals are ready to claim. Use published content read-only and local fixtures for acceptance. The listed paths are proposed write locks. Claim the matching PNG paths below only when the screenshot diff is intentional.
+Use published content read-only and local fixtures for public-site acceptance. Claim matching PNG paths below only for intentional screenshot diffs.
+
+On 2026-11-29, PR #2 merged to `staging` as `1ffc35f`, bringing in PUBLIC-01, PUBLIC-02, PUBLIC-07, and smoke tests. The branch also includes editor PR #1's `056acb5`. PR #1 remains open against `main`. The site owner signs in to the canonical staging preview for EDITOR-01.
 
 | ID | Lane and status | Routes and proposed change | Exact file locks | Acceptance checks |
 | --- | --- | --- | --- | --- |
-| EDITOR-01 | Antigravity · Ready | `/studio`. Run the [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) with disposable records. | None (human review only) | Verify photo reuse, publish/unpublish, undo, submenu moves, and deletion on a non-production dataset. |
-| EDITOR-02 | OpenCode · Blocked on human editor review | `/studio` in the reviewed Preview. Confirm that an editor can follow the updated Studio help. | None until review is unblocked | Ask the editor to use the help to find the intended field and report where they needed guidance. |
-| PUBLIC-02 | Codex · **Active** · P2 | `/about#history`. Break the history text into distinct chapters around the club’s existing New Iceland, Sutro Baths and Yerba Buena stories. Let editors attach an optional credited photo to each history item using the existing website photo fields and preview markers. | `app/about/page.tsx`, `sanity/schemaTypes/sitePage.ts`, `lib/sanity.queries.ts`, `visual-tests/about-history.browser.ts` (new) | Existing records render every heading, paragraph and source credit in saved order without a migration. Keep history prose within a 75ch column. A disposable fixture with an optional photo renders its alt text and caption and exposes the keyed field marker in draft preview. `#history` lands below the sticky header at 375 px. No new photo is needed to ship. |
-| PUBLIC-03 | OpenCode · Ready · P1 | `/membership#categories`. Put the nine fee choices within easy reach and make them comparable. Keep the in-page category link first for new members and keep renewal visible. Align the category name, eligibility and price, with details in a disclosure that uses the existing category label. | `app/membership/page.tsx`, `app/membership/MembershipCategories.tsx` (new), `visual-tests/membership-categories.browser.ts` (new) | On a 375 px phone a visitor can reach categories directly from the opening section and compare two names and prices without opening details or scrolling sideways. Keyboard disclosure exposes the existing benefits. Preserve category IDs, stored prices and eligibility, renewal checklist and EntryEeze destination. Verify on the fixture and with published categories read-only. |
-| PUBLIC-04 | OpenCode · Ready · P1 | `/events`, including the existing link from `/programs#tests`. Add a shareable event-type view for test sessions, competitions and galas using the existing event labels and records. Keep past events findable when upcoming is empty and link past entries to their existing detail routes. | `app/events/page.tsx`, `app/events/EventsAgenda.tsx` (new), `visual-tests/events-agenda.browser.ts` (new) | A direct `/events?type=testSession` visit, refresh and Back preserve the intended view. Show upcoming events by date. When there are no matches, retain the existing empty message and give a path back to unfiltered events or the past list. Past event links open the correct detail and location text reaches 4.5:1 contrast. Test a populated fixture and the read-only empty-upcoming state at 375 px. |
-| PUBLIC-05 | Antigravity · Ready · P2 | `/announcements`. Polish the announcement list. At 375 px a long headline clips and the search clear button measures 12 × 24 px. Let titles wrap, place the date underneath at narrow widths, and enlarge the clear control. | `app/announcements/AnnouncementsList.tsx`, `visual-tests/announcement-list.browser.ts` (new) | The full “USFS Graduating Seniors Program” title is readable on a 375 px phone without sideways scrolling. Dates and the search placeholder reach 4.5:1 contrast. Search has a programmatic name using the existing copy, the result count is announced, and the clear button is at least 44 × 44 px with visible focus. Search and post links still work at 768 and 1440 px. |
-| PUBLIC-06 | Antigravity · Ready · P2 | `/resources`. Make the six existing jump links visible in a wrapped layout on phones. The current 678 px list sits in a 343 px scrollport at 375 px and hides Coaches, Ice Time and Club Jackets off-screen. | `app/resources/page.tsx`, `visual-tests/resources-jump-links.browser.ts` (new) | All six destinations are visible without horizontal scrolling at 375 px, with 44 px touch targets and visible keyboard focus. Activating Ice Time or Club Jackets leaves its heading below the visible header. Keep saved URLs and verify the tablet and desktop layouts still work. |
-| PUBLIC-07 | Antigravity · **Active** · P1 | `/`. Add lasting Playwright coverage and review the Home and open-menu screenshots. Start from `1842092` on `codex/public-01-home-spotlight`. | `visual-tests/fixtures/content.ts`, `visual-tests/home-spotlight.browser.ts` (new) | At 375, 768, and 1440 px, verify a stable headline and link after six seconds, 44 × 44 px controls below the copy, keyboard and touch selection, wrapping, and the correct responsive crop. Cover a single slide without controls and a multi-slide draft whose image edit marker follows selection. Review and refresh only the affected macOS Chromium baselines below. |
+| EDITOR-PREP | Codex Low · **Done** · P0 | Verify access to the canonical staging Preview and prepare the [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) for two nontechnical board members. | None (record access and prep in `HANDOFF.md`) | Prep complete. The Orca browser had no signed-in Vercel session: both the stable Preview root and `/studio/structure` redirected to `https://vercel.com/login`; therefore Studio’s dataset label and tester roles could not be verified. No invitation or write was attempted. See the dated outcome below for the exact two-editor plan and blocker. |
+| EDITOR-01 | Site owner · Ready · P1 | Run the write cases in the [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) on the canonical staging preview. Staging access is reserved for the site owner. | None (human review only) | Record photo reuse, publish/unpublish, undo, submenu moves, and deletion results for disposable records. List any release blockers. |
+| EDITOR-02 | Codex Low · Blocked on production deployment · P1 | Collect independent read-only checklist walkthroughs from two board members on production. | None until review identifies a fix | Record how reviewers find the intended pages and fields and where they need help. |
+| PUBLIC-04 | OpenCode · **Done** · P1 | `/events`, including the existing link from `/programs#tests`. Add a shareable event-type view for test sessions, competitions and galas using the existing event labels and records. Keep past events findable when upcoming is empty and link past entries to their existing detail routes. | `app/events/page.tsx`, `app/events/EventsAgenda.tsx` (new), `visual-tests/events-agenda.browser.ts` (new) | A direct `/events?type=testSession` visit, refresh and Back preserve the intended view. Show upcoming events by date. When there are no matches, retain the existing empty message and give a path back to unfiltered events or the past list. Past event links open the correct detail and location text reaches 4.5:1 contrast. Test a populated fixture and the read-only empty-upcoming state at 375 px. |
+| PUBLIC-05 | Codex Low · **Done** · P2 | `/announcements`. Polish the announcement list. At 375 px a long headline clips and the search clear button measures 12 × 24 px. Let titles wrap, place the date underneath at narrow widths, and enlarge the clear control. | `app/announcements/AnnouncementsList.tsx`, `visual-tests/announcement-list.browser.ts` (new) | Implemented in `d27347f` on `codex-low/public-05-announcements`. Titles wrap, dates move below titles on narrow screens, secondary text and placeholders meet contrast, search has an accessible name and live result status, and the clear control is 44 × 44 px with visible focus. `bun run lint` passed. `bun run test` passed 18 unit + 43 browser checks, 3 skipped, including the focused spec at 375, 768, and 1440 px. `bun run test:smoke` is unavailable on this staging-base branch because the script is not defined. No screenshot baselines changed. |
 
 | Task | Conditional screenshot locks |
 | --- | --- |
-| PUBLIC-07 | `visual-tests/site.browser.ts-snapshots/home-desktop-darwin.png`, `visual-tests/site.browser.ts-snapshots/home-mobile-darwin.png`, `visual-tests/site.browser.ts-snapshots/desktop-menu-desktop-darwin.png`, `visual-tests/site.browser.ts-snapshots/mobile-menu-mobile-darwin.png` |
-| PUBLIC-02 | `visual-tests/site.browser.ts-snapshots/about-desktop-darwin.png`, `visual-tests/site.browser.ts-snapshots/about-mobile-darwin.png` |
 | PUBLIC-03 | `visual-tests/site.browser.ts-snapshots/membership-desktop-darwin.png`, `visual-tests/site.browser.ts-snapshots/membership-mobile-darwin.png` |
 | PUBLIC-04 | `visual-tests/site.browser.ts-snapshots/events-desktop-darwin.png`, `visual-tests/site.browser.ts-snapshots/events-mobile-darwin.png` |
 | PUBLIC-05 | `visual-tests/site.browser.ts-snapshots/announcements-desktop-darwin.png`, `visual-tests/site.browser.ts-snapshots/announcements-mobile-darwin.png` |
-| PUBLIC-06 | `visual-tests/site.browser.ts-snapshots/resources-desktop-darwin.png`, `visual-tests/site.browser.ts-snapshots/resources-mobile-darwin.png` |
+
+### STAGING-01 file locks
+
+- Smoke harness after shared-path review: `package.json`, `playwright.config.ts`, `visual-tests/server.sh`, `visual-tests/fixtures/sanity.cjs`, `visual-tests/fixtures/browser.ts`, `visual-tests/site.browser.ts`, `visual-tests/smoke.browser.ts`.
+- Home commits `1842092` and `a485468`: `app/page.tsx`, `components/HeroCarousel.tsx`, `visual-tests/fixtures/content.ts`, `visual-tests/home-spotlight.browser.ts`, `visual-tests/home-spotlight.browser.ts-snapshots/home-spotlight-desktop-darwin-desktop-darwin.png`, `visual-tests/home-spotlight.browser.ts-snapshots/home-spotlight-mobile-darwin-mobile-darwin.png`, `visual-tests/site.browser.ts-snapshots/home-desktop-darwin.png`, `visual-tests/site.browser.ts-snapshots/home-mobile-darwin.png`, `visual-tests/site.browser.ts-snapshots/desktop-menu-desktop-darwin.png`, `visual-tests/site.browser.ts-snapshots/mobile-menu-mobile-darwin.png`.
+- About commit `944f328`: `app/about/page.tsx`, `sanity/schemaTypes/sitePage.ts`, `lib/sanity.queries.ts`, `visual-tests/about-history.browser.ts`, `visual-tests/site.browser.ts-snapshots/about-desktop-darwin.png`, `visual-tests/site.browser.ts-snapshots/about-mobile-darwin.png`.
 
 ## Verification gate
 
@@ -84,7 +86,14 @@ The public-site proposals are ready to claim. Use published content read-only an
 
 | Task ID | Lane | Commit or PR | Verification and follow-up |
 | --- | --- | --- | --- |
+| STAGING-01 | Codex High | [PR #2 → staging](https://github.com/forestwelch/scsf-prototype/pull/2) · `codex-high/staging-01-integration` · `4544990` | Integrated the smoke harness, Home spotlight and tests, and About history in the [23 locked paths](#staging-01-file-locks). Reviewed Home, About, and menu screenshots. The six refreshed Home and menu baselines changed only in the slide controls. `bun run lint` passed. `SCSF_PLAYWRIGHT_PORT=3161 bun run test:smoke` passed 3 checks at 375×812, 768×1024, and 1440×900. `SCSF_PLAYWRIGHT_PORT=3161 bun run test` passed 18 unit and 74 macOS Chromium checks with 9 project-specific skips. The initial CI timeout in the About photo test was resolved by using the shared fixture server. [Push CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46288077740), [PR CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46288082409), [Vercel Preview](https://vercel.com/forests-projects-99e1a069/scsf-prototype/DYe5JGcCceppLdZcLDafGFXnCwPf), and Vercel Preview Comments passed. The read-only `bun run audit:site-parity http://127.0.0.1:3162` checked 359 fields and 94 routes with zero issues. Schema extraction confirmed the optional chapter photo fields. Merged to `staging` at `1ffc35f`. Post-merge CI and the Vercel deployment passed. |
 | PUBLIC-01 | Codex | `1842092` on `codex/public-01-home-spotlight` | Home spotlight implementation in `app/page.tsx` and `components/HeroCarousel.tsx`. `bun run lint` passed. Home-only `bun run test:smoke` in a temporary fixture checkout passed 6 checks with one slide (9.5 s) and 9 with multiple slides and draft preview (11.9 s). Checked 375×812, 768×1024, and 1440×900 in Chromium and reviewed the fixture captures. PUBLIC-07 owns the committed Playwright coverage and baseline review. |
+| PUBLIC-02 | Codex | `944f328` on `codex/public-02-about-history` | `/about#history` renders saved chapters in order with a 75ch column and optional photos. Changed `app/about/page.tsx`, `sanity/schemaTypes/sitePage.ts`, `lib/sanity.queries.ts`, and `visual-tests/about-history.browser.ts`. Reviewed and updated `visual-tests/site.browser.ts-snapshots/about-desktop-darwin.png` and `visual-tests/site.browser.ts-snapshots/about-mobile-darwin.png`. `bun run lint` passed. With the active checkout’s smoke harness in a temporary checkout, `bun run test:smoke` passed 3 checks and the pre-commit `bun run test` passed 18 unit and 48 browser checks, with 7 skipped. Chromium verified 375×812, 768×1024, and 1440×900, including the sticky-header offset. The disposable photo fixture verified alt text, caption, and the keyed draft preview marker. `bun run audit:site-parity http://127.0.0.1:3153` checked 359 saved fields and 94 routes with zero issues. Read-only comparison confirmed all 3 published chapter headings, 4 paragraphs, and the source credit in order. Studio schema extraction confirmed the optional photo fields. The standalone `bunx tsc --noEmit` command reported type errors in existing unit tests. |
+| PUBLIC-07 | Antigravity | `a485468` on `antigravity/public-07-home-spotlight` | Added `visual-tests/home-spotlight.browser.ts` and fixture slides for stable headline/CTA, responsive overflow and image checks, control sizing and keyboard/touch selection, draft image-edit marker movement, and home screenshots. Refreshed the PUBLIC-07 home and menu macOS Chromium baselines. `bun --cwd=/Users/chicken/Projects/scsf-public-07 run lint` passed using Bun’s supported `--cwd=...` syntax. The commit hook’s `bun run test` passed 18 unit and 69 browser checks, with 5 skipped. |
+| PUBLIC-05 | Codex Low | `d27347f` on `codex-low/public-05-announcements` | Updated `app/announcements/AnnouncementsList.tsx` and added `visual-tests/announcement-list.browser.ts`. `bun run lint` passed. `bun run test` passed 18 unit + 43 browser checks, with 3 skipped; focused announcement coverage passed at 375×812, 768×1024, and 1440×900. `bun run test:smoke` is unavailable because this branch has no such script. Screenshot baselines were not changed. |
+| PUBLIC-04 | OpenCode | `opencode/public-04-events-agenda` (commit `2e3458f`) | Shareable `/events?type=` view built in `app/events/EventsAgenda.tsx`; `app/events/page.tsx` now reads `searchParams` and validates the type. Filter nav uses existing event labels (All Events, Annual Gala, Competition, Test Session, Event). Upcoming events stay by date; empty state keeps the existing message with paths back to all events and the past list. Past cards now link to `/events/[slug]`, location text is gray-700 (10.3:1 contrast), and the whole card is a keyboard-focusable link. Added 4 fixture events to `visual-tests/fixtures/content.ts` (maintainer-approved narrow lock extension). `visual-tests/events-agenda.browser.ts` covers direct/refresh/Back, no-match, empty-upcoming with past link, past detail + contrast, and the Programs test-session link at 375×812, 768×1024 and 1440×900. Updated `events-desktop-darwin.png`/`events-mobile-darwin.png` baselines for the new past section. Production read-only check (one past competition, no upcoming) confirmed the empty message, past link, 10.31:1 contrast, and `/events?type=testSession` empty state at 375×812 with no browser errors. `bun run lint` passed; `bun run test` passed 18 unit + 87 browser checks, 22 skipped; `bun run test:smoke` passed 3 checks. |
+| PUBLIC-06 | Codex Low | `9b8dbfe` on `codex-low/public-06-resources-jump-links` | Wrapped all six Resources jump links with 44 px targets and visible keyboard focus. Offset headings below the sticky header. Added Playwright coverage at 375×812, 768×1024, and 1440×900 and updated the two Resources snapshots. Lint passed. The task suite passed 18 unit and 42 browser checks, with 4 skips. |
+| PUBLIC-03 | OpenCode | `b985aa6` on `opencode/public-03-membership` | `/membership#categories` puts the in-page categories link first in the opening actions and renders the nine fee choices in a two-column phone grid. Each disclosure summary aligns the category name, eligibility and price with the existing category label; benefits stay in the keyboard-accessible disclosure body. Category IDs, stored prices and eligibility, the renewal checklist, and the EntryEeze destination are unchanged. Changed `app/membership/page.tsx`, added `app/membership/MembershipCategories.tsx` and `visual-tests/membership-categories.browser.ts`, and reviewed/updated the two membership macOS Chromium baselines. `bun run lint` passed; `bun test` passed 18 unit tests; focused Playwright passed 4 checks at 375×812, 768×1024, and 1440×900; the pre-commit `bun run test` passed 18 unit and 45 browser checks with 3 skipped. A read-only production query confirmed all nine published categories, and a disposable nine-category fixture verified two-column comparison, no sideways overflow, and keyboard disclosure at 375 px. |
 
 ## Editor project history
 
@@ -183,7 +192,7 @@ A board member can start on a public page, find the content in Studio, change it
   per-preview origins. Localhost, production, and the canonical staging URL are the
   only allowed origins; do not add origins for temporary Vercel previews.
 - Documented the stable URL, dataset, and one-origin rule in `README.md` and
-  `docs/HUMAN_REVIEW_CHECKLIST.md`. EDITOR-01 is Ready.
+  `docs/HUMAN_REVIEW_CHECKLIST.md`. The staging setup cleared the dataset dependency for EDITOR-01.
 - Verification at `dc04333`: `bun run lint` passed; `bun run build` passed;
   `SCSF_PLAYWRIGHT_PORT=3143 bun run test` passed 18 unit + 44 visual/smoke checks
   with 3 skipped (the pre-commit hook used port 3144 to avoid another lane);
@@ -196,7 +205,47 @@ A board member can start on a public page, find the content in Studio, change it
   permission prompt.
 
 **Remaining**
-- Run EDITOR-01 with two editors using `QA TEST ONLY` records and disposable pages.
-- EDITOR-02 still waits for that human editor review.
+- The site owner runs EDITOR-01 on staging with `QA TEST ONLY` records and disposable pages. Collect EDITOR-02 findings on production after deployment.
 - Replace the `hero-slide-1` Google Drive draft URL only on a staging/disposable
   record, never in production.
+
+## EDITOR-PREP outcome — 2026-11-29
+
+**Read-only access check:** In the Orca browser, the stable staging Preview root
+(`https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app`) and
+`/studio/structure` both redirected to Vercel’s `Log in to Vercel` page. No
+signed-in Vercel session was available in this worktree, so Studio could not be
+opened to confirm the visible `staging` dataset label, and tester invitations or
+roles could not be verified. No sign-in attempt, invitation, Sanity write, or
+editor acceptance session was performed.
+
+**Two-editor session preparation:** Once the owner supplies signed-in access and
+confirms each board member has the required edit/publish role, give Editor A and
+Editor B the unchanged `docs/HUMAN_REVIEW_CHECKLIST.md` independently. Start
+each session at the stable Preview, confirm Studio says `staging`, and record
+the timestamp, tester, browser, and any first hesitation before offering help.
+Use only disposable records whose titles begin with `QA TEST ONLY`; do not
+touch real pages, events, announcements, or production-connected localhost.
+
+**QA TEST ONLY record plan:** Prepare one disposable announcement, one future
+event, one custom page with a heading/paragraph/PDF or embed, one duplicate page,
+one Tests Passed record, and one disposable image/photo reuse case. The two
+editors independently exercise the checklist’s tasks 1–9, including publish,
+unpublish, undo to the published value, menu/submenu move, duplicate/address
+change, photo reuse, and deletion. Capture the finished state for each task and
+record `Pass`, `Pass with help`, or `Fail`, elapsed time, hesitation/wrong turn,
+and screenshot or issue link. Verify after each publish/unpublish that the
+staging Preview changes while drafts remain private, then remove only the
+`QA TEST ONLY` records and links.
+
+**Session log (to complete after access is restored):**
+
+| Tester | Tasks | Result | Time | Hesitation / help | Screenshot or issue |
+| --- | --- | --- | --- | --- | --- |
+| Editor A | 1–9 | Blocked — Vercel sign-in required | — | No session available | — |
+| Editor B | 1–9 | Blocked — Vercel sign-in required | — | No session available | — |
+
+## Updated review plan — 2026-11-29
+
+- The site owner is the sole staging reviewer and runs the write checks with disposable records. Board members run the production walkthrough after deployment. Earlier staging access requests for those reviewers are superseded.
+- [PR #2](https://github.com/forestwelch/scsf-prototype/pull/2) was approved and merged to `staging` at `1ffc35f`. [Vercel](https://vercel.com/forests-projects-99e1a069/scsf-prototype/AQir8TBEr2kkVoFMBPpPca9XZv9i) reported a successful deployment. The [canonical staging preview](https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app) is the review destination.
