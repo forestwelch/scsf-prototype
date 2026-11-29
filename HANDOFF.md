@@ -15,11 +15,11 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 ## Active task and file locks
 
-STUDIO-08 is Active. Its code commit (`84c3a2a`) is already reachable from `main`; the fresh-load blocker below remains open and is currently in the deployed release. Do not treat the merge as acceptance or as task completion.
+No task is Active. STUDIO-07 and STUDIO-08 (the Studio folder collapse/show-hide toggle) were removed at the maintainer's request because the built-in **Focus mode** covers the need. The removal is committed on `task/remove-folder-toggle` and pushed to `staging`; it is not yet promoted to `main`.
 
 | Task | Branch and worktree | Locked files |
 | --- | --- | --- |
-| STUDIO-08 | `task/STUDIO-08` · `../scsf-studio-08` (head `7338b19`, same code on `origin/staging`; `main` includes it) | `sanity/structure.ts`, `sanity/components/CollapseFolders.tsx`, `sanity/components/collapse-folders-state.ts`, `tests/studio-collapse-folders.test.ts`; request and record a shared-layout lock before touching `sanity.config.ts` |
+| _(none)_ | — | — |
 
 ## Self-Serve Pickup Protocol (Read First)
 
@@ -42,40 +42,12 @@ On 2026-11-29, GitHub and Vercel confirmed that `6eb9781` contains PUBLIC-01 thr
 
 Each task can be handed to any builder by ID. Take one at a time. The existing `bun run test` uses an isolated fixture server, so run the signed-in staging cases as well.
 
-### STUDIO-08 · In progress · P0 · Replace the folder collapse control with a simple show/hide toggle
+### STUDIO-08 · Removed · P0 · Folder toggle removed in favor of Focus mode
 
-- **Start here.** STUDIO-07 shipped a collapse control that smushes the editing pane and confuses editors. The screenshot shows the content the editor wants to edit squeezed into a narrow column while the **Collapse previous folders** control sits in a separate pane. Reproduce on the current staging deployment before changing anything.
-- **Change.** Replace the current control with one toggle that hides or shows the folder columns and collapses them to the left. When hidden, the active editor or importer takes the full width. When shown, the folder path reopens to the same place without losing work. Remove the separate control pane and the confusing partial-collapse behavior. Keep the toggle reachable from every nested Structure pane.
-- **Exact file locks.** `sanity/structure.ts`, `sanity/components/CollapseFolders.tsx`, `sanity/components/collapse-folders-state.ts`, and `tests/studio-collapse-folders.test.ts`.
-- **Proof.** In signed-in staging at 1440×900, open **Pages → Tests → Tests Passed → Upload a spreadsheet**. Toggle the folders with the keyboard and confirm the editor fills the width when hidden and reopens to the same path when shown, with the selected file and parsed rows intact. Repeat from a page editor. Capture before and after screenshots for EDITOR-01.
-
-#### STUDIO-08 progress and open blocker (2026-11-29)
-
-Pushed to `staging` at `84c3a2a`. `bun run lint` and `bun run test` (33 unit tests) pass. Vercel Preview 8153234357 succeeded. The canonical staging host serves the new code.
-
-**What shipped:**
-- Removed the STUDIO-07 Card control pane (`collapseFolders()` list item) and the `withFolderControl` pane injection.
-- `collapse-folders-state.ts` exposes `folderToggleLabel`, `registerFolderToggle`, and `triggerFolderToggle` (module-level callback).
-- `CollapseFolders.tsx` mounts a `useEffect` that registers `setLayoutCollapsed` as the toggle callback and renders `null`.
-- `structure.ts` adds a root-list `menuItems` entry `{title: 'Toggle folders', action: triggerFolderToggle, showAsAction: true}` so a header button appears in the root pane header, plus a `folder-toggle-mount` list item that mounts the component.
-
-**Verified in the signed-in browser (Orca, 1440×900):**
-- The header button renders in the root "Website editor" pane header.
-- After visiting `folder-toggle-mount` (which mounts the component and registers the callback), clicking the header button collapses 4 list panes to 1 (root) and the editor fills the remaining width. Clicking again restores the folders to the same path.
-- The importer's "Choose spreadsheet" control and parsed rows are preserved in the DOM through a collapse/expand cycle when the component is mounted.
-
-**Open blocker — the callback is not registered on a fresh load.** The `CollapseFolders` component only mounts when its `folder-toggle-mount` list item is selected. On a fresh `/studio/structure/pages;...;upload-spreadsheet` load the header button is visible but its `action` is a no-op because `registerFolderToggle` was never called. Clicking it does nothing until the editor visits `folder-toggle-mount` once. This fails the "reachable from every nested Structure pane" requirement. This code is already in `main` at `f7096b7`; Production deployment [8153333366](https://github.com/forestwelch/scsf-prototype/deployments/8153333366) completed successfully and Actions run [46324586050](https://github.com/forestwelch/scsf-prototype/actions/runs/46324586050) passed on 2026-11-29. The fresh-load issue means this release must be treated as a production defect requiring a fix-forward, not as a clean promotion.
-
-**Builder approach.** First inspect Sanity's supported Studio component extension points and the current `structure.ts`/toggle state flow. Reproduce a cold direct load of the nested importer URL. Prefer a supported always-mounted home for the toggle controller; adding `sanity.config.ts` requires an explicit shared-layout lock before editing. Evaluate whether the root menu action can safely own or access the state without a mount, but do not add a second state mirror unless it is necessary and proven to stay synchronized. Check whether Sanity eagerly mounts the root list child only as a small hypothesis test, not as the design assumption. Add a focused regression for a fresh load, then validate both importer and page editor behavior.
-
-**Browser requirement.** A signed-in browser on the canonical staging preview is required for cold-load, keyboard, path restoration, parsed-row preservation, and screenshot acceptance. The existing fixture suite and lint do not prove this live Studio lifecycle. Keep Studio writes on `staging` only.
-
-**Release state.** Do not make another promotion decision until the fresh-load defect is fixed and staging checks pass. `main` already contains the defective UI code because `f7096b7` merged it; the fix must be verified on staging and then promoted as a fix-forward release. Check the current Production deployment and CI status before closing this task.
-
-**Exact next commands for the picking agent:**
-- `cd ../scsf-studio-08 && git log --oneline -3` (confirm `84c3a2a`).
-- Reproduce: open the canonical staging host, load `Pages → Tests → Tests Passed → Upload a spreadsheet` fresh, click the header **Toggle folders** button, confirm nothing happens.
-- After a fix, rerun `bun run lint`, `bun run test`, push to `staging`, and repeat the signed-in browser check at 1440×900 including a page editor and a reload to confirm the path and parsed rows survive.
+- **Outcome.** The maintainer removed the STUDIO-07 collapse control and the STUDIO-08 show/hide toggle entirely. The built-in Studio **Focus mode** covers the need, so no custom folder-toggle code remains.
+- **What shipped (branch `task/remove-folder-toggle`, pushed to `staging`).** Deleted `sanity/components/CollapseFolders.tsx`, `sanity/components/collapse-folders-state.ts`, and `tests/studio-collapse-folders.test.ts`. Removed the `folder-toggle-mount` / `withFolderControl` helpers, the root `menuItems` **Toggle folders** action, and the toggle mount list items from `sanity/structure.ts`. Removed the toggle assertion from `tests/studio-structure.test.ts`.
+- **Verification.** `bun run lint` clean. `bun run test` = 29 unit tests pass (was 33; the 4 folder-toggle tests were deleted). `bun run test:smoke` = 3 macOS Chromium smoke checks pass. No baselines changed.
+- **Release state.** Not yet promoted to `main`. `main` still contains the STUDIO-08 toggle code at `f7096b7`; the removal must be promoted as a fix-forward once the maintainer approves.
 
 ### STUDIO-05 · Ready · Make Exit preview return to the published page
 
@@ -189,7 +161,8 @@ Use published content read-only and local fixtures for public-site acceptance. T
 | STUDIO-03 | `6b90af3` | FAQs and Coaches grouped under **Pages → About**; public URLs, documents, and field IDs unchanged. |
 | STUDIO-04 | `0a9ecec` | Tests group deduped; Tests Passed page copy and tools render once under **Tests → Tests Passed**. |
 | STUDIO-06 | `c5e4845` | Removed **Website editor** from the footer; kept **Edit this page** and **Edit visually**. |
-| STUDIO-07 | `437a703` | Global Studio folder collapse control across nested Structure panes. |
+| STUDIO-07 | `437a703` | Global Studio folder collapse control across nested Structure panes. Removed in STUDIO-08 removal below. |
+| STUDIO-08 (removal) | `task/remove-folder-toggle` → `staging` | Folder collapse/show-hide toggle removed in favor of built-in Focus mode. Not yet promoted to `main`. |
 
 ## Current state — 2026-11-29
 
@@ -197,6 +170,6 @@ Use published content read-only and local fixtures for public-site acceptance. T
 
 **Release check:** Production deployment [8153333366](https://github.com/forestwelch/scsf-prototype/deployments/8153333366) targets `f7096b7` and completed successfully; Site regression Actions run [46324586050](https://github.com/forestwelch/scsf-prototype/actions/runs/46324586050) passed. Deployment and CI success do not cover the signed-in fresh-load case. `main` already contains STUDIO-08's fresh-load defect, so no further code can be promoted from the present staging head. The next code release must be a fix-forward after fresh-load behavior passes staging.
 
-**Open work:** STUDIO-08 is Active and P0. STUDIO-05 is the next Ready Studio task. EDITOR-01's fixture suite and staging parity audit are complete; the signed-in browser cases are split into EDITOR-03 through EDITOR-08. EDITOR-02 remains a separate production-only review requiring two board members. AUDIT-01 through AUDIT-04 are independent Ready builder tasks; their locks, test scope, and browser requirements are listed above. Confirm staging dataset before any write.
+**Open work:** The folder-toggle removal is committed on `task/remove-folder-toggle` and pushed to `staging`; it awaits maintainer approval before promotion to `main` as a fix-forward. STUDIO-05 is the next Ready Studio task. EDITOR-01's fixture suite and staging parity audit are complete; the signed-in browser cases are split into EDITOR-03 through EDITOR-08. EDITOR-02 remains a separate production-only review requiring two board members. AUDIT-01 through AUDIT-04 are independent Ready builder tasks; their locks, test scope, and browser requirements are listed above. Confirm staging dataset before any write.
 
 The [handoff before this audit](https://github.com/forestwelch/scsf-prototype/blob/6eb9781a5b576861e8cab9eee1e631a91327939d/HANDOFF.md) preserves earlier task locks, test runs, editor verification, staging setup, and reviewer prep.

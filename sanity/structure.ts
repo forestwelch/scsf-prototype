@@ -7,8 +7,6 @@ import {navigationQuery, resolveNavHref, type NavItem, type NavLink} from '@/lib
 import {apiVersion} from './env'
 import ImagesInUse from './components/ImagesInUse'
 import AddPagePane from './components/AddPagePane'
-import CollapseFolders from './components/CollapseFolders'
-import {triggerFolderToggle} from './components/collapse-folders-state'
 import ImportTestsPassedTool from './tools/importTestsPassed/ImportTestsPassedTool'
 
 const sectionFields: Record<string, string> = {
@@ -29,11 +27,6 @@ type SiteMenu = {menu: {items?: NavItem[]} | null; customPages: Array<{_id: stri
 export const structure: StructureResolver = (S, {documentStore}) => {
   const collection = (type: string, title: string, id = type) =>
     S.listItem().id(id).title(title).child(S.documentTypeList(type).title(title).apiVersion(apiVersion))
-
-  const folderToggleMount = () => S.listItem().id('folder-toggle-mount').title('Toggle folders').child(
-    S.component(CollapseFolders).title('Toggle folders'),
-  )
-  const withFolderControl = <T,>(items: T[]) => [folderToggleMount(), ...items]
 
   const navigation = (title: string) => S.listItem().id('navigation').title(title).child(
     S.document().schemaType('navigation').documentId('navigation').title('Website menu'),
@@ -124,10 +117,10 @@ export const structure: StructureResolver = (S, {documentStore}) => {
       const page = builtInPages.find((candidate) => candidate.route === route)
       if (page) {
         if (route === '/membership' && section === 'categories') {
-          return S.listItem().id(id).title(title).child(S.list().title(title).items(withFolderControl([
+          return S.listItem().id(id).title(title).child(S.list().title(title).items([
             pageTools['/membership'][0],
             builtInEditor(page, 'Categories heading, intro & transfer fees', page.id, 'membershipCategoriesTitle'),
-          ])))
+          ]))
         }
 
         const sectionCollection = {
@@ -141,7 +134,7 @@ export const structure: StructureResolver = (S, {documentStore}) => {
         const pageLabel = section ? 'Section text' : route === '/tests-passed' ? 'Tests Passed page text & links' : 'Page text & links'
         return tools
           ? S.listItem().id(id).title(title).child(S.list().title(title)
-            .items(withFolderControl([builtInEditor(page, pageLabel, page.id, sectionFields[href]), ...tools])))
+            .items([builtInEditor(page, pageLabel, page.id, sectionFields[href]), ...tools]))
           : builtInEditor(page, title, id, sectionFields[href])
       }
 
@@ -183,29 +176,29 @@ export const structure: StructureResolver = (S, {documentStore}) => {
           faqsEditor(),
         ]
         : []
-      return S.listItem().id(id).title(item.label).child(S.list().title(item.label).items(withFolderControl([
+      return S.listItem().id(id).title(item.label).child(S.list().title(item.label).items([
         ...primary,
         ...links,
         ...((showTools && pageTools[page.route]) || []),
         ...aboutExtras,
         S.divider(), navigation('Move submenu links'),
-      ])))
+      ]))
     }).filter((section): section is NonNullable<typeof section> => section !== null)
 
     const home = builtInPages[0]
     const otherPages = builtInPages.filter(
       ({route}) => route !== '/' && !navigationPaths.has(route) && !foldedRoutes.has(route),
     )
-    return S.list().title('Pages').id('website-pages').items(withFolderControl([
-      S.listItem().id('home').title('Home').child(S.list().title('Home').items(withFolderControl([
+    return S.list().title('Pages').id('website-pages').items([
+      S.listItem().id('home').title('Home').child(S.list().title('Home').items([
         builtInEditor(home, 'Homepage text & links'),
         ...pageTools['/'],
-        S.listItem().id('home-news').title('Latest News').child(S.list().title('Latest News').items(withFolderControl([
+        S.listItem().id('home-news').title('Latest News').child(S.list().title('Latest News').items([
           builtInEditor(home, 'Section heading, link & empty text', home.id, 'homeNewsHeading'),
           collection('announcement', 'News posts'),
-        ]))),
+        ])),
         collection('event', 'Event listings'),
-      ]))),
+      ])),
       ...menuSections,
       S.divider(),
       S.listItem().title('Add a page').id('add-page').icon(AddIcon).child(
@@ -220,16 +213,14 @@ export const structure: StructureResolver = (S, {documentStore}) => {
       ...otherPages.map((page) => editor(
         {_key: page.id, label: page.title, linkType: 'custom', customPath: page.route}, page.id,
       )),
-    ]))
+    ])
   }
 
   const query = `{
     "menu": ${navigationQuery},
     "customPages": *[_type == "page" && defined(slug.current)]{_id, "slug": slug.current}
   }`
-  return S.list().title('Website editor').menuItems([
-    {title: 'Toggle folders', action: triggerFolderToggle, showAsAction: true},
-  ]).items(withFolderControl([
+  return S.list().title('Website editor').items([
     S.listItem().id('pages').title('Pages').icon(DocumentIcon).child(() =>
       documentStore.listenQuery(query, {}, {apiVersion, perspective: 'published'})
         .pipe(map(pagesPane)),
@@ -238,5 +229,5 @@ export const structure: StructureResolver = (S, {documentStore}) => {
       S.component(ImagesInUse).title('Images in use'),
     ),
     S.listItem().id('websiteSettings').title('Website settings').icon(CogIcon).child(settings),
-  ]))
+  ])
 }
