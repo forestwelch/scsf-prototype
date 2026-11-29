@@ -27,7 +27,8 @@ export default async function Home() {
   const newsCopy = getPageEditorialCopy('/announcements', newsPage?.editorialCopy);
   const eventCopy = getPageEditorialCopy('/events', eventsPage?.editorialCopy);
   const quickLinks = page?.homeQuickLinks ?? [];
-  const quickLinkImage = fieldMarker(preview, 'sitePage', page?._id)?.scope('homeQuickLinks');
+  const pageField = fieldMarker(preview, 'sitePage', page?._id);
+  const quickLinkField = pageField?.scope('homeQuickLinks');
 
   return (
     <div className="flex flex-col">
@@ -46,11 +47,13 @@ export default async function Home() {
       <section className="py-16 md:py-24 bg-brand-off-white">
         <Container>
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-3xl md:text-4xl font-bold text-brand-charcoal">
+            <h2 data-sanity={pageField?.('homeNewsHeading')}
+              className="text-3xl md:text-4xl font-bold text-brand-charcoal">
               {page?.homeNewsHeading}
             </h2>
             <Link
               href={page?.homeNewsLinkUrl}
+              data-sanity={pageField?.('homeNewsLinkLabel')}
               className="text-brand-bridge-orange hover:underline font-medium"
             >
               {page?.homeNewsLinkLabel}
@@ -63,7 +66,8 @@ export default async function Home() {
               ))}
             </div>
           ) : (
-            <p className="text-gray-600 text-center py-12">
+            <p data-sanity={pageField?.('homeNewsEmptyText')}
+              className="text-gray-600 text-center py-12">
               {page?.homeNewsEmptyText}
             </p>
           )}
@@ -74,7 +78,8 @@ export default async function Home() {
       {events.length > 0 && (
         <section className="py-16 md:py-24 bg-white">
           <Container>
-            <h2 className="text-3xl md:text-4xl font-bold text-brand-charcoal mb-8">
+            <h2 data-sanity={pageField?.('homeEventsHeading')}
+              className="text-3xl md:text-4xl font-bold text-brand-charcoal mb-8">
               {page?.homeEventsHeading}
             </h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -89,7 +94,8 @@ export default async function Home() {
       {/* Quick Links Section */}
       <section className="py-16 md:py-24 bg-brand-sky-blue/10">
         <Container>
-          <h2 className="text-3xl md:text-4xl font-bold text-brand-charcoal mb-8 text-center">
+          <h2 data-sanity={pageField?.('homeQuickLinksHeading')}
+            className="text-3xl md:text-4xl font-bold text-brand-charcoal mb-8 text-center">
             {page?.homeQuickLinksHeading}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -101,10 +107,12 @@ export default async function Home() {
                   className="group rounded-lg bg-white p-6 text-center shadow-sm transition-shadow hover:shadow-md">
                   {src && <div aria-hidden="true" className={`mx-auto mb-4 flex size-16 items-center justify-center rounded-full transition-transform group-hover:scale-110 ${stock?.blue ? 'bg-brand-sky-blue' : 'bg-brand-golden-yellow'}`}>
                     <Image src={src} alt="" width={32} height={32} className="object-contain"
-                      data-sanity={quickLinkImage?.([{_key: link._key}, link.image?.asset ? 'image' : 'label'])} />
+                      data-sanity={quickLinkField?.([{_key: link._key}, link.image?.asset ? 'image' : 'label'])} />
                   </div>}
-                  <h3 className="mb-2 font-semibold text-brand-charcoal">{link.label}</h3>
-                  <p className="text-sm text-gray-600">{link.description}</p>
+                  <h3 data-sanity={quickLinkField?.([{_key: link._key}, 'label'])}
+                    className="mb-2 font-semibold text-brand-charcoal">{link.label}</h3>
+                  <p data-sanity={quickLinkField?.([{_key: link._key}, 'description'])}
+                    className="text-sm text-gray-600">{link.description}</p>
                 </Link>
               );
             })}

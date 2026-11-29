@@ -2,6 +2,7 @@ import {AddIcon, CogIcon, DocumentIcon, ImageIcon, UploadIcon} from '@sanity/ico
 import {map} from 'rxjs'
 import type {ListItemBuilder, StructureResolver} from 'sanity/structure'
 import {builtInPages} from '@/lib/website-pages'
+import {fieldPaneId} from '@/lib/studio-field-pane'
 import {navigationQuery, resolveNavHref, type NavItem, type NavLink} from '@/lib/website-navigation'
 import {apiVersion} from './env'
 import ImagesInUse from './components/ImagesInUse'
@@ -12,6 +13,8 @@ const sectionFields: Record<string, string> = {
   '/membership#join': 'membershipRenewalTitle',
   '/membership#conduct': 'membershipInfoSections',
   '/membership#skatesafe': 'membershipInfoSections',
+  '/programs#teams': 'cardGroups.teams.cards',
+  '/programs#competitions': 'editorialCopy.programsCompetitionsCompetitions',
   '/about#mission': 'aboutMissionHeading',
   '/about#members': 'aboutMembersHeading',
   '/about#programs': 'aboutProgramsHeading',
@@ -63,7 +66,7 @@ export const structure: StructureResolver = (S, {documentStore}) => {
   }
 
   function builtInEditor(page: typeof builtInPages[number], title = page.title, id = page.id, field?: string) {
-    return S.listItem().id(field ? `${id}-field-${field}` : id).title(title).child(
+    return S.listItem().id(fieldPaneId(id, field)).title(title).child(
       S.document().schemaType('sitePage').documentId(page.id)
         .initialValueTemplate('sitePageWithRoute', {route: page.route, title: page.title})
         .title(page.title),

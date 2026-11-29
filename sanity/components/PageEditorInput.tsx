@@ -3,6 +3,7 @@ import {usePaneRouter} from 'sanity/structure'
 import {Box, Stack, Text} from '@sanity/ui'
 import {getPublishedId, useEditState} from 'sanity'
 import type {ObjectInputProps} from 'sanity'
+import {fieldFromPaneId} from '@/lib/studio-field-pane'
 import {isReservedPageSlug} from '@/lib/website-pages'
 import {getDocumentSlug, getPublicDocumentPath} from '@/lib/studio-public-page'
 import {GoToPage} from './WebsiteDocumentInput'
@@ -38,14 +39,14 @@ export function PageEditorInput(props: ObjectInputProps) {
   const documentId = props.value?._id
   const {groupIndex, siblingIndex, routerPanesState} = usePaneRouter()
   const pane = routerPanesState?.[groupIndex]?.[siblingIndex]
-  const field = props.schemaType.name === 'sitePage' ? pane?.id.split('-field-')[1] : undefined
+  const field = props.schemaType.name === 'sitePage' ? fieldFromPaneId(pane?.id) : undefined
   const {onPathFocus} = props
   const focused = useRef<string | undefined>(undefined)
 
   useEffect(() => {
     if (!field || focused.current === field || pane?.params?.path) return
     focused.current = field
-    onPathFocus([field])
+    onPathFocus(field.split('.'))
   }, [field, onPathFocus, pane?.params?.path])
 
   const route = props.value?.route
