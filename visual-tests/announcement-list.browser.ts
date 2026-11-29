@@ -1,7 +1,7 @@
 import {expect, test} from '@playwright/test'
 
 test.describe('announcements list', () => {
-  test('keeps long titles readable and search controls usable at every target width', async ({page}) => {
+  test('keeps long titles, excerpts, and search controls within the viewport', async ({page}) => {
     for (const viewport of [
       {width: 375, height: 812},
       {width: 768, height: 1024},
@@ -21,6 +21,13 @@ test.describe('announcements list', () => {
       await expect(title).not.toHaveCSS('text-overflow', 'ellipsis')
 
       const row = title.locator('xpath=ancestor::a[1]')
+      const excerpt = row.locator('p')
+      await excerpt.evaluate((element) => {
+        element.textContent = 'The rink has reopened and skaters can check the session calendar for the latest schedule. '.repeat(5)
+      })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width + 1)
+      expect(await excerpt.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true)
+
       const date = row.locator('span').first()
       const titleBox = await title.boundingBox()
       const dateBox = await date.boundingBox()

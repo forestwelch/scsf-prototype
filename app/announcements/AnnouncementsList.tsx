@@ -41,7 +41,7 @@ function PostRow({ a }: { a: Announcement }) {
       href={`/announcements/${a.slug.current}`}
       className="flex flex-col items-start gap-1 px-6 py-4 hover:bg-brand-off-white transition-colors group sm:flex-row sm:items-center sm:justify-between sm:gap-4"
     >
-      <div className="min-w-0 flex-1 sm:pr-4">
+      <div className="w-full min-w-0 flex-1 sm:w-auto sm:pr-4">
         <h3 className="font-semibold text-brand-charcoal group-hover:text-brand-royal-blue">
           {a.title}
         </h3>
