@@ -8,6 +8,7 @@ import {apiVersion} from './env'
 import ImagesInUse from './components/ImagesInUse'
 import AddPagePane from './components/AddPagePane'
 import CollapseFolders from './components/CollapseFolders'
+import {triggerFolderToggle} from './components/collapse-folders-state'
 import ImportTestsPassedTool from './tools/importTestsPassed/ImportTestsPassedTool'
 
 const sectionFields: Record<string, string> = {
@@ -29,10 +30,10 @@ export const structure: StructureResolver = (S, {documentStore}) => {
   const collection = (type: string, title: string, id = type) =>
     S.listItem().id(id).title(title).child(S.documentTypeList(type).title(title).apiVersion(apiVersion))
 
-  const folderToggle = () => S.listItem().id('folder-toggle').title('Toggle folders').child(
+  const folderToggleMount = () => S.listItem().id('folder-toggle-mount').title('Toggle folders').child(
     S.component(CollapseFolders).title('Toggle folders'),
   )
-  const withFolderControl = <T,>(items: T[]) => [folderToggle(), ...items]
+  const withFolderControl = <T,>(items: T[]) => [folderToggleMount(), ...items]
 
   const navigation = (title: string) => S.listItem().id('navigation').title(title).child(
     S.document().schemaType('navigation').documentId('navigation').title('Website menu'),
@@ -226,7 +227,9 @@ export const structure: StructureResolver = (S, {documentStore}) => {
     "menu": ${navigationQuery},
     "customPages": *[_type == "page" && defined(slug.current)]{_id, "slug": slug.current}
   }`
-  return S.list().title('Website editor').items(withFolderControl([
+  return S.list().title('Website editor').menuItems([
+    {title: 'Toggle folders', action: triggerFolderToggle, showAsAction: true},
+  ]).items(withFolderControl([
     S.listItem().id('pages').title('Pages').icon(DocumentIcon).child(() =>
       documentStore.listenQuery(query, {}, {apiVersion, perspective: 'published'})
         .pipe(map(pagesPane)),

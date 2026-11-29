@@ -135,6 +135,12 @@ describe('STUDIO-03 Studio tree grouping', () => {
     const titles = collect(fallback?.child).map((n) => n.title)
     for (const page of builtInPages) expect(titles).toContain(page.title)
   })
+
+  test('replaces the old collapse control pane with a toggle mount', () => {
+    const nodes = buildTree(aboutMenu)
+    expect(nodes.find((n) => n.id === 'collapse-folders')).toBeUndefined()
+    expect(nodes.find((n) => n.id === 'folder-toggle-mount')).toBeDefined()
+  })
 })
 
 describe('STUDIO-04 Tests group dedup', () => {
