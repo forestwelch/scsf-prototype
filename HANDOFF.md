@@ -128,4 +128,6 @@ Use published content read-only and local fixtures for public-site acceptance. T
 
 The persistent [staging preview](https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app) uses the separate `staging` Sanity dataset. The preview requires Vercel sign-in. The tester verifies the dataset in Studio before starting EDITOR-01. A previous review recorded a failing Google Drive image URL in the production draft `hero-slide-1`. Use a disposable staging record if reproducing it.
 
+STUDIO-04 staging check: commit `521b2ef` is on `origin/staging`. The `/studio` URL redirected to Vercel SSO, and this session had no authorized browser session or browser access. The live Studio click path remains open for EDITOR-01. Local verification passed with `bun run lint`, `bun test`, and `bun run test` (`94` passed, `23` skipped). `bun run build` compiled and type-checked, then stopped during page-data collection because `NEXT_PUBLIC_SANITY_DATASET` is not configured in the worktree.
+
 The [handoff before this audit](https://github.com/forestwelch/scsf-prototype/blob/6eb9781a5b576861e8cab9eee1e631a91327939d/HANDOFF.md) preserves past task locks, exact test runs, editor verification, staging setup, and reviewer prep.
