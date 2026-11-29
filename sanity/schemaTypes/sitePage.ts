@@ -190,11 +190,16 @@ export default defineType({
     }),
     defineField({name: 'aboutHistoryHeading', title: 'Section heading', type: 'string', fieldset: 'history', hidden: ({document}) => document?.route !== '/about'}),
     defineField({
-      name: 'aboutHistorySections', title: 'History sections', type: 'array', fieldset: 'history', hidden: ({document}) => document?.route !== '/about',
+      name: 'aboutHistorySections', title: 'History chapters', type: 'array', fieldset: 'history', hidden: ({document}) => document?.route !== '/about',
       of: [{type: 'object', fields: [
         defineField({name: 'title', title: 'Heading', type: 'string', validation: (Rule) => Rule.required()}),
         defineField({name: 'paragraphs', title: 'Paragraphs', type: 'array', of: [{type: 'text'}], validation: (Rule) => Rule.required()}),
-      ]}],
+        defineField({
+          ...websitePhoto,
+          title: 'Chapter photo',
+          description: 'Optional. This photo appears below the chapter text. Upload a photo or select one from the library. Use Caption for any visible credit.',
+        }),
+      ], preview: {select: {title: 'title', media: 'photo'}}}],
     }),
     defineField({name: 'aboutHistoryCredit', title: 'History credit', type: 'text', fieldset: 'history', hidden: ({document}) => document?.route !== '/about'}),
     defineField({name: 'aboutBoardHeading', title: 'Section heading', type: 'string', fieldset: 'board', hidden: ({document}) => document?.route !== '/about'}),

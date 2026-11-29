@@ -1,4 +1,5 @@
 import {writeFileSync} from 'node:fs'
+import {aboutPageDefaults} from '../../lib/about-page-defaults'
 import {builtInPages} from '../../lib/website-pages'
 import {getSitePageDefaults} from '../../lib/site-page-defaults'
 import {siteSettingsDefaults} from '../../lib/site-settings-defaults'
@@ -15,9 +16,26 @@ function link(key: string, label: string, customPath: string, options = {}) {
 const settings = {_id: 'siteSettings', _type: 'siteSettings', ...siteSettingsDefaults}
 const documents = [
   settings,
-  ...builtInPages.map(({id, route, title}) => ({
-    _id: id, _type: 'sitePage', ...getSitePageDefaults(route, title, settings),
-  })),
+  ...builtInPages.flatMap(({id, route, title}) => {
+    const page = {_id: id, _type: 'sitePage', ...getSitePageDefaults(route, title, settings)}
+    if (route !== '/about') return [page]
+
+    return [page, {
+      ...page,
+      _id: `drafts.${id}`,
+      aboutHistorySections: aboutPageDefaults.aboutHistorySections.map((chapter) =>
+        chapter._key === '2' ? {
+          ...chapter,
+          photo: {
+            _type: 'image',
+            alt: 'Skaters at Sutro Baths',
+            caption: 'Photo courtesy of the club archive.',
+            asset: {_type: 'reference', _ref: 'image-chapterphoto-640x480-png'},
+          },
+        } : chapter,
+      ),
+    }]
+  }),
   {
     _id: 'navigation', _type: 'navigation', items: [
       link('news', 'News', '/announcements'),
@@ -36,6 +54,17 @@ const documents = [
   {
     _id: 'slide', _type: 'heroSlide', active: true, order: 1,
     headline: 'Skate with us', subtitle: 'A San Francisco skating community',
+    imageUrl: '/images/logo.png', imageAlt: 'Skating club logo', ctaLabel: 'Explore programs', ctaHref: '/programs',
+  },
+  {
+    _id: 'slide-2', _type: 'heroSlide', active: process.env.SCSF_SMOKE_ONLY !== '1', order: 2,
+    headline: 'Join our community', subtitle: 'Skaters of all levels welcome',
+    imageUrl: '/images/logo.png', imageAlt: 'Skating club logo', ctaLabel: 'View membership', ctaHref: '/membership',
+  },
+  // Draft replacement for the first slide in Visual Editing.
+  {
+    _id: 'drafts.slide', _type: 'heroSlide', active: true, order: 1,
+    headline: 'Skate with us (draft)', subtitle: 'A San Francisco skating community',
     imageUrl: '/images/logo.png', imageAlt: 'Skating club logo', ctaLabel: 'Explore programs', ctaHref: '/programs',
   },
   {

@@ -24,6 +24,15 @@ export default async function Home() {
     isVisualPreview(),
   ]);
 
+  const spotlightSlides = slides.map(({backgroundImage, ...slide}) => {
+    if (!backgroundImage?.asset) return slide;
+    const image = urlFor(backgroundImage);
+    return {
+      ...slide,
+      imageUrl: image.width(1920).height(1000).url(),
+      mobileImageUrl: image.width(900).height(1200).url(),
+    };
+  });
   const newsCopy = getPageEditorialCopy('/announcements', newsPage?.editorialCopy);
   const eventCopy = getPageEditorialCopy('/events', eventsPage?.editorialCopy);
   const quickLinks = page?.homeQuickLinks ?? [];
@@ -32,13 +41,7 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col">
-      {/* Hero Carousel */}
-      <HeroCarousel slides={slides.map((slide) => ({
-        ...slide,
-        imageUrl: slide.backgroundImage?.asset
-          ? urlFor(slide.backgroundImage).width(1600).height(800).url()
-          : slide.imageUrl,
-      }))} page={page} preview={preview} />
+      <HeroCarousel slides={spotlightSlides} page={page} preview={preview} />
 
       <FeaturedPageImage route="/" />
       <SitePageContent route="/" />

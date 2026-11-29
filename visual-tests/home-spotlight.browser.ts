@@ -1,0 +1,157 @@
+import type {Page} from '@playwright/test'
+import {expect, test} from './fixtures/browser'
+
+async function gotoHome(page: Page) {
+  await page.goto('/')
+  await expect(page.getByRole('region', {name: /hero image carousel/i})).toBeVisible()
+}
+
+// ---------------------------------------------------------------------------
+// Headline stability after 6 seconds
+// ---------------------------------------------------------------------------
+
+test('headline is stable after 6 seconds', async ({page}) => {
+  await gotoHome(page)
+  const h1 = page.getByRole('heading', {level: 1})
+  const textBefore = await h1.textContent()
+  await page.waitForTimeout(6000)
+  const textAfter = await h1.textContent()
+  expect(textAfter).toBe(textBefore)
+  expect(textAfter?.trim().length).toBeGreaterThan(0)
+})
+
+// ---------------------------------------------------------------------------
+// CTA link is reachable
+// ---------------------------------------------------------------------------
+
+test('CTA link is present in the hero after 6 seconds', async ({page}) => {
+  await gotoHome(page)
+  await page.waitForTimeout(6000)
+  const carousel = page.getByRole('region', {name: /hero image carousel/i})
+  await expect(carousel.getByRole('link').first()).toBeVisible()
+})
+
+// ---------------------------------------------------------------------------
+// No horizontal overflow at the three tested viewports
+// ---------------------------------------------------------------------------
+
+for (const {label, width, height} of [
+  {label: '375 px', width: 375, height: 812},
+  {label: '768 px', width: 768, height: 1024},
+  {label: '1440 px', width: 1440, height: 900},
+]) {
+  test(`no horizontal overflow at ${label}`, async ({page}) => {
+    await page.setViewportSize({width, height})
+    await gotoHome(page)
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth)
+    expect(scrollWidth).toBeLessThanOrEqual(width + 1)
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Multi-slide controls: size, keyboard, and pointer
+// ---------------------------------------------------------------------------
+
+test('prev/next controls are at least 44 × 44 px', async ({page}) => {
+  await gotoHome(page)
+  const prevBtn = page.getByRole('button', {name: /previous slide/i})
+  const nextBtn = page.getByRole('button', {name: /next slide/i})
+
+  for (const btn of [prevBtn, nextBtn]) {
+    const box = await btn.boundingBox()
+    expect(box?.width).toBeGreaterThanOrEqual(44)
+    expect(box?.height).toBeGreaterThanOrEqual(44)
+  }
+})
+
+test('dot buttons are at least 44 × 44 px', async ({page}) => {
+  await gotoHome(page)
+  const dots = page.getByRole('button', {name: /go to slide/i})
+  await expect(dots).toHaveCount(2)
+  for (const dot of await dots.all()) {
+    const box = await dot.boundingBox()
+    expect(box?.width).toBeGreaterThanOrEqual(44)
+    expect(box?.height).toBeGreaterThanOrEqual(44)
+  }
+})
+
+test('keyboard Enter on next button changes the headline', async ({page}) => {
+  await gotoHome(page)
+  const nextBtn = page.getByRole('button', {name: /next slide/i})
+
+  const h1 = page.getByRole('heading', {level: 1})
+  await expect(h1).toHaveText('Skate with us')
+  await nextBtn.focus()
+  await page.keyboard.press('Enter')
+  await expect(h1).toHaveText('Join our community')
+})
+
+test('selecting the second dot changes the headline', async ({page, isMobile}) => {
+  await gotoHome(page)
+  const secondDot = page.getByRole('button', {name: /go to slide/i}).nth(1)
+  const h1 = page.getByRole('heading', {level: 1})
+  await expect(h1).toHaveText('Skate with us')
+  if (isMobile) await secondDot.tap()
+  else await secondDot.click()
+  await expect(h1).toHaveText('Join our community')
+})
+
+// ---------------------------------------------------------------------------
+// Controls are positioned below the slide copy
+// ---------------------------------------------------------------------------
+
+test('controls bar sits below the h1 copy', async ({page}) => {
+  await gotoHome(page)
+  const nextBtn = page.getByRole('button', {name: /next slide/i})
+  const h1 = page.getByRole('heading', {level: 1})
+  const copyBox = await h1.boundingBox()
+  const controlBox = await nextBtn.boundingBox()
+  if (!copyBox || !controlBox) throw new Error('Spotlight headline and controls must be visible')
+  expect(controlBox.y).toBeGreaterThanOrEqual(copyBox.y + copyBox.height - 2)
+})
+
+// ---------------------------------------------------------------------------
+// Responsive image present in the hero
+// ---------------------------------------------------------------------------
+
+test('hero image element is visible at 375 px', async ({page}) => {
+  await page.setViewportSize({width: 375, height: 812})
+  await gotoHome(page)
+  await expect(page.locator('#home-slides img')).toBeVisible()
+})
+
+// ---------------------------------------------------------------------------
+// Draft preview: image-edit marker follows selected slide
+// ---------------------------------------------------------------------------
+
+test('image-edit marker href updates when slide selection changes in draft preview', async ({page}) => {
+  await page.goto(
+    '/api/draft-mode/enable?sanity-preview-secret=visual-tests-preview&sanity-preview-pathname=%2F&sanity-preview-perspective=drafts',
+  )
+  await expect(page.getByRole('button', {name: 'Exit preview'})).toBeVisible()
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('Skate with us (draft)')
+
+  const editLink = page.locator('#home-slides a[href*="/studio/presentation/heroSlide/"]')
+  await expect(editLink).toBeVisible()
+  await expect(editLink).toHaveAttribute('href', /heroSlide\/slide\/backgroundImage/)
+  await page.getByRole('button', {name: /next slide/i}).click()
+  await expect(editLink).toHaveAttribute('href', /heroSlide\/slide-2\/backgroundImage/)
+})
+
+// ---------------------------------------------------------------------------
+// Screenshot baselines (intentional visual captures – PUBLIC-07 owns these)
+// ---------------------------------------------------------------------------
+
+test('home spotlight screenshot – desktop', async ({page}, {project}) => {
+  test.skip(project.name !== 'desktop')
+  await gotoHome(page)
+  const carousel = page.getByRole('region', {name: /hero image carousel/i})
+  await expect(carousel).toHaveScreenshot('home-spotlight-desktop-darwin.png')
+})
+
+test('home spotlight screenshot – mobile', async ({page}, {project}) => {
+  test.skip(project.name !== 'mobile')
+  await gotoHome(page)
+  const carousel = page.getByRole('region', {name: /hero image carousel/i})
+  await expect(carousel).toHaveScreenshot('home-spotlight-mobile-darwin.png')
+})
