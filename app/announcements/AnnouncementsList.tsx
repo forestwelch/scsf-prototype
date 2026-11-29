@@ -39,17 +39,17 @@ function PostRow({ a }: { a: Announcement }) {
   return (
     <Link
       href={`/announcements/${a.slug.current}`}
-      className="flex items-center justify-between px-6 py-4 hover:bg-brand-off-white transition-colors group"
+      className="flex flex-col items-start gap-1 px-6 py-4 hover:bg-brand-off-white transition-colors group sm:flex-row sm:items-center sm:justify-between sm:gap-4"
     >
-      <div className="flex-1 min-w-0 pr-4">
-        <h3 className="font-semibold text-brand-charcoal group-hover:text-brand-royal-blue truncate">
+      <div className="min-w-0 flex-1 sm:pr-4">
+        <h3 className="font-semibold text-brand-charcoal group-hover:text-brand-royal-blue">
           {a.title}
         </h3>
         {a.excerpt && (
           <p className="text-sm text-gray-500 truncate mt-0.5">{a.excerpt}</p>
         )}
       </div>
-      <span className="text-sm text-gray-400 whitespace-nowrap shrink-0">
+      <span className="text-sm text-gray-600 whitespace-nowrap shrink-0">
         {formatDate(a.publishedAt)}
       </span>
     </Link>
@@ -86,21 +86,25 @@ export default function AnnouncementsList({ announcements, copy }: { announcemen
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label={copy.searchPlaceholder}
             placeholder={copy.searchPlaceholder}
-            className="w-full pl-9 pr-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-royal-blue focus:border-transparent bg-white"
+            className="w-full pl-9 pr-12 py-2.5 border border-gray-300 rounded-lg text-sm placeholder:text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-royal-blue focus:border-transparent bg-white"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              type="button"
+              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-gray-600 hover:text-brand-charcoal focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-royal-blue focus-visible:ring-offset-1"
               aria-label={copy.clearSearch}
             >
-              ✕
+              <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 6l12 12M18 6L6 18" />
+              </svg>
             </button>
           )}
         </div>
         {q && (
-          <p className="text-sm text-gray-500 mt-2">
+          <p className="text-sm text-gray-600 mt-2" role="status" aria-live="polite" aria-atomic="true">
             {filtered.length === 0
               ? copy.noSearchResults
               : ((filtered.length === 1 ? copy.searchResultOne : copy.searchResultMany)
