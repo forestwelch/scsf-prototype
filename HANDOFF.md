@@ -17,7 +17,7 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 | Task | Branch and worktree | Locked files |
 | --- | --- | --- |
-| STUDIO-03 | `task/STUDIO-03` · `../scsf-studio-03` | `sanity/structure.ts` |
+| None | None | None |
 
 ## Self-Serve Pickup Protocol (Read First)
 
@@ -55,7 +55,7 @@ Each task can be handed to any builder by ID. Take one at a time. The existing `
 - **Exact file lock.** `sanity/tools/importTestsPassed/ImportTestsPassedTool.tsx`. Read `sanity/tools/importTestsPassed/parse.ts` for file rules. Change parsing only if the reproduction points there and the lock is expanded.
 - **Proof.** In signed-in staging, open the pane, tab to the chooser and cancel, select a workbook with wrong headers, replace it with a valid one, then reset and select the same valid file again. Confirm a neutral open/reset, one actionable error for the invalid file, and preview rows for the valid file. Keep these cases as the focused UI regression.
 
-### STUDIO-03 · Active · Put FAQs and Coaches under their related pages
+### STUDIO-03 · Done · Put FAQs and Coaches under their related pages
 
 - **Start here.** `sanity/structure.ts` mirrors the public menu and appends unmatched built-in routes as loose entries. **Website settings** edits one shared contact, social, and analytics document. FAQs page copy and FAQ records are separate. The Coaches listing draws from one shared `coach` collection. The existing About menu link points to `/resources#coaches`, while the standalone page at `/scsf-coaches` has its own page copy.
 - **Change.** Put **FAQs** under **Pages → About** with page copy and **Questions & answers** together. Use the existing **About → SCSF Coaches** item as the home for coach records and clearly distinguish any available Resources section copy from standalone Coaches page copy. Keep the same public URLs, menu destinations, documents, field IDs, and fallback **All built-in pages** index.
@@ -123,6 +123,7 @@ Use published content read-only and local fixtures for public-site acceptance. T
 | EDITOR-PREP | [PR #1](https://github.com/forestwelch/scsf-prototype/pull/1), [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) | Editor improvements deployed. Staging write checks and board walkthroughs were prepared. EDITOR-01 tracks the staging suite. Board members use production for read-only walkthroughs. |
 | STUDIO-01 | `f1df0e1` (branch `task/STUDIO-01`) | Replaced the `type="month"` text input with labeled **Month** and **Year** Sanity selects. Month lists full names; Year runs current year down to 1900; both start blank; Import enables only with a month, year, and at least one included row; Start over clears both. Saved `passedDate` stays `YYYY-MM`. Verified: `bun test tests/import-tests-passed-date.test.ts` (5 pass), `bun run lint` clean, `bun run build` (TypeScript) clean. Live staging write proof remains with EDITOR-01 (needs an authorized staging session). |
 | STUDIO-02 | branch `task/STUDIO-02` | Replaced the unstyled file input with a neutral Sanity **Choose spreadsheet** button (keyboard-focusable) over a hidden `accept=".xlsx,.xls"` input, plus a selected/no-file label. Failed parses clear prior rows and show one actionable error; Start over clears the native input value so the same file can be reselected. Verified: `bun run lint` clean, `bun test tests` (23 pass), `bun run build` (TypeScript) clean. Live signed-in staging click path remains with EDITOR-01. |
+| STUDIO-03 | `6b90af3` (branch `task/STUDIO-03`), merged to `staging` | Folded the FAQs page copy and **Questions & answers** collection under **Pages → About**, and made **About → SCSF Coaches** the home for the shared coach directory with distinct **Resources section copy** and **Standalone Coaches page copy** destinations. Public URLs, menu destinations, documents, field IDs, and the **All built-in pages** fallback are unchanged. Verified: `bun test tests/studio-structure.test.ts` (4 pass), `bun test` (27 pass), `bun run lint` clean, `bun run build` (TypeScript) clean. Live signed-in staging click path remains with EDITOR-01. |
 
 ## Staging readiness — 2026-11-29
 
