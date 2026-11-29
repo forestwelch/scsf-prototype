@@ -8,6 +8,14 @@ OpenCode and Codex use [shared skills](.agents/skills/), the [design system](DES
 
 In each fresh checkout or worktree, restore the pinned shadcn, Impeccable, and pstack workflows with `bunx skills@1.9.1 experimental_install --frozen-lockfile --agent codex opencode antigravity`. The tracked [pstack entry point](.agents/skills/pstack/SKILL.md) explains how to load the individual workflows across tools. Use Impeccable for design critique and polish. Use shadcn guidance for shadcn work when the task calls for it.
 
+## Delegation & Execution Rules
+
+- **Execute End-to-End:** Never stop after claiming a task or updating `HANDOFF.md`. When told to run or execute a claimed `Ready` task, complete every step—claim → implement → test → commit → mark `Done` in `HANDOFF.md`—in a single uninterrupted run. Stop only for a genuine blocker such as missing credentials or a merge conflict you cannot resolve cleanly.
+- **Codex High = Lightweight Coordinator and Release Approver:** When running as Codex High (`GPT-6.2`), do zero routine feature coding and write no Playwright tests. Limit work to breaking new requests into scoped `Ready` rows for **OpenCode** with explicit **Exact file locks**, unblocking lanes, reviewing and approving releases, and executing **Production Promotion** (`staging` → `main`).
+- **OpenCode = Sole Builder:** OpenCode (`opencode/deepseek-v4.1-flash-free` / `openrouter/free`) owns all implementation, UI polish, and Playwright work. Assign every new UI, route, content, and test task to the OpenCode lane.
+- **No Retired Lanes:** Codex Low is retired. Do not open new Codex Low work, name new branches `codex-low/…`, or assign backlog rows to Codex Low.
+- **Production Priority:** Completed features on `staging` should be promoted to `main` as soon as smoke tests and parity checks pass—do not let finished public features stall behind manual staging chores unless they touch Sanity schemas or destructive migrations.
+
 ## Commands
 
 - `bun install --frozen-lockfile` installs dependencies.
