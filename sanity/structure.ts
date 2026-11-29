@@ -1,4 +1,4 @@
-import {AddIcon, CollapseIcon, CogIcon, DocumentIcon, ImageIcon, UploadIcon} from '@sanity/icons'
+import {AddIcon, CogIcon, DocumentIcon, ImageIcon, UploadIcon} from '@sanity/icons'
 import {map} from 'rxjs'
 import type {ListItemBuilder, StructureResolver} from 'sanity/structure'
 import {builtInPages} from '@/lib/website-pages'
@@ -29,10 +29,10 @@ export const structure: StructureResolver = (S, {documentStore}) => {
   const collection = (type: string, title: string, id = type) =>
     S.listItem().id(id).title(title).child(S.documentTypeList(type).title(title).apiVersion(apiVersion))
 
-  const collapseFolders = () => S.listItem().id('collapse-folders').title('Collapse previous folders').icon(CollapseIcon).child(
-    S.component(CollapseFolders).title('Collapse previous folders'),
+  const folderToggle = () => S.listItem().id('folder-toggle').title('Toggle folders').child(
+    S.component(CollapseFolders).title('Toggle folders'),
   )
-  const withFolderControl = <T,>(items: T[]) => [collapseFolders(), ...items]
+  const withFolderControl = <T,>(items: T[]) => [folderToggle(), ...items]
 
   const navigation = (title: string) => S.listItem().id('navigation').title(title).child(
     S.document().schemaType('navigation').documentId('navigation').title('Website menu'),

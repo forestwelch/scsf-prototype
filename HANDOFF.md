@@ -15,11 +15,11 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 ## Active task and file locks
 
-No active task. Claim one with the Self-Serve Pickup Protocol below.
+STUDIO-08 is Active.
 
 | Task | Branch and worktree | Locked files |
 | --- | --- | --- |
-| _(none)_ | — | — |
+| STUDIO-08 | `task/STUDIO-08` · `../scsf-studio-08` | `sanity/structure.ts`, `sanity/components/CollapseFolders.tsx`, `sanity/components/collapse-folders-state.ts`, `tests/studio-collapse-folders.test.ts` |
 
 ## Self-Serve Pickup Protocol (Read First)
 
