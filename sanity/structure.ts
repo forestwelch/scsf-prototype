@@ -138,7 +138,10 @@ export const structure: StructureResolver = (S, {documentStore}) => {
       S.listItem().id('home').title('Home').child(S.list().title('Home').items([
         builtInEditor(home, 'Homepage text & links'),
         ...pageTools['/'],
-        collection('announcement', 'News posts'),
+        S.listItem().id('home-news').title('Latest News').child(S.list().title('Latest News').items([
+          builtInEditor(home, 'Section heading, link & empty text', home.id, 'homeNewsHeading'),
+          collection('announcement', 'News posts'),
+        ])),
         collection('event', 'Event listings'),
       ])),
       ...menuSections,
