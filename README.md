@@ -282,8 +282,8 @@ bun dev
 Open [http://localhost:3000](http://localhost:3000) for the site, and
 [http://localhost:3000/studio](http://localhost:3000/studio) for Sanity
 Studio. Local Studio uses the configured dataset; the example above points to
-`production`, so edits and published changes affect live content. Use a
-separate non-production dataset for write testing. Studio sign-in uses your
+`production`, so edits and published changes affect live content. Use the
+`staging` dataset described below for write testing. Studio sign-in uses your
 Sanity account; the API token above is for scripts, not browser sign-in.
 
 ### Browser regression tests
@@ -292,8 +292,20 @@ Install Chromium once with `bunx playwright install chromium`. Run
 `bun run test:visual` to compare desktop and phone layouts against the
 macOS baselines in `visual-tests`. The suite builds an isolated copy of the
 site with fixture content. It covers every built-in route, sample custom
-and detail pages, draft cards, and menu interactions. Reports and image
-diffs are saved in `playwright-report` and `test-results`.
+and detail pages, draft cards, menu interactions, and the smoke checks
+below. Reports and image diffs are saved in `playwright-report` and
+`test-results`.
+
+After a scoped UI change, run `bun run test:smoke`. It starts the fixture
+site in dev mode and runs without screenshot baselines at 375×812,
+768×1024, and 1440×900. It checks Home, Membership, and FAQs for document
+overflow, tests opened menus and FAQ answers, and fails on browser console
+errors or uncaught exceptions. Exercise the changed route separately if
+it falls outside those flows. Use the human review checklist for signed-in
+Studio and staging write flows.
+
+If another lane is using port 3141, set `SCSF_PLAYWRIGHT_PORT` to a free
+port in your worktree, for example `SCSF_PLAYWRIGHT_PORT=3142 bun run test:smoke`.
 
 The GitHub workflow runs on every push and pull request. To run tests
 automatically before local commits in a new checkout, set
@@ -306,7 +318,7 @@ changes, and commit the baselines with the code.
 ```bash
 bun run build   # production build — catches type errors, run before pushing
 bun run lint    # eslint
-bun run test    # unit tests and desktop/mobile browser regressions
+bun run test    # unit tests, screenshot regressions, and browser smoke checks
 bun run test:unit   # unit tests only
 bun run seed:site-pages           # preview missing published pages and fields
 bun run seed:site-pages -- --apply  # fill missing values (explicit project, dataset, and SANITY_TOKEN required)
@@ -362,6 +374,27 @@ depends on the external Vercel project configuration. Check the Vercel project
 to confirm whether pushes to `main` deploy automatically and to view build
 status or logs. Run `bun run build` locally before pushing to catch build and
 TypeScript errors.
+
+### Stable staging preview
+
+Use one canonical staging site for editor write tests:
+
+- URL: https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app
+- Git branch: `staging`
+- Sanity dataset: `staging`
+
+The `staging` dataset is seeded from published and draft production content,
+including images. Keep writes there, and name disposable records
+`QA TEST ONLY`. The `staging` branch has its own server-side
+`SANITY_API_READ_TOKEN` so Visual Editing works there; the variable is never
+exposed to the browser.
+
+Do not add Sanity CORS origins for individual Vercel preview URLs. Keep only
+the stable origins (`localhost:3000`, `localhost:3333`, production, and the
+staging URL above) with credentials allowed. Commit-specific preview URLs are
+temporary; treat them as read-only against the production dataset unless they
+are the canonical staging deployment. If Studio reports a connection problem,
+add or repair the canonical origin rather than registering another Studio.
 
 ---
 

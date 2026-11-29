@@ -6,10 +6,15 @@ test for the editor experience, not a general design review.
 
 ## Before the session
 
-- Use a staging Sanity dataset and a Vercel preview deployment connected to
-  that same dataset. Confirm the Studio dataset before making any changes.
-  The current local `localhost:3000` configuration points at `production`;
-  use it for read-only review only.
+- Use the stable staging preview at
+  https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app.
+  It is the `staging` branch connected to the `staging` Sanity dataset. Confirm
+  that Studio says `staging` before making any changes. The local
+  `localhost:3000` configuration points at `production`; use it for read-only
+  review only.
+- Do not ask for a new Sanity CORS origin for this preview. The canonical
+  staging origin is already allowed with credentials. Commit-specific Vercel
+  preview URLs are temporary and are not part of this checklist.
 - Confirm every tester can sign in and has the role needed to edit and publish.
 - Have at least two board members who are not maintaining the code test
   independently. Diane may participate, but should not be the sole tester or
@@ -90,10 +95,12 @@ pages and Studio navigation were inspected; no Sanity records were changed.
 
 ## What still needs to be prepared
 
-1. Confirm or create a non-production Sanity dataset and connect a Vercel
-   preview deployment to it. Do not run write-flow reviews against the current
-   production-connected local app.
-2. Run `bun run seed:site-pages` to review missing fixed-page baselines. Apply
-   only after confirming the target dataset and intended effect.
+1. The `staging` dataset is seeded from published and draft production content
+   and connected to the stable staging URL above. Confirm access before the
+   session; do not run write-flow reviews against the production-connected
+   local app.
+2. Run `bun run seed:site-pages` against `staging` to review missing fixed-page
+   baselines. Apply only after confirming the target dataset and intended
+   effect.
 3. Schedule the two-editor session, capture screenshots, fix blockers, and
    repeat the failed tasks. Then make a dated go/no-go decision for January.
