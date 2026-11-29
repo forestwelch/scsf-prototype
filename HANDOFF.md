@@ -17,7 +17,8 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 | Task | Branch and worktree | Locked files |
 | --- | --- | --- |
-| None | None | None |
+| STUDIO-03 | `task/STUDIO-03` · `../scsf-studio-03` | `sanity/structure.ts` |
+| STUDIO-07 | `task/STUDIO-07` · `.` | `sanity/structure.ts`, `sanity/components/CollapseFolders.tsx`, `sanity/components/collapse-folders-state.ts`, `tests/studio-collapse-folders.test.ts` |
 
 ## Self-Serve Pickup Protocol (Read First)
 
@@ -82,6 +83,15 @@ Each task can be handed to any builder by ID. Take one at a time. The existing `
 - **Change.** Remove **Website editor** from the footer. Keep **Edit this page** for editing fields and **Edit visually** for opening the current page in Presentation when available. Preserve the sign-in check and existing destinations.
 - **Exact file locks.** `components/FooterEditorLinks.tsx`, `visual-tests/smoke.browser.ts` if stronger signed-out coverage is needed.
 - **Proof.** Signed in on staging, verify the two actions on Home and a non-home route and open both destinations. In a fresh signed-out session, confirm there are no editor links. The fixture smoke test already checks that the **Club editors** navigation is absent signed out.
+
+### STUDIO-07 · Active · Collapse previous Studio folders globally
+
+- **Start here.** Deep Studio paths such as **Pages → Tests → Tests Passed** leave every preceding folder column open, reducing the room available for the active pane. Sanity exposes a supported global layout-collapse state through `useStructureTool()`.
+- **Change.** Add a **Collapse previous folders** action to the Website editor's structure lists. It should collapse all preceding structure panes at once, keep the active pane usable, and provide an obvious **Show previous folders** action to restore the full path. Keep the state global so it works from Pages, Tests, and other nested folders without changing routes or content.
+- **Exact file locks.** `sanity/structure.ts`, `sanity/components/CollapseFolders.tsx`, `sanity/components/collapse-folders-state.ts`, and `tests/studio-collapse-folders.test.ts` (new focused regression).
+- **Proof.** Verify the action from a deep Tests path at 1440×900, confirm only the active pane remains expanded and the active content is still usable, restore the folders, and repeat the toggle from a Pages path. Cover the toggle labels and state transitions in the focused regression.
+- **Local evidence.** `bun test tests/studio-collapse-folders.test.ts` passed 2 tests; `bun run lint` passed; `bun run build` passed; `bun run test:smoke` passed 3 checks; `bun run test` passed 25 unit tests and 94 browser checks with 23 expected skips; Impeccable changed-file detection returned no findings.
+- **Remaining verification.** The local Studio route requires an authorized Sanity sign-in, so the signed-in 1440×900 Pages and Tests click path remains for EDITOR-01. Keep this task active until that editor check is completed.
 
 ### EDITOR-01 · Ready · Run the full staging editor suite
 
