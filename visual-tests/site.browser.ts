@@ -1,14 +1,5 @@
-import {expect, test} from '@playwright/test'
+import {expect, test} from './fixtures/browser'
 import {builtInPages} from '../lib/website-pages'
-
-test.beforeEach(async ({page}) => {
-  // Freeze all third-party embeds and browser requests. No live CMS access is needed.
-  await page.route('**/*', (route) => {
-    const url = new URL(route.request().url())
-    if (url.origin === 'http://127.0.0.1:3141') return route.continue()
-    return route.fulfill({status: 200, contentType: 'text/html', body: '<!doctype html><title>External content</title>'})
-  })
-})
 
 const routes = [
   ...builtInPages.map(({route}) => route),

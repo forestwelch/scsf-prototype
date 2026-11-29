@@ -39,11 +39,11 @@ const documents = [
     imageUrl: '/images/logo.png', imageAlt: 'Skating club logo', ctaLabel: 'Explore programs', ctaHref: '/programs',
   },
   {
-    _id: 'slide-2', _type: 'heroSlide', active: true, order: 2,
+    _id: 'slide-2', _type: 'heroSlide', active: process.env.SCSF_SMOKE_ONLY !== '1', order: 2,
     headline: 'Join our community', subtitle: 'Skaters of all levels welcome',
     imageUrl: '/images/logo.png', imageAlt: 'Skating club logo', ctaLabel: 'View membership', ctaHref: '/membership',
   },
-  // Draft slide for image-edit marker tests (accessed via ?perspective=drafts in draft preview)
+  // Draft replacement for the first slide in Visual Editing.
   {
     _id: 'drafts.slide', _type: 'heroSlide', active: true, order: 1,
     headline: 'Skate with us (draft)', subtitle: 'A San Francisco skating community',

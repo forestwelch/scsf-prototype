@@ -2,6 +2,15 @@
 const fs = require('node:fs')
 const {parse, evaluate} = require('groq-js')
 const dataset = JSON.parse(fs.readFileSync(process.env.SCSF_VISUAL_CONTENT, 'utf8'))
+const publishedDocuments = dataset.filter(({_id}) => !_id.startsWith('drafts.'))
+const draftDocuments = new Map(publishedDocuments.map((document) => [document._id, document]))
+for (const document of dataset) {
+  if (document._id.startsWith('drafts.')) {
+    const id = document._id.slice('drafts.'.length)
+    draftDocuments.set(id, {...document, _id: id})
+  }
+}
+const draftPerspective = [...draftDocuments.values()]
 const networkFetch = global.fetch
 
 function sourceMap(document) {
@@ -44,13 +53,15 @@ global.fetch = async (input, options) => {
     const secret = params.secret
     return Response.json({result: {
       private: secret === 'visual-tests-preview'
-        ? {_id: 'drafts.visual-test-secret', _updatedAt: '2025-01-14T20:00:00Z', secret, studioUrl: 'http://127.0.0.1:3141/studio'}
+        ? {_id: 'drafts.visual-test-secret', _updatedAt: '2025-01-14T20:00:00Z', secret, studioUrl: `http://127.0.0.1:${process.env.SCSF_PLAYWRIGHT_PORT || '3141'}/studio`}
         : null,
       public: null,
     }})
   }
 
-  const result = await (await evaluate(parse(query), {dataset, params})).get()
+  const perspective = url.searchParams.get('perspective')
+  const documents = perspective === 'drafts' ? draftPerspective : publishedDocuments
+  const result = await (await evaluate(parse(query), {dataset: documents, params})).get()
   return Response.json({
     result,
     syncTags: [],
