@@ -25,8 +25,8 @@ const sectionFields: Record<string, string> = {
 type SiteMenu = {menu: {items?: NavItem[]} | null; customPages: Array<{_id: string; slug: string}>}
 
 export const structure: StructureResolver = (S, {documentStore}) => {
-  const collection = (type: string, title: string) =>
-    S.listItem().id(type).title(title).child(S.documentTypeList(type).title(title).apiVersion(apiVersion))
+  const collection = (type: string, title: string, id = type) =>
+    S.listItem().id(id).title(title).child(S.documentTypeList(type).title(title).apiVersion(apiVersion))
 
   const navigation = (title: string) => S.listItem().id('navigation').title(title).child(
     S.document().schemaType('navigation').documentId('navigation').title('Website menu'),
@@ -65,6 +65,11 @@ export const structure: StructureResolver = (S, {documentStore}) => {
     '/contact': [contact],
   }
 
+  // Built-in pages folded under a related menu group instead of their own
+  // top-level row. The public menu and URLs are unchanged; only the Studio
+  // tree groups these editors with the page editors use.
+  const foldedRoutes = new Set(['/faqs', '/scsf-coaches'])
+
   function builtInEditor(page: typeof builtInPages[number], title = page.title, id = page.id, field?: string) {
     return S.listItem().id(fieldPaneId(id, field)).title(title).child(
       S.document().schemaType('sitePage').documentId(page.id)
@@ -72,6 +77,31 @@ export const structure: StructureResolver = (S, {documentStore}) => {
         .title(page.title),
     )
   }
+
+  const aboutPage = builtInPages.find((page) => page.route === '/about')!
+  const resourcesPage = builtInPages.find((page) => page.route === '/resources')!
+  const faqsPage = builtInPages.find((page) => page.route === '/faqs')!
+  const coachesPage = builtInPages.find((page) => page.route === '/scsf-coaches')!
+
+  // FAQs page copy and the Questions & answers collection live together so an
+  // editor reaches both from one place under About.
+  const faqsEditor = () => S.listItem().id('faqs').title('FAQs').child(
+    S.list().title('FAQs').items([
+      builtInEditor(faqsPage, 'Page text & links'),
+      collection('faq', 'Questions & answers'),
+    ]),
+  )
+
+  // The About → SCSF Coaches item is the home for the shared coach directory.
+  // It keeps the Resources section copy and the standalone Coaches page copy
+  // as two clearly labeled destinations so editors do not confuse them.
+  const coachesEditor = (id: string, title: string) => S.listItem().id(id).title(title).child(
+    S.list().title(title).items([
+      collection('coach', 'Coaches directory', 'scsf-coaches-directory'),
+      builtInEditor(resourcesPage, 'Resources section copy'),
+      builtInEditor(coachesPage, 'Standalone Coaches page copy'),
+    ]),
+  )
 
   function pagesPane({menu, customPages}: SiteMenu) {
     const items = menu?.items ?? []
@@ -95,8 +125,11 @@ export const structure: StructureResolver = (S, {documentStore}) => {
 
         const sectionCollection = {
           '/about#board': pageTools['/about'],
-          '/resources#coaches': pageTools['/resources'],
         }[href]
+        if (href === '/resources#coaches') {
+          navigationPaths.add('/resources')
+          return coachesEditor(id, title)
+        }
         const tools = sectionCollection ?? (!section ? pageTools[route] : undefined)
         return tools
           ? S.listItem().id(id).title(title).child(S.list().title(title)
@@ -116,8 +149,13 @@ export const structure: StructureResolver = (S, {documentStore}) => {
       const id = `menu-${item._key}`
       const children = item.highlightButton ? [] : item.children ?? []
       const samePage = children.some((child) => resolveNavHref(child) === resolveNavHref(item))
-      const links = children.map((child) => editor(child, `link-${child._key}`))
+      // Folded routes (FAQs, standalone Coaches) are edited under About, so
+      // skip them as their own links or top-level rows.
+      const links = children
+        .filter((child) => !foldedRoutes.has(resolveNavHref(child).split(/[?#]/)[0]))
+        .map((child) => editor(child, `link-${child._key}`))
       const page = builtInPages.find((candidate) => candidate.route === resolveNavHref(item))
+      if (page && foldedRoutes.has(page.route)) return null
       const showTools = page && !children.some((child) => {
         const href = resolveNavHref(child)
         return href === '/membership#categories' && page.route === '/membership'
@@ -127,16 +165,27 @@ export const structure: StructureResolver = (S, {documentStore}) => {
       const primary = page
         ? [builtInEditor(page, 'Page text & links')]
         : samePage ? [] : [editor(item, 'page', 'Page text & links')]
+      const aboutExtras = page?.route === '/about'
+        ? [
+          ...(!children.some((child) => resolveNavHref(child) === '/resources#coaches')
+            ? [coachesEditor('link-scsf-coaches', 'SCSF Coaches')]
+            : []),
+          faqsEditor(),
+        ]
+        : []
       return S.listItem().id(id).title(item.label).child(S.list().title(item.label).items([
         ...primary,
         ...links,
         ...((showTools && pageTools[page.route]) || []),
+        ...aboutExtras,
         S.divider(), navigation('Move submenu links'),
       ]))
-    })
+    }).filter((section): section is NonNullable<typeof section> => section !== null)
 
     const home = builtInPages[0]
-    const otherPages = builtInPages.filter(({route}) => route !== '/' && !navigationPaths.has(route))
+    const otherPages = builtInPages.filter(
+      ({route}) => route !== '/' && !navigationPaths.has(route) && !foldedRoutes.has(route),
+    )
     return S.list().title('Pages').id('website-pages').items([
       S.listItem().id('home').title('Home').child(S.list().title('Home').items([
         builtInEditor(home, 'Homepage text & links'),

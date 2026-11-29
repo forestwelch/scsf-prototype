@@ -17,7 +17,7 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 | Task | Branch and worktree | Locked files |
 | --- | --- | --- |
-| None | None | None |
+| STUDIO-03 | `task/STUDIO-03` · `../scsf-studio-03` | `sanity/structure.ts` |
 
 ## Self-Serve Pickup Protocol (Read First)
 
@@ -55,7 +55,7 @@ Each task can be handed to any builder by ID. Take one at a time. The existing `
 - **Exact file lock.** `sanity/tools/importTestsPassed/ImportTestsPassedTool.tsx`. Read `sanity/tools/importTestsPassed/parse.ts` for file rules. Change parsing only if the reproduction points there and the lock is expanded.
 - **Proof.** In signed-in staging, open the pane, tab to the chooser and cancel, select a workbook with wrong headers, replace it with a valid one, then reset and select the same valid file again. Confirm a neutral open/reset, one actionable error for the invalid file, and preview rows for the valid file. Keep these cases as the focused UI regression.
 
-### STUDIO-03 · Ready · Put FAQs and Coaches under their related pages
+### STUDIO-03 · Active · Put FAQs and Coaches under their related pages
 
 - **Start here.** `sanity/structure.ts` mirrors the public menu and appends unmatched built-in routes as loose entries. **Website settings** edits one shared contact, social, and analytics document. FAQs page copy and FAQ records are separate. The Coaches listing draws from one shared `coach` collection. The existing About menu link points to `/resources#coaches`, while the standalone page at `/scsf-coaches` has its own page copy.
 - **Change.** Put **FAQs** under **Pages → About** with page copy and **Questions & answers** together. Use the existing **About → SCSF Coaches** item as the home for coach records and clearly distinguish any available Resources section copy from standalone Coaches page copy. Keep the same public URLs, menu destinations, documents, field IDs, and fallback **All built-in pages** index.
