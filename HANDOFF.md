@@ -15,11 +15,11 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 ## Active task and file locks
 
-STUDIO-08 is Active.
+STUDIO-08 is Active. Its code commit (`84c3a2a`) is already reachable from `main`; the fresh-load blocker below remains open and is currently in the deployed release. Do not treat the merge as acceptance or as task completion.
 
 | Task | Branch and worktree | Locked files |
 | --- | --- | --- |
-| STUDIO-08 | `task/STUDIO-08` · `../scsf-studio-08` | `sanity/structure.ts`, `sanity/components/CollapseFolders.tsx`, `sanity/components/collapse-folders-state.ts`, `tests/studio-collapse-folders.test.ts` |
+| STUDIO-08 | `task/STUDIO-08` · `../scsf-studio-08` (head `7338b19`, same code on `origin/staging`; `main` includes it) | `sanity/structure.ts`, `sanity/components/CollapseFolders.tsx`, `sanity/components/collapse-folders-state.ts`, `tests/studio-collapse-folders.test.ts`; request and record a shared-layout lock before touching `sanity.config.ts` |
 
 ## Self-Serve Pickup Protocol (Read First)
 
@@ -64,14 +64,13 @@ Pushed to `staging` at `84c3a2a`. `bun run lint` and `bun run test` (33 unit tes
 - After visiting `folder-toggle-mount` (which mounts the component and registers the callback), clicking the header button collapses 4 list panes to 1 (root) and the editor fills the remaining width. Clicking again restores the folders to the same path.
 - The importer's "Choose spreadsheet" control and parsed rows are preserved in the DOM through a collapse/expand cycle when the component is mounted.
 
-**Open blocker — the callback is not registered on a fresh load.** The `CollapseFolders` component only mounts when its `folder-toggle-mount` list item is selected. On a fresh `/studio/structure/pages;...;upload-spreadsheet` load the header button is visible but its `action` is a no-op because `registerFolderToggle` was never called. Clicking it does nothing until the editor visits `folder-toggle-mount` once. This fails the "reachable from every nested Structure pane" requirement.
+**Open blocker — the callback is not registered on a fresh load.** The `CollapseFolders` component only mounts when its `folder-toggle-mount` list item is selected. On a fresh `/studio/structure/pages;...;upload-spreadsheet` load the header button is visible but its `action` is a no-op because `registerFolderToggle` was never called. Clicking it does nothing until the editor visits `folder-toggle-mount` once. This fails the "reachable from every nested Structure pane" requirement. This code is already in `main` at `f7096b7`; Production deployment [8153333366](https://github.com/forestwelch/scsf-prototype/deployments/8153333366) completed successfully and Actions run [46324586050](https://github.com/forestwelch/scsf-prototype/actions/runs/46324586050) passed on 2026-11-29. The fresh-load issue means this release must be treated as a production defect requiring a fix-forward, not as a clean promotion.
 
-**What the next agent needs to solve.** Make the toggle callback register without requiring the editor to select a mount item first. Options to evaluate, in order of preference:
-1. Render `CollapseFolders` in a location Sanity always mounts (for example a `components.activeToolLayout` or `components.navbar` override in `sanity.config.ts`). This needs a new file lock on `sanity.config.ts` and maintainer agreement because it touches shared Studio layout.
-2. Make the root-list `menuItems` action self-contained: have `triggerFolderToggle` read/write a module-level `layoutCollapsed` mirror that a `useStructureTool` subscriber keeps in sync, and have the action call `setLayoutCollapsed` through a ref that the subscriber writes on mount. The subscriber still needs an always-mounted home, so this collapses back to option 1.
-3. Confirm whether Sanity eagerly mounts the first list item's child on root load. If it does, making `folder-toggle-mount` the first root item may register the callback without a click. Test by loading `/studio/structure` fresh and checking whether the header button toggles without visiting the mount item.
+**Builder approach.** First inspect Sanity's supported Studio component extension points and the current `structure.ts`/toggle state flow. Reproduce a cold direct load of the nested importer URL. Prefer a supported always-mounted home for the toggle controller; adding `sanity.config.ts` requires an explicit shared-layout lock before editing. Evaluate whether the root menu action can safely own or access the state without a mount, but do not add a second state mirror unless it is necessary and proven to stay synchronized. Check whether Sanity eagerly mounts the root list child only as a small hypothesis test, not as the design assumption. Add a focused regression for a fresh load, then validate both importer and page editor behavior.
 
-**Do not ship to `main` until the fresh-load toggle works.** The current `staging` build is a regression for the toggle's discoverability even though the old smushing control pane is gone.
+**Browser requirement.** A signed-in browser on the canonical staging preview is required for cold-load, keyboard, path restoration, parsed-row preservation, and screenshot acceptance. The existing fixture suite and lint do not prove this live Studio lifecycle. Keep Studio writes on `staging` only.
+
+**Release state.** Do not make another promotion decision until the fresh-load defect is fixed and staging checks pass. `main` already contains the defective UI code because `f7096b7` merged it; the fix must be verified on staging and then promoted as a fix-forward release. Check the current Production deployment and CI status before closing this task.
 
 **Exact next commands for the picking agent:**
 - `cd ../scsf-studio-08 && git log --oneline -3` (confirm `84c3a2a`).
@@ -85,16 +84,17 @@ Pushed to `staging` at `84c3a2a`. `bun run lint` and `bun run test` (33 unit tes
 - **Exact file locks.** `components/ExitVisualPreview.tsx`, `sanity/lib/preview-actions.ts`, `visual-tests/home-spotlight.browser.ts`. Read `app/layout.tsx` and `sanity/presentation.ts` only if needed to trace where the button or preview opens.
 - **Proof.** Extend the fixture browser test that sees **Skate with us (draft)**. Click **Exit preview**, confirm **Skate with us** is published, and reload to prove draft mode stayed off. Use a disposable staging page with distinct published and draft text to repeat the actual standalone flow.
 
-### EDITOR-01 · Active · Run the full staging editor suite
+### EDITOR-01 · Done · Fixture suite and staging parity audit
 
-- **Goal.** Run once the Studio fixes have reached staging for final acceptance. This task can also be picked explicitly for a baseline run beforehand. Run the full `bun run test` fixture suite. Then run `NEXT_PUBLIC_SANITY_DATASET=staging bun run audit:site-parity https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app`. The parity script needs access to the site. If Vercel sign-in blocks the CLI, run it against a local app explicitly configured for the staging dataset and record that target.
-- **Live suite.** Use the cases in [Human editor review](docs/HUMAN_REVIEW_CHECKLIST.md). Cover signed-in editor shortcuts, preview and exit, publishing and undo, announcement and event lifecycle, and a custom page with photo reuse or PDF/embed, submenu link, duplicate, unpublish, and delete. Also cover importing a synthetic Tests Passed workbook, verifying its public month, reimporting without duplicates, editing a test record, and deleting the test records. Check a clean browser for each publish/unpublish result and honor the current cache window. Read the Board and navigation entries without editing real records.
-- **Exact file lock.** `HANDOFF.md` for the run log. Use staging records only for live writes. If a case fails, record the exact steps, result, and task ID or proposed follow-up. Keep the suite open until failed or blocked cases are resolved or explicitly deferred.
-- **Evidence.** Record the tested staging deployment, dataset, result by case, record IDs, and cleanup. Confirm the disposable pages, test records, and menu links are gone. The two independent production walkthroughs in EDITOR-02 are still a separate read-only review.
+- **Goal.** Run the full `bun run test` fixture suite and `NEXT_PUBLIC_SANITY_DATASET=staging bun run audit:site-parity https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app`. If Vercel sign-in blocks the parity CLI, run it against a local app explicitly configured for staging and record the target.
+- **Scope.** This task is only the automated fixture suite and parity audit. The interactive signed-in cases below are separate tasks so each can be picked up and completed independently.
+- **Exact file lock.** `HANDOFF.md` for the run log. No app code changes in this task. If a check fails, record exact steps/result and file locks for a separate builder task.
+- **Browser requirement.** Automated browser runs are part of `bun run test`; no signed-in interactive browser is needed for this task. The parity audit is CLI-based. Do not perform live Sanity writes here.
+- **Evidence.** Completed 2026-11-29: `bun run test` passed 31 unit tests and 94 macOS Chromium checks with 23 project-specific skips; no baselines changed. The canonical preview required Vercel sign-in, so the staging parity audit ran against a local app configured with `NEXT_PUBLIC_SANITY_DATASET=staging`: 359 fields, 94 routes, zero missing fields, route failures, or broken internal destinations. Staging write checks and the independent production walkthroughs remain separate tasks below.
 
-### EDITOR-01 · Progress log (2026-11-29, still Active)
+### EDITOR-01 · Progress log (2026-11-29, complete)
 
-**Done and verified**
+**Done and verified (2026-11-29)**
 
 - **Lint + fixture suite.** `bun run lint` clean. `bun run test` = 31 unit tests + 94 macOS Chromium checks passed, 23 project-specific skips. No baselines changed.
 - **Site-parity audit (staging).** The canonical staging preview (`https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app`) returns 302 to Vercel sign-in and blocks the CLI, so per the task I ran a local app explicitly configured for the staging dataset (`source .env.staging.local && bun dev`, process env confirmed `NEXT_PUBLIC_SANITY_DATASET=staging`) and ran `NEXT_PUBLIC_SANITY_DATASET=staging bun run audit:site-parity http://localhost:3000` → **359 saved fields, 94 routes, 0 missing fields, 0 route failures, 0 broken internal destinations.**
@@ -109,22 +109,61 @@ Pushed to `staging` at `84c3a2a`. `bun run lint` and `bun run test` (33 unit tes
 - **`<vercel-live-feedback>` overlay** covers the Publish button and refuses clicks. Inject `vercel-live-feedback,vercel-toolbar{display:none!important;pointer-events:none!important}` before clicking Publish.
 - **Announcement slug validation gap.** The announcement `slug` is only `required`, so a leading-slash slug (`/qa-test-only`) is accepted and produces a public detail URL that 404s (`/announcements//qa-test-only`, 308/404). The list still shows the item. Consider the same slug pattern rule the `page` schema uses.
 
-**Remaining to test (needs a builder who can drive the signed-in Studio reliably)**
+**Remaining interactive checks are split into pickup tasks below.** Each requires a signed-in browser at the canonical staging preview. Use the staging dataset only for writes, `QA TEST ONLY <task ID>` names, and verify cleanup. Record the deployment, dataset, results, record IDs, and cleanup in each task's run log.
 
-- Announcement **delete** via the Studio pane menu; **event** create → date change → publish → delete; **custom page** create (heading + paragraph + PDF/embed) → publish → add to menu → duplicate + change copy address → remove menu link → unpublish/republish → delete both; **edit + delete a Tests Passed record**; **Board members** and **navigation** read-only (checklist tasks 8–9); checklist task 1 (Membership **Edit this page** in footer) and task 3 (undo to published — Publish is disabled on a clean published doc, already observed).
-- Use `QA TEST ONLY EDITOR-01` names, staging dataset only, and confirm cleanup. Record tested deployment, dataset, per-case result, record IDs, and cleanup here.
+### EDITOR-03 · Ready · Membership page editor shortcut and field map
+
+- **Goal.** On the production site, follow Membership → footer → **Edit this page** using the authorized signed-in editor session. Confirm the correct Membership document opens and identify which fields control the visible wording. Make no changes.
+- **Exact file lock.** `HANDOFF.md` only.
+- **Browser requirement.** Yes: signed-in browser. This is a read-only production walkthrough; do not change or publish content.
+- **Proof.** Record URL, document identity, fields found, and any wrong turn or access blocker. If behavior is broken, file a separate builder task with app/schema locks.
+
+### EDITOR-04 · Ready · Announcement delete and Events lifecycle
+
+- **Goal.** In Studio, delete one disposable announcement and create a future disposable event, change its date, publish, verify it on the public staging preview, then delete it and verify removal. Do not combine unrelated content types beyond these two checklist cases.
+- **Exact file lock.** `HANDOFF.md` only; no app edits.
+- **Browser requirement.** Yes: signed-in Studio and clean public browser. Confirm Studio says `staging` before creating or deleting anything.
+- **Proof.** Record disposable IDs, each publish/delete result, cache wait, clean-browser result, and cleanup. If create/delete or route behavior fails, capture the steps and leave code fixes to a separate task.
+
+### EDITOR-05 · Ready · Custom page publish, menu, duplicate, and removal lifecycle
+
+- **Goal.** Create a disposable page with heading, paragraph, and PDF or embed; publish and verify its public URL; add a menu link; duplicate it and change the copy URL; remove the menu link; unpublish and republish the original; then delete both pages and confirm cleanup.
+- **Exact file lock.** `HANDOFF.md` only; no app edits.
+- **Browser requirement.** Yes: signed-in Studio plus a clean public browser. Confirm the staging dataset before writes. Use only `QA TEST ONLY EDITOR-05` records and a disposable menu link.
+- **Proof.** Record each document/link ID, URL checks after publish/unpublish/delete, duplicate behavior, cache wait, and cleanup. Stop if the target dataset is not staging.
+
+### EDITOR-06 · Ready · Tests Passed record edit and delete
+
+- **Goal.** Edit one disposable Tests Passed record, confirm the public month/value, then delete the record and confirm its removal. Import/reimport is already verified in the EDITOR-01 log.
+- **Exact file lock.** `HANDOFF.md` only; no app edits.
+- **Browser requirement.** Yes: signed-in Studio and clean public browser. Confirm `staging` before writes.
+- **Proof.** Record record ID, before/after values, public route/month, cache wait, and cleanup.
+
+### EDITOR-07 · Ready · Board and navigation editor wayfinding
+
+- **Goal.** Read the Board Members and navigation entries in Studio. Verify where Board Members live and explain the staging-safe steps for adding a submenu link to a custom page. Do not edit records.
+- **Exact file lock.** `HANDOFF.md` only.
+- **Browser requirement.** Yes: signed-in browser. Read-only; staging is preferred. If using production, do not write.
+- **Proof.** Record exact menu path, whether the empty Board Members state is clear, and any hesitation or missing guidance.
+
+### EDITOR-08 · Ready · Publish, preview, and undo behavior
+
+- **Goal.** On a disposable staging page with a published baseline, make and publish a sentence change, verify the preview, make a second change, then undo it back to the published value and confirm Publish becomes disabled. Separately verify that draft-only content remains private.
+- **Exact file lock.** `HANDOFF.md` only; no app edits.
+- **Browser requirement.** Yes: signed-in Studio and clean public browser. Use staging only and disposable records.
+- **Proof.** Record page ID, published/draft values, status controls, preview results, cache wait, and cleanup. Do not use the existing About draft as the baseline because it has no published version.
 
 ## Idea and critique backlog
 
 Use published content read-only and local fixtures for public-site acceptance. The shared lock rules above apply when claiming these paths.
 
-| ID | Role and status | Routes and proposed change | Exact file locks | Acceptance checks |
+| ID | Role and status | Routes and proposed change | Exact file locks | Browser requirement and pickup approach |
 | --- | --- | --- | --- | --- |
-| AUDIT-01 | Builder · Ready · P1 | Make announcement dates and year groups consistent across server and browser time zones. Keep keyboard focus in the search box when clearing a query. | `app/announcements/AnnouncementsList.tsx`, `visual-tests/announcement-list.browser.ts` | Use a fixture near a date or year boundary. Check stable dates and year groups in UTC, Los Angeles, and Tokyo, with no hydration errors. Check that both clear buttons restore focus and that search still filters and resets at all three viewports. |
-| AUDIT-02 | Builder · Ready · P1 | Restore readable contrast for yellow-on-blue header and footer text, the orange Home news link on off-white, and the Announcements post count. | `components/Header.tsx`, `components/Footer.tsx`, `app/page.tsx`, `app/announcements/page.tsx`, `visual-tests/site.browser.ts` | Measure at least 4.5:1 for the affected text in normal, hover, and focus states. Keep the existing brand palette. Run the full visual suite and request locks for any intentional baseline updates. |
-| AUDIT-03 | Builder · Ready · P1 | Fix text resizing overflow on Membership, Announcements, Resources, and Programs. | `app/membership/MembershipCategories.tsx`, `app/announcements/AnnouncementsList.tsx`, `app/resources/page.tsx`, `app/programs/page.tsx`, `visual-tests/membership-categories.browser.ts`, `visual-tests/announcement-list.browser.ts`, `visual-tests/resources-jump-links.browser.ts`, `visual-tests/site.browser.ts` | At 320 px and 200% root font size, keep membership prices, search, and jump links readable and operable without page overflow. Recheck the About and Events minor overflow and request any additional locks before editing shared files. |
-| EDITOR-02 | Builder · Ready · P1 | Collect independent read-only production walkthroughs from two board members using the [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md). | None until review identifies a fix | Record how each reviewer finds the intended page and field, how long it takes, where help is needed, and any issues. |
-| AUDIT-04 | Builder · Ready · P2 | Fix the skipped heading level in About’s Programs section. Keep the About Mission prose at a readable desktop line length. | `app/about/page.tsx`, `visual-tests/about-history.browser.ts` | Check that Programs links use the level immediately below their section heading. Review 375, 768, and 1440 px layouts. Request locks for any intentional baseline updates. |
+| EDITOR-02 | Reviewer · Ready · P1 | Collect independent read-only production walkthroughs from two board members using the [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md). | None until review identifies a fix | **Browser: yes, production, human reviewers.** Use the checklist without coaching; record reviewer, task, result, time, hesitation, screenshot, and follow-up. Requires two board members who are not maintaining the code. No writes. |
+| AUDIT-01 | Builder · Ready · P1 | Make announcement dates and year groups consistent across server and browser time zones. Keep keyboard focus in the search box when clearing a query. | `app/announcements/AnnouncementsList.tsx`, `visual-tests/announcement-list.browser.ts` | **Browser: automated local Playwright, no signed-in session.** Start with a boundary-date fixture, reproduce the hydration mismatch, fix date interpretation and focus behavior, then run affected visual checks at 375, 768, and 1440 px plus UTC, Los Angeles, and Tokyo timezone checks. |
+| AUDIT-02 | Builder · Ready · P1 | Restore readable contrast for yellow-on-blue header and footer text, the orange Home news link on off-white, and the Announcements post count. | `components/Header.tsx`, `components/Footer.tsx`, `app/page.tsx`, `app/announcements/page.tsx`, `visual-tests/site.browser.ts` | **Browser: automated local Playwright, no signed-in session.** Measure text contrast in normal, hover, and focus states; adjust within the existing palette; check keyboard focus and all affected routes. Run the full visual suite and get a lock before intentional baseline changes. |
+| AUDIT-03 | Builder · Ready · P1 | Fix text resizing overflow on Membership, Announcements, Resources, and Programs. | `app/membership/MembershipCategories.tsx`, `app/announcements/AnnouncementsList.tsx`, `app/resources/page.tsx`, `app/programs/page.tsx`, `visual-tests/membership-categories.browser.ts`, `visual-tests/announcement-list.browser.ts`, `visual-tests/resources-jump-links.browser.ts`, `visual-tests/site.browser.ts` | **Browser: automated local Playwright, no signed-in session.** Reproduce at 320 px with 200% root font size; fix the four named routes; recheck About and Events minor overflow; request locks before editing additional files or baselines. |
+| AUDIT-04 | Builder · Ready · P2 | Fix the skipped heading level in About’s Programs section. Keep the About Mission prose at a readable desktop line length. | `app/about/page.tsx`, `visual-tests/about-history.browser.ts` | **Browser: automated local Playwright, no signed-in session.** Correct heading order and line length, then review 375, 768, and 1440 px layouts. Request locks for any screenshot baseline updates. |
 
 ## Verification gate
 
@@ -154,10 +193,10 @@ Use published content read-only and local fixtures for public-site acceptance. T
 
 ## Current state — 2026-11-29
 
-STUDIO-08 is in progress on `staging` (`84c3a2a`). The STUDIO-07 Card control pane is removed and replaced with a global header toggle button wired to the built-in `layoutCollapsed` state. `bun run lint` and `bun run test` (33 unit tests) pass; Vercel Preview 8153234357 succeeded. **Open blocker:** the toggle callback only registers after the editor selects the `folder-toggle-mount` list item, so on a fresh load the header button is a no-op. The next agent must make the callback register on load (see the STUDIO-08 progress section for options).
+**Branch confirmation:** The main checkout is clean at `main` / `origin/main` `f7096b7`. `origin/staging` and the `task/STUDIO-08` worktree are at `7338b19`; that commit is an ancestor of `main`, so there is no app-code delta waiting to be promoted. The only difference between the remote refs is the handoff update in `f7096b7`. Local `staging` was at `992b0bb` and behind `origin/staging`; advance it with a fast-forward when next using that branch. Do not delete `task/STUDIO-08`: it is the active builder worktree, clean at `7338b19`.
 
-`main` and `staging` both pointed at `feff871` before this task, which contains STUDIO-01 through STUDIO-04, STUDIO-06, and STUDIO-07 on top of the public and editor work. The only other open Studio task is STUDIO-05. EDITOR-01 is Active with partial results (fixture suite, staging parity audit, Tests Passed import, and announcement edit/publish verified; see its Progress log). The AUDIT backlog rows are Ready for pickup.
+**Release check:** Production deployment [8153333366](https://github.com/forestwelch/scsf-prototype/deployments/8153333366) targets `f7096b7` and completed successfully; Site regression Actions run [46324586050](https://github.com/forestwelch/scsf-prototype/actions/runs/46324586050) passed. Deployment and CI success do not cover the signed-in fresh-load case. `main` already contains STUDIO-08's fresh-load defect, so no further code can be promoted from the present staging head. The next code release must be a fix-forward after fresh-load behavior passes staging.
 
-The full `bun run test` passed 31 unit tests and 94 macOS Chromium checks, with 23 project-specific skips, before the STUDIO-04 merge to `staging`. Live signed-in editor checks remain open under EDITOR-01. The canonical `/studio` and the persistent [staging preview](https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app) require Vercel sign-in; confirm the dataset is `staging` before any write.
+**Open work:** STUDIO-08 is Active and P0. STUDIO-05 is the next Ready Studio task. EDITOR-01's fixture suite and staging parity audit are complete; the signed-in browser cases are split into EDITOR-03 through EDITOR-08. EDITOR-02 remains a separate production-only review requiring two board members. AUDIT-01 through AUDIT-04 are independent Ready builder tasks; their locks, test scope, and browser requirements are listed above. Confirm staging dataset before any write.
 
-The [handoff before this audit](https://github.com/forestwelch/scsf-prototype/blob/6eb9781a5b576861e8cab9eee1e631a91327939d/HANDOFF.md) preserves past task locks, exact test runs, editor verification, staging setup, and reviewer prep.
+The [handoff before this audit](https://github.com/forestwelch/scsf-prototype/blob/6eb9781a5b576861e8cab9eee1e631a91327939d/HANDOFF.md) preserves earlier task locks, test runs, editor verification, staging setup, and reviewer prep.
