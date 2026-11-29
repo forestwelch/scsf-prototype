@@ -15,9 +15,11 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 ## Active task and file locks
 
+No active task. Claim one with the Self-Serve Pickup Protocol below.
+
 | Task | Branch and worktree | Locked files |
 | --- | --- | --- |
-| STUDIO-05 | `task/STUDIO-05` · `../scsf-studio-05` | `components/ExitVisualPreview.tsx`, `sanity/lib/preview-actions.ts`, `visual-tests/home-spotlight.browser.ts` |
+| _(none)_ | — | — |
 
 ## Self-Serve Pickup Protocol (Read First)
 
@@ -40,57 +42,12 @@ On 2026-11-29, GitHub and Vercel confirmed that `6eb9781` contains PUBLIC-01 thr
 
 Each task can be handed to any builder by ID. Take one at a time. The existing `bun run test` uses an isolated fixture server, so run the signed-in staging cases as well.
 
-### STUDIO-01 · In review · P0 · Unblock Tests Passed imports
+### STUDIO-05 · Ready · Make Exit preview return to the published page
 
-- **Reproduce first.** In staging Studio, open **Pages → Tests → Tests Passed → Upload a spreadsheet** and load a valid two-row workbook with **Skater** and **Test Name** headers. The editor reports a plain text field and cannot import after rows load. Record whether **Import** stays disabled or whether clicking it fails to save. Use a synthetic workbook and record the browser.
-- **Start here.** The importer passes `type="month"` to Sanity UI's `TextInput` and initializes `batchDate` to an empty string. That is the code's requested control type. The observed UI is a plain field. The button requires at least one selected row, a value matching the `YYYY-MM` pattern, and no import in progress. If clicking fails after the button enables, trace the transaction and report its actual error before choosing a fix.
-- **Change.** Use two labeled Sanity selects, **Month** with full month names and **Year** with the current year first and past years through 1900. Start with both blank. Show what is needed before **Import** can be used. Enable it after a valid month and year are selected with at least one included row, and clear both on **Start over**. Fix the reproduced import blocker in the same task. Keep the saved `testPassed.passedDate` format `YYYY-MM`, existing record IDs, and separate upload timestamp.
-- **Exact file locks.** `sanity/tools/importTestsPassed/ImportTestsPassedTool.tsx`, `sanity/tools/importTestsPassed/batch-date.ts` and `tests/import-tests-passed-date.test.ts` (new if needed for the focused regression).
-- **Proof.** Confirm neither select alone enables import. Select January of a prior year, exclude one row, and click **Import**. Check the success count, the exact saved `YYYY-01`, and the public year and month in `/tests-passed`. Reimport once to confirm the same record ID, then remove that record. Cover January, December, and missing selections in the focused regression. Keep the task open if the staging write is still blocked.
-
-### STUDIO-02 · In review · Fix the spreadsheet picker and its initial state
-
-- **Start here.** The same importer renders an unstyled file input. Its critical card is gated by `parseError`, which starts as null. Reproduce the reported initial error in a fresh staging tab before changing the error handling.
-- **Change.** Use one neutral Sanity-style **Choose spreadsheet** control with visible keyboard focus, accepted file types, and a selected filename. Show parse feedback after an attempted bad selection. Make cancel, valid replacement, and **Start over** leave the expected clean state. A failed parse must clear the rows from the previous workbook.
-- **Exact file lock.** `sanity/tools/importTestsPassed/ImportTestsPassedTool.tsx`. Read `sanity/tools/importTestsPassed/parse.ts` for file rules. Change parsing only if the reproduction points there and the lock is expanded.
-- **Proof.** In signed-in staging, open the pane, tab to the chooser and cancel, select a workbook with wrong headers, replace it with a valid one, then reset and select the same valid file again. Confirm a neutral open/reset, one actionable error for the invalid file, and preview rows for the valid file. Keep these cases as the focused UI regression.
-
-### STUDIO-03 · In review · Put FAQs and Coaches under their related pages
-
-- **Start here.** `sanity/structure.ts` mirrors the public menu and appends unmatched built-in routes as loose entries. **Website settings** edits one shared contact, social, and analytics document. FAQs page copy and FAQ records are separate. The Coaches listing draws from one shared `coach` collection. The existing About menu link points to `/resources#coaches`, while the standalone page at `/scsf-coaches` has its own page copy.
-- **Change.** Put **FAQs** under **Pages → About** with page copy and **Questions & answers** together. Use the existing **About → SCSF Coaches** item as the home for coach records and clearly distinguish any available Resources section copy from standalone Coaches page copy. Keep the same public URLs, menu destinations, documents, field IDs, and fallback **All built-in pages** index.
-- **Exact file lock.** `sanity/structure.ts`. Read `lib/website-pages.ts` for route-to-document IDs.
-- **Proof.** In staging, reach both editors without opening Website settings or finding a loose page row. Verify the FAQ collection, Coaches directory, and two distinct page-copy destinations. Check that **Edit this page** on `/faqs` and `/scsf-coaches` still resolves to the existing documents. Keep this click path as the focused regression.
-
-### STUDIO-04 · Ready · Review and stage the Tests Passed fix
-
-- **Start here.** The public menu's **Tests** item and **Tests Passed** child both use `/tests-passed`. The Studio builder adds page copy and tools at both levels. The page copy exists once, in `site-page-tests-passed`. Results are separate `testPassed` records.
-- **Change.** Keep **Tests** as the group. Inside **Tests → Tests Passed**, show **Tests Passed page text & links**, **All test records**, discipline filters, and **Upload a spreadsheet** once. Keep the other Tests submenu links and their order. Limit this deduplication to Tests and preserve the child pane IDs where possible.
-- **Exact file locks.** `sanity/structure.ts` and `tests/studio-structure.test.ts`. Read `lib/website-pages.ts` for the page ID.
-- **Proof.** In staging, count one reachable page-copy pane and one set of tools within **Tests**. Open the public page's **Edit this page** link and confirm it reaches the same `site-page-tests-passed` document. Check the public Tests menu and the registration and policy destinations. Keep this click path as the focused regression.
-- **Pickup.** The fix and regression are uncommitted in `~/scsf-studio-04` on `task/STUDIO-04-fix`, based on staging commit `5fb8142`. OpenCode reproduced the duplicate parent tools and missing child label. The fix passed six focused tests, all 31 unit tests, and lint. Review the two-file diff, align the indentation of the Tests group predicate, and confirm the regression covers submenu order. Run `bun run test`, then commit and push the fix with this handoff to `staging`. Verify CI and the Vercel preview. If `/studio` still redirects to Vercel sign-in, record the block and keep the signed-in click path open under EDITOR-01.
-
-### STUDIO-05 · Active · Make Exit preview return to the published page
-
-- **Start here.** `ExitVisualPreview` appears on a standalone draft page, outside the Presentation iframe. Its form submits `exitVisualPreview`, which calls `draftMode().disable()`. Reproduce on the canonical staging host to verify whether the request, cookie removal, or page refresh fails.
+- **Start here.** `ExitVisualPreview` appears on a standalone draft page, outside the Presentation iframe. Its form submits `exitVisualPreview`, which calls `draftMode().disable()`. Reproduce on the canonical staging host to verify whether the request, cookie removal, or page refresh fails. A prior attempt left only repro scripts (`repro-staging-local.mjs`, `visual-tests/repro-exit.browser.ts`) in a scratch worktree, not a fix.
 - **Change.** Make the button return the current page to published content in one click, including on reload. Keep the button out of the iframe and preserve the existing authenticated preview entry flow.
 - **Exact file locks.** `components/ExitVisualPreview.tsx`, `sanity/lib/preview-actions.ts`, `visual-tests/home-spotlight.browser.ts`. Read `app/layout.tsx` and `sanity/presentation.ts` only if needed to trace where the button or preview opens.
 - **Proof.** Extend the fixture browser test that sees **Skate with us (draft)**. Click **Exit preview**, confirm **Skate with us** is published, and reload to prove draft mode stayed off. Use a disposable staging page with distinct published and draft text to repeat the actual standalone flow.
-
-### STUDIO-06 · In review · Simplify the signed-in footer links
-
-- **Start here.** `FooterEditorLinks` checks the Sanity session, then shows **Website editor**, **Edit this page**, and, when available, **Edit visually**.
-- **Change.** Remove **Website editor** from the footer. Keep **Edit this page** for editing fields and **Edit visually** for opening the current page in Presentation when available. Preserve the sign-in check and existing destinations.
-- **Exact file locks.** `components/FooterEditorLinks.tsx`, `visual-tests/smoke.browser.ts` if stronger signed-out coverage is needed.
-- **Proof.** Signed in on staging, verify the two actions on Home and a non-home route and open both destinations. In a fresh signed-out session, confirm there are no editor links. The fixture smoke test already checks that the **Club editors** navigation is absent signed out.
-
-### STUDIO-07 · Ready · Collapse Studio folders while editing
-
-- **Reported issue.** The editor's screenshot shows **Import Tests Passed** open alongside the **Website editor**, **Pages**, and **Tests** columns, with no visible collapse control. Confirm the behavior on the current staging deployment. The existing implementation opens a separate control pane from a structure list.
-- **Change.** Make **Collapse previous folders** and **Show previous folders** reachable while the editor or importer is open. Collapse the preceding columns so the active pane gains width. Restore the same folder path without leaving the active pane or losing work. Apply the control across nested Structure panes.
-- **Exact file locks.** `sanity/structure.ts`, `sanity/components/CollapseFolders.tsx`, `sanity/components/collapse-folders-state.ts`, and `tests/studio-collapse-folders.test.ts`. Start after STUDIO-04 integrates because both tasks edit `sanity/structure.ts`.
-- **Proof.** In signed-in staging at 1440×900, open **Pages → Tests → Tests Passed → Upload a spreadsheet** after STUDIO-04. Load a synthetic workbook and toggle the folders with the keyboard. Confirm the importer gains width, the selected file and parsed rows stay in place, and restoring the folders reopens the same path. Repeat from a page editor. Capture before and after screenshots in EDITOR-01.
-- **Local evidence.** `bun test tests/studio-collapse-folders.test.ts` passed 2 tests; `bun run lint` passed; `bun run build` passed; `bun run test:smoke` passed 3 checks; `bun run test` passed 25 unit tests and 94 browser checks with 23 expected skips; Impeccable changed-file detection returned no findings.
 
 ### EDITOR-01 · Ready · Run the full staging editor suite
 
@@ -130,24 +87,17 @@ Use published content read-only and local fixtures for public-site acceptance. T
 | PUBLIC-05 | `d27347f`, `b09cda2` | Announcement titles, excerpts, and search controls on narrow screens. |
 | PUBLIC-06 | `9b8dbfe` | Resource jump links, touch targets, and sticky-header offsets. |
 | EDITOR-PREP | [PR #1](https://github.com/forestwelch/scsf-prototype/pull/1), [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) | Editor improvements deployed. Staging write checks and board walkthroughs were prepared. EDITOR-01 tracks the staging suite. Board members use production for read-only walkthroughs. |
+| STUDIO-01 | `f1df0e1` | Month/Year Sanity selects replace the `type="month"` text input for Tests Passed import. Saved `passedDate` stays `YYYY-MM`. |
+| STUDIO-02 | merged to `staging` | Neutral **Choose spreadsheet** picker with clean initial state and one actionable parse error. |
+| STUDIO-03 | `6b90af3` | FAQs and Coaches grouped under **Pages → About**; public URLs, documents, and field IDs unchanged. |
+| STUDIO-04 | `0a9ecec` | Tests group deduped; Tests Passed page copy and tools render once under **Tests → Tests Passed**. |
+| STUDIO-06 | `c5e4845` | Removed **Website editor** from the footer; kept **Edit this page** and **Edit visually**. |
+| STUDIO-07 | `437a703` | Global Studio folder collapse control across nested Structure panes. |
 
-## Studio staging evidence
+## Current state — 2026-11-29
 
-| Task | Implementation | Outcome |
-| --- | --- | --- |
-| STUDIO-01 | `f1df0e1` (branch `task/STUDIO-01`) | Replaced the `type="month"` text input with labeled **Month** and **Year** Sanity selects. Month lists full names; Year runs current year down to 1900; both start blank; Import enables only with a month, year, and at least one included row; Start over clears both. Saved `passedDate` stays `YYYY-MM`. Verified: `bun test tests/import-tests-passed-date.test.ts` (5 pass), `bun run lint` clean, `bun run build` (TypeScript) clean. Live staging write proof remains with EDITOR-01 (needs an authorized staging session). |
-| STUDIO-02 | branch `task/STUDIO-02` | Replaced the unstyled file input with a neutral Sanity **Choose spreadsheet** button (keyboard-focusable) over a hidden `accept=".xlsx,.xls"` input, plus a selected/no-file label. Failed parses clear prior rows and show one actionable error; Start over clears the native input value so the same file can be reselected. Verified: `bun run lint` clean, `bun test tests` (23 pass), `bun run build` (TypeScript) clean. Live signed-in staging click path remains with EDITOR-01. |
-| STUDIO-03 | `6b90af3` (branch `task/STUDIO-03`), merged to `staging` | Folded the FAQs page copy and **Questions & answers** collection under **Pages → About**, and made **About → SCSF Coaches** the home for the shared coach directory with distinct **Resources section copy** and **Standalone Coaches page copy** destinations. Public URLs, menu destinations, documents, field IDs, and the **All built-in pages** fallback are unchanged. Verified: `bun test tests/studio-structure.test.ts` (4 pass), `bun test` (27 pass), `bun run lint` clean, `bun run build` (TypeScript) clean. Live signed-in staging click path remains with EDITOR-01. |
-| STUDIO-06 | `c5e4845` (branch `task/STUDIO-06`) | Applied the footer change from this commit to staging. The combined suite passed 29 unit tests and 94 browser checks, with 23 skips. The signed-out footer passed at mobile, tablet, and desktop widths. The signed-in footer links on Home and a second route remain open under EDITOR-01. |
+`main` and `staging` both point at the same release, `feff871`, which contains STUDIO-01 through STUDIO-04, STUDIO-06, and STUDIO-07 on top of the public and editor work. All local task branches and their worktrees are deleted. The only open Studio task is STUDIO-05. EDITOR-01 and the AUDIT backlog rows are Ready for pickup. [Staging CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46320116572)
 
-## Staging readiness — 2026-11-29
-
-Staging `5fb8142` includes STUDIO-01 through STUDIO-04, STUDIO-06, and STUDIO-07. The STUDIO-04 correction above is pending. The superseded local branches for those six tasks and the remote STUDIO-01 and STUDIO-03 branches were removed after checking staging. STUDIO-05 is active in its own worktree. [Staging CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46320116572)
-
-The persistent [staging preview](https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app) uses the separate `staging` Sanity dataset. The preview requires Vercel sign-in. The tester verifies the dataset in Studio before starting EDITOR-01. A previous review recorded a failing Google Drive image URL in the production draft `hero-slide-1`. Use a disposable staging record if reproducing it.
-
-Staging commit `6ab5b3c` contains STUDIO-01 through STUDIO-04 and STUDIO-07. STUDIO-04 reached staging as `521b2ef` and STUDIO-07 as `437a703`. In the staging worktree, `bun run lint`, `bun run test`, and a build configured for the `staging` dataset passed. The suite ran 29 unit tests and 94 browser checks, with 23 project-specific skips and three passing viewport smoke checks. [Vercel preview deployment](https://vercel.com/forests-projects-99e1a069/scsf-prototype/AJy9izdxEKZYZBpSdUhyFvZmVBKH), [site regression run](https://github.com/forestwelch/scsf-prototype/actions/runs/46319655809).
-
-The canonical `/studio` redirected to Vercel sign-in. Local Studio required development-host registration. The signed-in editor checks remain open under EDITOR-01. The read-only command `NEXT_PUBLIC_SANITY_DATASET=staging bun run audit:site-parity http://127.0.0.1:3198` checked 359 saved fields and 94 routes, with zero missing fields, route failures, or broken internal destinations. No Sanity records were written.
+The full `bun run test` passed 31 unit tests and 94 macOS Chromium checks, with 23 project-specific skips, before the STUDIO-04 merge to `staging`. Live signed-in editor checks remain open under EDITOR-01. The canonical `/studio` and the persistent [staging preview](https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app) require Vercel sign-in; confirm the dataset is `staging` before any write.
 
 The [handoff before this audit](https://github.com/forestwelch/scsf-prototype/blob/6eb9781a5b576861e8cab9eee1e631a91327939d/HANDOFF.md) preserves past task locks, exact test runs, editor verification, staging setup, and reviewer prep.
