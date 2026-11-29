@@ -136,3 +136,60 @@ describe('STUDIO-03 Studio tree grouping', () => {
     for (const page of builtInPages) expect(titles).toContain(page.title)
   })
 })
+
+describe('STUDIO-04 Tests group dedup', () => {
+  const testsMenu = {
+    items: [
+      {
+        _key: 'tests',
+        label: 'Tests',
+        linkType: 'custom',
+        customPath: '/tests-passed',
+        children: [
+          {_key: 'tests-passed', label: 'Tests Passed', linkType: 'custom', customPath: '/tests-passed'},
+          {_key: 'resources', label: 'Resources', linkType: 'custom', customPath: '/resources'},
+        ],
+      },
+    ],
+  }
+
+  function sectionItems(node: Node | undefined): Node[] {
+    const child = raw(node?.child)
+    return child?.items ?? []
+  }
+
+  function titlesOf(node: Node | undefined): string[] {
+    return sectionItems(node).map((item) => raw(item)?.title).filter((t): t is string => !!t)
+  }
+
+  test('keeps Tests as a group with only its submenu links: no page copy, no test tools', () => {
+    const nodes = buildTree(testsMenu)
+    const tests = nodes.find((n) => n.id === 'menu-tests')
+    expect(tests).toBeDefined()
+    const titles = titlesOf(tests)
+    expect(titles).toContain('Tests Passed')
+    expect(titles).toContain('Resources')
+    expect(titles).not.toContain('Page text & links')
+    expect(titles).not.toContain('Tests Passed page text & links')
+    expect(titles).not.toContain('All test records')
+    expect(titles).not.toContain('Skating Skills')
+    expect(titles).not.toContain('Singles')
+    expect(titles).not.toContain('Dance')
+    expect(titles).not.toContain('Upload a spreadsheet')
+  })
+
+  test('renders Tests Passed page copy once, targeting site-page-tests-passed, with one set of tools', () => {
+    const nodes = buildTree(testsMenu)
+    const child = nodes.find((n) => n.id === 'link-tests-passed')
+    expect(child).toBeDefined()
+    const titles = titlesOf(child)
+    expect(titles.filter((t) => t === 'Tests Passed page text & links')).toHaveLength(1)
+    expect(titles.filter((t) => t === 'All test records')).toHaveLength(1)
+    expect(titles.filter((t) => t === 'Skating Skills')).toHaveLength(1)
+    expect(titles.filter((t) => t === 'Singles')).toHaveLength(1)
+    expect(titles.filter((t) => t === 'Dance')).toHaveLength(1)
+    expect(titles.filter((t) => t === 'Upload a spreadsheet')).toHaveLength(1)
+    const pageCopy = sectionItems(child).find((n) => raw(n)?.title === 'Tests Passed page text & links')
+    expect(raw(pageCopy)?.id).toBe('site-page-tests-passed')
+  })
+})
