@@ -57,7 +57,7 @@ export default defineType({
       title: "Content",
       type: "array",
       description:
-        'Write and format text here. To add an image, PDF, or embed, use the "+" in the editor toolbar.',
+        'Write and format text here. To add an image, PDF, or embed between paragraphs, place your cursor where it should appear and use Insert (+) in the editor toolbar. Images you upload to the Image library are available to select, but they appear on the site only after you attach them here and publish.',
       of: [
         { type: "block" },
         {...websitePhoto, name: "image"},

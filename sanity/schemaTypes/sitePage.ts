@@ -4,7 +4,7 @@ import {editorialFields, editorialFieldName} from '@/lib/page-editorial-copy'
 import {defaultAboutLayout} from '@/lib/page-layout'
 import {cardGroups, isLegacyCardField} from '@/lib/content-cards'
 import {websitePhoto} from './websitePhoto'
-import {builtInPages} from '@/lib/website-pages'
+import {builtInPages, pageImageRoutes} from '@/lib/website-pages'
 import {SectionFields} from '../components/SectionFields'
 import {PageEditorInput} from '../components/PageEditorInput'
 
@@ -19,6 +19,20 @@ const sectionTitles: Record<string, string> = {
   'event-details': 'Event detail page',
   'news-posts': 'News cards and posts',
   'message-form': 'Contact form',
+}
+
+const editorialDescriptions: Record<string, string> = {
+  announcementsReadMore: 'Link text on Home and Announcements news cards. Each card opens its own news post.',
+  eventsDateLabel: 'Label before the date on Home and Events cards.',
+  eventsLocationLabel: 'Label before the location on Home and Events cards.',
+  eventsCardDetails: 'Prompt shown on Home and Events cards when an event has a description.',
+  eventsCardRegister: 'Register button text on Home and Events cards when the event has a ticket link.',
+  eventsCardMore: 'Details button text on Home and Events cards.',
+  eventsGalaLabel: 'Badge on Home and Events cards and on the event detail page.',
+  eventsCompetitionLabel: 'Badge on Home and Events cards and on the event detail page.',
+  eventsTestSessionLabel: 'Badge on Home and Events cards and on the event detail page.',
+  eventsOtherLabel: 'Badge on Home and Events cards and on the event detail page.',
+  membershipCategoriesButtonUrl: 'Address for the Membership categories button. Its label is in Join → Categories button label.',
 }
 
 export default defineType({
@@ -51,14 +65,20 @@ export default defineType({
     defineField({
       name: 'aboutSections',
       title: 'Page sections',
-      description: 'Drag to reorder. Add an image or text wherever you want it on the page.',
+      description:
+        'Drag to reorder. Use Add item to place a Text section or Image wherever you want it on the page. An Image added here appears in that spot after you publish.',
       type: 'array',
       hidden: ({document}) => document?.route !== '/about',
       initialValue: defaultAboutLayout,
       of: [
         defineArrayMember({type: 'aboutSection'}),
         defineArrayMember({type: 'pageTextSection'}),
-        defineArrayMember({...websitePhoto, name: 'image'}),
+        defineArrayMember({
+          ...websitePhoto,
+          name: 'image',
+          description:
+            'This image appears in this position on the About page after you publish. Upload a new file or Select one from the library, and add alt text if it conveys information.',
+        }),
       ],
       validation: (rule) => rule.custom((items) => {
         const sections = (items ?? []).flatMap((item) =>
@@ -71,7 +91,9 @@ export default defineType({
     }),
     defineField({
       ...websitePhoto, name: 'featuredImage', title: 'Page image',
-      description: 'Upload or select an image to show near the top of this page.',
+      hidden: ({document}) => typeof document?.route !== 'string' || !pageImageRoutes.includes(document.route),
+      description:
+        'Upload a new file or Select an existing one from the library. This photo appears below the opening section on this page. Add alt text when the image conveys information, then publish and check the draft preview.',
     }),
     defineField({
       name: 'programsCallouts', type: 'object', hidden: true,
@@ -111,14 +133,18 @@ export default defineType({
           }))
       )),
       fields: Object.entries(editorialFields).flatMap(([route, fields]) => Object.entries(fields)
-        .map(([key, field]) => defineField({
-          name: editorialFieldName(route, key),
-          title: field.title,
-          fieldset: isLegacyCardField(route, key) ? undefined : copyFieldset(route, field.section),
-          hidden: ({document}) => document?.route !== route || isLegacyCardField(route, key),
-          type: field.kind === 'url' ? 'url' : field.kind === 'text' ? 'text' : 'string',
-          ...(field.kind === 'url' ? {validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https', 'mailto']})} : {}),
-        }))),
+        .map(([key, field]) => {
+          const name = editorialFieldName(route, key)
+          return defineField({
+            name,
+            title: field.title,
+            description: editorialDescriptions[name],
+            fieldset: isLegacyCardField(route, key) ? undefined : copyFieldset(route, field.section),
+            hidden: ({document}) => document?.route !== route || isLegacyCardField(route, key),
+            type: field.kind === 'url' ? 'url' : field.kind === 'text' ? 'text' : 'string',
+            ...(field.kind === 'url' ? {validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https', 'mailto']})} : {}),
+          })
+        })),
     }),
     defineField({name: 'homeSlideFallbackLabel', title: 'Default slide button text', type: 'string', fieldset: 'homeSlides', hidden: ({document}) => document?.route !== '/'}),
     defineField({name: 'homeSlideFallbackUrl', title: 'Default slide button address', type: 'url', fieldset: 'homeSlides', hidden: ({document}) => document?.route !== '/', validation: (Rule) => Rule.uri({allowRelative: true, scheme: ['http', 'https']})}),
@@ -178,8 +204,8 @@ export default defineType({
     defineField({name: 'aboutContactUrl', title: 'Contact link address', type: 'url', fieldset: 'board', hidden: ({document}) => document?.route !== '/about', validation: (Rule) => Rule.uri({allowRelative: true, scheme: ['http', 'https']})}),
     defineField({name: 'membershipRenewalTitle', fieldset: 'join', title: 'Renewal section heading', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
     defineField({name: 'membershipJoinButtonLabel', fieldset: 'join', title: 'Join button label', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipEntryEezeUrl', fieldset: 'join', title: 'EntryEeze link', type: 'url', hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipCategoriesButtonLabel', fieldset: 'join', title: 'Categories button label', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipEntryEezeUrl', fieldset: 'join', title: 'EntryEeze link', type: 'url', description: 'Address for the Membership Join button. Its label is in Join button label. The footer and competition pages use their own shared EntryEeze URL in Website settings.', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipCategoriesButtonLabel', fieldset: 'join', title: 'Categories button label', type: 'string', description: 'Text for the Membership categories button. Its address is in Page wording → Categories button address.', hidden: ({document}) => document?.route !== '/membership'}),
     defineField({name: 'membershipRenewalParagraphs', fieldset: 'join', title: 'Renewal paragraphs', type: 'array', of: [{type: 'text', rows: 3}], hidden: ({document}) => document?.route !== '/membership'}),
     defineField({name: 'membershipRenewalChecklistHeading', fieldset: 'join', title: 'Renewal checklist heading', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
     defineField({name: 'membershipRenewalChecklist', fieldset: 'join', title: 'Renewal checklist', type: 'array', of: [{type: 'string'}], hidden: ({document}) => document?.route !== '/membership'}),
@@ -222,7 +248,8 @@ export default defineType({
     }),
     defineField({
       name: 'content', title: 'Content below the page sections', type: 'array',
-      description: 'Use Insert to add an image, PDF, or embed between blocks.',
+      description:
+        'Use Insert (+) to add an image, PDF, or embed between blocks. An image appears on the page only after it is attached here and the page is published.',
       of: [
         {type: 'block'},
         {...websitePhoto, name: 'image'},

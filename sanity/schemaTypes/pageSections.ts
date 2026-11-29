@@ -30,6 +30,8 @@ export const pageTextSection = defineType({
       name: 'body',
       title: 'Text',
       type: 'array',
+      description:
+        'Write text for this About section. Drag the section in Page sections to move it.',
       of: [defineArrayMember({type: 'block'})],
     }),
   ],

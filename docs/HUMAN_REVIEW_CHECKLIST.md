@@ -35,7 +35,7 @@ of the finished state and note the time and any wrong turns.
 | 6 | Start from Pages and create a `QA TEST ONLY` page with a heading, paragraph, and PDF or embed. Publish it, find it on the website, and add it to the menu. Duplicate the page and change the copy’s address. Remove the original menu link, unpublish and republish the original, then delete both test pages. | The editor understands when the draft becomes public and when the menu changes. The public URL works after publish and stops working after unpublish and delete. The menu link disappears after the menu update. Only the test pages and their menu link are changed. |
 | 7 | Add and then remove a `QA TEST ONLY` Tests Passed record. | Editor finds **Tests Passed → All test records**, understands the passed month/year field, and sees the record update on preview. |
 | 8 | Find Board Members and explain what to do if the list is empty. | Tester finds **Pages → About → Board & Contacts → Board members** and understands this is its own collection, not Site Settings. |
-| 9 | Find the navigation menu and explain how to add a link to a custom page. | Tester finds **Website settings → Navigation menu** and can describe the link steps without guesswork. |
+| 9 | Find the navigation menu and explain how to add a link to a custom page. | Tester finds **Pages → [menu section] → Move submenu links** and can describe the link steps without guesswork. |
 
 ## Score and triage
 

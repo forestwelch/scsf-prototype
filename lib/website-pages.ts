@@ -14,6 +14,18 @@ export const builtInPages = [
   {title: 'Newsletter Archive', route: '/the-inside-edge-newsletter-archive', id: 'site-page-newsletter-archive'},
 ]
 
+export const pageImageRoutes = [
+  '/',
+  '/about',
+  '/programs',
+  '/resources',
+  '/faqs',
+  '/donate',
+  '/contact',
+  '/scsf-coaches',
+  '/the-inside-edge-newsletter-archive',
+]
+
 export function isReservedPageSlug(slug: string) {
   return slug === 'studio' || slug === 'edit' || slug === 'home'
     || builtInPages.some(({route}) => route === `/${slug}`)

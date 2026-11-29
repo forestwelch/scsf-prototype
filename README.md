@@ -75,8 +75,8 @@ content.
 
 **Q: Where do I find the part of the website I want to change?**
 Open **Pages**. The main branches use the published website menu’s labels and
-order. **Pages → Home → Homepage text & links → Latest News** edits those words and
-the link next to them. **Pages → Membership → Membership Categories** holds
+order. **Pages → Home → Latest News → Section heading, link & empty text** edits
+those words and the link next to them. **Pages → Membership → Membership Categories** holds
 the fees and section text. **Pages → About** lists the site’s About links.
 Use **All custom pages** for pages outside the menu.
 
@@ -127,17 +127,20 @@ the **Pages** menu to add new content or edit fields that aren't visible in
 the preview.
 
 **Q: How do I put a new image on a page?**
-Open **Pages** and choose the page. On built-in pages, open **Page image**
-and click **Upload** to choose a file, or **Select** to reuse a file from the
-Image library. Add alt text and publish the page. The image appears just
-below the opening section. For an image between paragraphs on a custom
-page, open **Content**, place the cursor, and use **Insert → Image**.
-On About, use **Page sections → Add item → Image** to place a photo between
-sections.
+Open **Pages** and choose a page that shows **Page image**. Click **Upload**
+for a new file, or **Select** to reuse one from the Image library. Add alt
+text when the image conveys information, then publish. The page image appears
+below the opening section. Pages without a page image do not show this field.
 
-Uploading an image to the **Image library** makes it available to select
-from any image field. Attach it to a page, slide, or card to show it on the
-site. **Images in use** shows current addresses and links to image fields.
+For a custom page, open **Content**, place the cursor where the image should
+go, and use **Insert (+) → Image**. For About, open **Page sections → Add
+item → Image** and drag the image into place. For a slide or card icon, open
+the image field on that slide or card.
+
+Uploading to the **Image library** makes a file available to pick later. It
+appears on the website only after you attach it to a field and publish.
+**Images in use** lists the logo, page images, card images, quick links, and
+slides that are currently attached.
 
 **Q: How do I edit a team card?**
 Open **Programs → Cards on this page → Teams** and choose a card. Its
@@ -159,12 +162,6 @@ Announcements. The newsletter archive signup URL remains under Website settings.
 Paste the `src` URL from Zeffy's embed code (not the full `<iframe>` HTML).
 For an embed inside another page, add an Embed block to that page's Content
 field instead.
-
-**Q: How do I add or edit images on a page?**
-Open the page in Studio and use the **Image** action in the Content editor
-toolbar. Drag a file in or choose one to upload, then add alt text (for
-accessibility/SEO) and an optional caption. Reorder content blocks in the
-editor. This works on Pages, Announcements, and Events.
 
 **Q: How do I add or replace a PDF on a page such as CCIA Calendar?**
 Open the page in Studio → Pages and edit its Content. Add a **File** block and

@@ -45,6 +45,7 @@ export default defineType({
       title: "Display Order",
       type: "number",
       initialValue: 99,
+      description: "Lower numbers appear first. Leave 99 to place a category at the end.",
     }),
   ],
   orderings: [

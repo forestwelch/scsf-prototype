@@ -13,7 +13,8 @@ export const contentCard = defineType({
       name: 'image',
       title: 'Image or icon',
       fields: [],
-      description: 'Upload a file or select one from the Image library.',
+      description:
+        'Upload a file or Select one from the Image library. This image appears on this card after you publish. Images in the library do not show on the site until attached to a card, slide, or page.',
     }),
     defineField({
       name: 'currentImageUrl', title: 'Existing image address', type: 'url',

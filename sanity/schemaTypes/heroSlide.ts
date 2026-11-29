@@ -29,11 +29,14 @@ export default defineType({
       title: "Slide image",
       type: "image",
       options: {hotspot: true},
+      description:
+        'Upload a new file or Select one from the Image library. This image becomes the slide background after you publish. To replace an older slide that uses a URL, upload a file here and clear the current image address.',
     }),
     defineField({
       name: "imageUrl",
       title: "Current image address",
       type: "url",
+      description: 'Older slides use this address as the background image. Paste a direct image file URL. Google Drive viewer links do not work here.',
       hidden: ({document}) => Boolean((document?.backgroundImage as {asset?: unknown} | undefined)?.asset),
       validation: (rule) => rule.custom((value, {document}) =>
         !!value || Boolean((document?.backgroundImage as {asset?: unknown} | undefined)?.asset) || 'Choose a slide image or enter an image address.',
@@ -41,8 +44,9 @@ export default defineType({
     }),
     defineField({
       name: "imageAlt",
-      title: "Image Alt Text",
+      title: "Image alt text",
       type: "string",
+      description: 'Describe the slide image for people who can’t see it. Leave blank only if it is decorative.',
     }),
     defineField({
       name: "ctaLabel",
