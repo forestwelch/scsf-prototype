@@ -17,7 +17,7 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 | Task | Branch and worktree | Locked files |
 | --- | --- | --- |
-| STUDIO-01 | task/STUDIO-01 | `sanity/tools/importTestsPassed/ImportTestsPassedTool.tsx`, `sanity/tools/importTestsPassed/batch-date.ts` (new), `tests/import-tests-passed-date.test.ts` (new) |
+| None | None | None |
 
 ## Self-Serve Pickup Protocol (Read First)
 
@@ -40,7 +40,7 @@ On 2026-11-29, GitHub and Vercel confirmed that `6eb9781` contains PUBLIC-01 thr
 
 Each task can be handed to any builder by ID. Take one at a time. The existing `bun run test` uses an isolated fixture server, so run the signed-in staging cases as well.
 
-### STUDIO-01 · Ready · P0 · Unblock Tests Passed imports
+### STUDIO-01 · Done · P0 · Unblock Tests Passed imports
 
 - **Reproduce first.** In staging Studio, open **Pages → Tests → Tests Passed → Upload a spreadsheet** and load a valid two-row workbook with **Skater** and **Test Name** headers. The editor reports a plain text field and cannot import after rows load. Record whether **Import** stays disabled or whether clicking it fails to save. Use a synthetic workbook and record the browser.
 - **Start here.** The importer passes `type="month"` to Sanity UI's `TextInput` and initializes `batchDate` to an empty string. That is the code's requested control type. The observed UI is a plain field. The button requires at least one selected row, a value matching the `YYYY-MM` pattern, and no import in progress. If clicking fails after the button enables, trace the transaction and report its actual error before choosing a fix.
@@ -121,6 +121,7 @@ Use published content read-only and local fixtures for public-site acceptance. T
 | PUBLIC-05 | `d27347f`, `b09cda2` | Announcement titles, excerpts, and search controls on narrow screens. |
 | PUBLIC-06 | `9b8dbfe` | Resource jump links, touch targets, and sticky-header offsets. |
 | EDITOR-PREP | [PR #1](https://github.com/forestwelch/scsf-prototype/pull/1), [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) | Editor improvements deployed. Staging write checks and board walkthroughs were prepared. EDITOR-01 tracks the staging suite. Board members use production for read-only walkthroughs. |
+| STUDIO-01 | `f1df0e1` (branch `task/STUDIO-01`) | Replaced the `type="month"` text input with labeled **Month** and **Year** Sanity selects. Month lists full names; Year runs current year down to 1900; both start blank; Import enables only with a month, year, and at least one included row; Start over clears both. Saved `passedDate` stays `YYYY-MM`. Verified: `bun test tests/import-tests-passed-date.test.ts` (5 pass), `bun run lint` clean, `bun run build` (TypeScript) clean. Live staging write proof remains with EDITOR-01 (needs an authorized staging session). |
 
 ## Staging readiness — 2026-11-29
 
