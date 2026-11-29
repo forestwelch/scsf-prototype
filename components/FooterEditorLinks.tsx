@@ -38,7 +38,6 @@ export default function FooterEditorLinks({visualEditingAvailable}: {visualEditi
 
   return (
     <nav aria-label="Club editors" className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2">
-      <Link href="/studio/structure/pages" prefetch={false} className={linkStyle}>Website editor</Link>
       {pathname && (
         <>
           <Link href={getPageEditorPath(pathname)} prefetch={false} className={linkStyle}>Edit this page</Link>
