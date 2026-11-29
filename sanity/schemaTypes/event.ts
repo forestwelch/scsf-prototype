@@ -1,5 +1,6 @@
 import {WebsiteDocumentInput} from '../components/WebsiteDocumentInput'
 import { defineField, defineType } from "sanity";
+import {websitePhoto} from './websitePhoto';
 
 export default defineType({
   name: "event",
@@ -54,10 +55,16 @@ export default defineType({
       type: "string",
     }),
     defineField({
+      ...websitePhoto,
+      name: "mainImage",
+      title: "Card image",
+      description: 'Upload a new file or Select one from the Image library. This image appears on the event card and the event page after you publish.',
+    }),
+    defineField({
       name: "description",
       title: "Description",
       type: "array",
-      description: 'Click "+" below the text to add a paragraph, heading, inline image, or embed.',
+      description: 'Click "+" below the text to add a paragraph, heading, inline image, or embed. This text appears on the event detail page.',
       of: [
         { type: "block" },
         {

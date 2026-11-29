@@ -34,7 +34,20 @@ export default defineType({
       name: "bio",
       title: "Bio",
       type: "array",
+      description: 'Coach biography. Older records also store the rink and PSA ratings here; use the fields below for those columns.',
       of: [{ type: "block" }],
+    }),
+    defineField({
+      name: "rink",
+      title: "Rink",
+      type: "string",
+      description: "Shown in the Rink column on the coaches page. Leave blank to use the value stored in older Bios.",
+    }),
+    defineField({
+      name: "psaRatings",
+      title: "PSA ratings",
+      type: "string",
+      description: "Shown in the PSA Ratings column on the coaches page. Leave blank to use the value stored in older Bios.",
     }),
     defineField({
       name: "specialties",

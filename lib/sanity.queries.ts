@@ -203,6 +203,8 @@ export interface Coach {
   name: string;
   photo?: SanityImage;
   bio?: any[];
+  rink?: string;
+  psaRatings?: string;
   specialties?: string[];
   email?: string;
   phone?: string;
@@ -415,6 +417,8 @@ export async function getAllCoaches(): Promise<Coach[]> {
       name,
       photo,
       bio,
+      rink,
+      psaRatings,
       specialties,
       email,
       phone

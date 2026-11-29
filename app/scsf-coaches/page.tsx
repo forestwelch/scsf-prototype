@@ -1,8 +1,11 @@
 import FeaturedPageImage from '@/components/FeaturedPageImage';
+import {getCoachTableFields} from '@/lib/coach-table-fields';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getAllCoaches, getSitePage } from '@/lib/sanity.queries';
 import SitePageContent from '@/components/SitePageContent';
+import {fieldMarker} from '@/sanity/lib/field-marker';
+import {isVisualPreview} from '@/sanity/lib/website-fetch';
 
 export const metadata = {
   title: 'SCSF Coaches | Skating Club of San Francisco',
@@ -10,7 +13,11 @@ export const metadata = {
 };
 
 export default async function ScsfCoachesPage() {
-  const [coaches, pageCopy] = await Promise.all([getAllCoaches(), getSitePage('/scsf-coaches')]);
+  const [coaches, pageCopy, preview] = await Promise.all([
+    getAllCoaches(),
+    getSitePage('/scsf-coaches'),
+    isVisualPreview(),
+  ]);
 
   const copy = getPageEditorialCopy('/scsf-coaches', pageCopy?.editorialCopy);
 
@@ -80,14 +87,8 @@ export default async function ScsfCoachesPage() {
                   </thead>
                   <tbody>
                     {coaches.map((coach, i) => {
-                      // Extract rink and ratings from bio text (stored as "Primary rink: X · PSA ratings: Y")
-                      const bioText = coach.bio
-                        ? coach.bio.flatMap((b: {children?: {text?: string}[]}) => b.children?.map((c) => c.text) ?? []).join('')
-                        : '';
-                      const rinkMatch = bioText.match(/Primary rink: ([^·]+)/);
-                      const ratingsMatch = bioText.match(/PSA ratings: (.+)/);
-                      const rink = rinkMatch?.[1]?.trim() ?? '—';
-                      const ratings = ratingsMatch?.[1]?.trim() ?? '—';
+                      const {rink, psaRatings: ratings} = getCoachTableFields(coach);
+                      const field = fieldMarker(preview, 'coach', coach._id);
 
                       return (
                         <tr key={coach._id}
@@ -103,8 +104,10 @@ export default async function ScsfCoachesPage() {
                               ))}
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-gray-600 hidden md:table-cell">{rink}</td>
-                          <td className="px-4 py-3 text-gray-600 hidden lg:table-cell">{ratings}</td>
+                          <td data-sanity={field?.(coach.rink ? 'rink' : 'bio')}
+                            className="px-4 py-3 text-gray-600 hidden md:table-cell">{rink}</td>
+                          <td data-sanity={field?.(coach.psaRatings ? 'psaRatings' : 'bio')}
+                            className="px-4 py-3 text-gray-600 hidden lg:table-cell">{ratings}</td>
                           <td className="px-4 py-3">
                             {coach.email ? (
                               <a href={`mailto:${coach.email}`}
