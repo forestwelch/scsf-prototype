@@ -9,12 +9,12 @@ import {
   Select,
   Stack,
   Text,
-  TextInput,
 } from '@sanity/ui'
 import { useCallback, useMemo, useState } from 'react'
 import { useClient } from 'sanity'
 
 import { type Distinction, type ParsedRow, parseWorkbookFile, type TestType } from './parse'
+import { formatBatchDate, getMonthOptions, getYearOptions } from './batch-date'
 
 const TEST_TYPE_OPTIONS: { value: TestType; title: string }[] = [
   { value: 'moves', title: 'Skating Skills' },
@@ -47,12 +47,16 @@ export default function ImportTestsPassedTool() {
   const [rows, setRows] = useState<Row[]>([])
   const [warnings, setWarnings] = useState<string[]>([])
   const [parseError, setParseError] = useState<string | null>(null)
-  const [batchDate, setBatchDate] = useState('')
+  const [batchMonth, setBatchMonth] = useState('')
+  const [batchYear, setBatchYear] = useState('')
   const [importing, setImporting] = useState(false)
   const [result, setResult] = useState<{ imported: number } | null>(null)
   const [importError, setImportError] = useState<string | null>(null)
 
   const includedCount = useMemo(() => rows.filter((r) => r.include).length, [rows])
+
+  const batchDate = formatBatchDate(batchMonth, batchYear)
+  const canImport = includedCount > 0 && batchMonth !== '' && batchYear !== '' && !importing
 
   const handleFile = useCallback(async (file: File) => {
     setFileName(file.name)
@@ -91,8 +95,6 @@ export default function ImportTestsPassedTool() {
   const updateRow = useCallback((key: string, patch: Partial<Row>) => {
     setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...patch } : r)))
   }, [])
-
-  const canImport = includedCount > 0 && /^\d{4}-\d{2}$/.test(batchDate) && !importing
 
   const handleImport = useCallback(async () => {
     if (!canImport) return
@@ -144,8 +146,12 @@ export default function ImportTestsPassedTool() {
     setParseError(null)
     setResult(null)
     setImportError(null)
-    setBatchDate('')
+    setBatchMonth('')
+    setBatchYear('')
   }, [])
+
+  const monthOptions = getMonthOptions()
+  const yearOptions = getYearOptions()
 
   return (
     <Card height="fill" overflow="auto">
@@ -195,12 +201,40 @@ export default function ImportTestsPassedTool() {
                   <Box flex={1}>
                     <Stack space={3}>
                       <Text size={1} weight="semibold">Month/year passed for this batch</Text>
-                      <TextInput
-                        type="month"
-                        value={batchDate}
-                        onChange={(e) => setBatchDate(e.currentTarget.value)}
-                        disabled={importing}
-                      />
+                      <Flex gap={3}>
+                        <Box flex={1}>
+                          <Stack space={1}>
+                            <Text size={1} weight="medium">Month</Text>
+                            <Select
+                              value={batchMonth}
+                              onChange={(e) => setBatchMonth(e.currentTarget.value)}
+                              disabled={importing}
+                              fontSize={1}
+                            >
+                              <option value="">—</option>
+                              {monthOptions.map((opt) => (
+                                <option key={opt.value} value={opt.value}>{opt.title}</option>
+                              ))}
+                            </Select>
+                          </Stack>
+                        </Box>
+                        <Box flex={1}>
+                          <Stack space={1}>
+                            <Text size={1} weight="medium">Year</Text>
+                            <Select
+                              value={batchYear}
+                              onChange={(e) => setBatchYear(e.currentTarget.value)}
+                              disabled={importing}
+                              fontSize={1}
+                            >
+                              <option value="">—</option>
+                              {yearOptions.map((opt) => (
+                                <option key={opt.value} value={opt.value}>{opt.title}</option>
+                              ))}
+                            </Select>
+                          </Stack>
+                        </Box>
+                      </Flex>
                     </Stack>
                   </Box>
                   <Badge tone="primary">{includedCount} of {rows.length} rows selected</Badge>
@@ -263,8 +297,8 @@ export default function ImportTestsPassedTool() {
                   onClick={handleImport}
                 />
                 <Button text="Start over" mode="ghost" onClick={reset} disabled={importing} />
-                {!batchDate && (
-                  <Text size={1} muted>Pick a date above to enable import.</Text>
+                {(batchMonth === '' || batchYear === '') && (
+                  <Text size={1} muted>Select month and year above to enable import.</Text>
                 )}
               </Flex>
 

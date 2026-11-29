@@ -17,7 +17,7 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 | Task | Branch and worktree | Locked files |
 | --- | --- | --- |
-| None | None | None |
+| STUDIO-01 | task/STUDIO-01 | `sanity/tools/importTestsPassed/ImportTestsPassedTool.tsx`, `sanity/tools/importTestsPassed/batch-date.ts` (new), `tests/import-tests-passed-date.test.ts` (new) |
 
 ## Self-Serve Pickup Protocol (Read First)
 
