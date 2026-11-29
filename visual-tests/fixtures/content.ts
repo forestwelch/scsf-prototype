@@ -1,4 +1,5 @@
 import {writeFileSync} from 'node:fs'
+import {aboutPageDefaults} from '../../lib/about-page-defaults'
 import {builtInPages} from '../../lib/website-pages'
 import {getSitePageDefaults} from '../../lib/site-page-defaults'
 import {siteSettingsDefaults} from '../../lib/site-settings-defaults'
@@ -15,9 +16,26 @@ function link(key: string, label: string, customPath: string, options = {}) {
 const settings = {_id: 'siteSettings', _type: 'siteSettings', ...siteSettingsDefaults}
 const documents = [
   settings,
-  ...builtInPages.map(({id, route, title}) => ({
-    _id: id, _type: 'sitePage', ...getSitePageDefaults(route, title, settings),
-  })),
+  ...builtInPages.flatMap(({id, route, title}) => {
+    const page = {_id: id, _type: 'sitePage', ...getSitePageDefaults(route, title, settings)}
+    if (route !== '/about') return [page]
+
+    return [page, {
+      ...page,
+      _id: `drafts.${id}`,
+      aboutHistorySections: aboutPageDefaults.aboutHistorySections.map((chapter) =>
+        chapter._key === '2' ? {
+          ...chapter,
+          photo: {
+            _type: 'image',
+            alt: 'Skaters at Sutro Baths',
+            caption: 'Photo courtesy of the club archive.',
+            asset: {_type: 'reference', _ref: 'image-chapterphoto-640x480-png'},
+          },
+        } : chapter,
+      ),
+    }]
+  }),
   {
     _id: 'navigation', _type: 'navigation', items: [
       link('news', 'News', '/announcements'),

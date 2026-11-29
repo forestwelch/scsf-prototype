@@ -53,7 +53,7 @@ global.fetch = async (input, options) => {
     const secret = params.secret
     return Response.json({result: {
       private: secret === 'visual-tests-preview'
-        ? {_id: 'drafts.visual-test-secret', _updatedAt: '2025-01-14T20:00:00Z', secret, studioUrl: `http://127.0.0.1:${process.env.SCSF_PLAYWRIGHT_PORT || '3141'}/studio`}
+        ? {_id: 'drafts.visual-test-secret', _updatedAt: '2025-01-14T20:00:00Z', secret, studioUrl: `http://127.0.0.1:${process.env.SCSF_PLAYWRIGHT_PORT}/studio`}
         : null,
       public: null,
     }})
