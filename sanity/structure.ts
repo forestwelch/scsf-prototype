@@ -118,13 +118,15 @@ export const structure: StructureResolver = (S, {documentStore}) => {
       const samePage = children.some((child) => resolveNavHref(child) === resolveNavHref(item))
       const links = children.map((child) => editor(child, `link-${child._key}`))
       const page = builtInPages.find((candidate) => candidate.route === resolveNavHref(item))
+      const isTestsGroup = page?.route === '/tests-passed'
+        && children.some((child) => resolveNavHref(child) === '/tests-passed')
       const showTools = page && !children.some((child) => {
         const href = resolveNavHref(child)
         return href === '/membership#categories' && page.route === '/membership'
           || href === '/about#board' && page.route === '/about'
       })
       if (page) navigationPaths.add(page.route)
-      const primary = page
+      const primary = page && !isTestsGroup
         ? [builtInEditor(page, 'Page text & links')]
         : samePage ? [] : [editor(item, 'page', 'Page text & links')]
       return S.listItem().id(id).title(item.label).child(S.list().title(item.label).items([

@@ -17,7 +17,7 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 | Task | Branch and worktree | Locked files |
 | --- | --- | --- |
-| None | None | None |
+| STUDIO-04 · Active | `task/STUDIO-04` · `/Users/chicken/scsf-studio-04` | `sanity/structure.ts` |
 
 ## Self-Serve Pickup Protocol (Read First)
 
