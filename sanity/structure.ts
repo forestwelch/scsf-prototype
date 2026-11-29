@@ -137,9 +137,10 @@ export const structure: StructureResolver = (S, {documentStore}) => {
           return coachesEditor(id, title)
         }
         const tools = sectionCollection ?? (!section ? pageTools[route] : undefined)
+        const pageLabel = section ? 'Section text' : route === '/tests-passed' ? 'Tests Passed page text & links' : 'Page text & links'
         return tools
           ? S.listItem().id(id).title(title).child(S.list().title(title)
-            .items(withFolderControl([builtInEditor(page, section ? 'Section text' : 'Page text & links', page.id, sectionFields[href]), ...tools])))
+            .items(withFolderControl([builtInEditor(page, pageLabel, page.id, sectionFields[href]), ...tools])))
           : builtInEditor(page, title, id, sectionFields[href])
       }
 
@@ -162,9 +163,9 @@ export const structure: StructureResolver = (S, {documentStore}) => {
         .map((child) => editor(child, `link-${child._key}`))
       const page = builtInPages.find((candidate) => candidate.route === resolveNavHref(item))
       if (page && foldedRoutes.has(page.route)) return null
-      const isTestsGroup = page?.route === '/tests-passed'
-        && children.some((child) => resolveNavHref(child) === '/tests-passed')
-      const showTools = page && !children.some((child) => {
+  const isTestsGroup = page?.route === '/tests-passed'
+    && children.some((child) => resolveNavHref(child) === '/tests-passed')
+  const showTools = page && !isTestsGroup && !children.some((child) => {
         const href = resolveNavHref(child)
         return href === '/membership#categories' && page.route === '/membership'
           || href === '/about#board' && page.route === '/about'
