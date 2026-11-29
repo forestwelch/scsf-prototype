@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { getAllMembershipCategories, getSitePage } from '@/lib/sanity.queries';
 import SitePageHeader from '@/components/SitePageHeader';
 import SitePageContent from '@/components/SitePageContent';
+import MembershipCategories from './MembershipCategories';
 
 export const metadata = {
   title: 'Membership | Skating Club of San Francisco',
@@ -34,13 +35,13 @@ export default async function MembershipPage() {
     <div className="min-h-screen bg-brand-off-white">
       <SitePageHeader route="/membership">
           <div className="flex flex-wrap gap-4 mt-6">
-            <a href={entryEezeUrl} target="_blank" rel="noopener noreferrer"
-              className="bg-brand-golden-yellow text-brand-charcoal px-6 py-3 rounded-md font-bold hover:bg-yellow-400 transition-colors">
-              {pageCopy?.membershipJoinButtonLabel}
-            </a>
             <a href={copy.categoriesButtonUrl}
               className="border-2 border-white/60 text-white px-6 py-3 rounded-md font-semibold hover:bg-white/10 transition-colors">
               {pageCopy?.membershipCategoriesButtonLabel}
+            </a>
+            <a href={entryEezeUrl} target="_blank" rel="noopener noreferrer"
+              className="bg-brand-golden-yellow text-brand-charcoal px-6 py-3 rounded-md font-bold hover:bg-yellow-400 transition-colors">
+              {pageCopy?.membershipJoinButtonLabel}
             </a>
           </div>
       </SitePageHeader>
@@ -77,45 +78,19 @@ export default async function MembershipPage() {
         </section>
 
         {/* Membership categories */}
-        <section id="categories">
+        <section id="categories" className="scroll-mt-24">
           <h2 className="text-3xl font-bold text-brand-charcoal mb-2">{pageCopy?.membershipCategoriesTitle}</h2>
           <p className="text-gray-600 mb-8">
             {pageCopy?.membershipCategoriesIntro}
           </p>
 
-          {categories.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {categories.map((cat) => (
-                <div key={cat._id} id={`membership-category-${cat._id}`}
-                  className={`scroll-mt-24 bg-white rounded-lg shadow-sm p-6 flex flex-col ${cat.highlight ? 'ring-2 ring-brand-royal-blue' : ''}`}>
-                  {cat.highlight && (
-                    <span className="text-xs font-bold uppercase tracking-widest text-brand-royal-blue bg-brand-royal-blue/10 px-2 py-0.5 rounded w-fit mb-3">
-                      {copy.mostCommon}
-                    </span>
-                  )}
-                  <div className="flex items-start justify-between mb-1">
-                    <h3 className="text-lg font-bold text-brand-charcoal leading-tight">{cat.name}</h3>
-                    <span className="text-xl font-bold text-brand-bridge-orange ml-3 shrink-0">{cat.price}</span>
-                  </div>
-                  <p className="text-xs text-gray-500 mb-4">{cat.ageGroup}</p>
-                  <ul className="text-sm text-gray-700 space-y-1.5 flex-1">
-                    {(cat.features ?? []).map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <svg className="w-4 h-4 text-brand-sky-blue shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                        </svg>
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="bg-white rounded-lg shadow-sm p-8 text-center text-gray-500">
-              {copy.noCategories} {copy.addCategories} <strong>{copy.categoryListLabel}</strong>.
-            </div>
-          )}
+          <MembershipCategories
+            categories={categories}
+            mostCommon={copy.mostCommon}
+            categoryListLabel={copy.categoryListLabel}
+            noCategories={copy.noCategories}
+            addCategories={copy.addCategories}
+          />
 
           <p className="text-sm text-gray-500 mt-4">
             {pageCopy?.membershipTransferNotice}
