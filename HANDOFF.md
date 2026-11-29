@@ -42,12 +42,41 @@ On 2026-11-29, GitHub and Vercel confirmed that `6eb9781` contains PUBLIC-01 thr
 
 Each task can be handed to any builder by ID. Take one at a time. The existing `bun run test` uses an isolated fixture server, so run the signed-in staging cases as well.
 
-### STUDIO-08 · Ready · P0 · Replace the folder collapse control with a simple show/hide toggle
+### STUDIO-08 · In progress · P0 · Replace the folder collapse control with a simple show/hide toggle
 
 - **Start here.** STUDIO-07 shipped a collapse control that smushes the editing pane and confuses editors. The screenshot shows the content the editor wants to edit squeezed into a narrow column while the **Collapse previous folders** control sits in a separate pane. Reproduce on the current staging deployment before changing anything.
 - **Change.** Replace the current control with one toggle that hides or shows the folder columns and collapses them to the left. When hidden, the active editor or importer takes the full width. When shown, the folder path reopens to the same place without losing work. Remove the separate control pane and the confusing partial-collapse behavior. Keep the toggle reachable from every nested Structure pane.
 - **Exact file locks.** `sanity/structure.ts`, `sanity/components/CollapseFolders.tsx`, `sanity/components/collapse-folders-state.ts`, and `tests/studio-collapse-folders.test.ts`.
 - **Proof.** In signed-in staging at 1440×900, open **Pages → Tests → Tests Passed → Upload a spreadsheet**. Toggle the folders with the keyboard and confirm the editor fills the width when hidden and reopens to the same path when shown, with the selected file and parsed rows intact. Repeat from a page editor. Capture before and after screenshots for EDITOR-01.
+
+#### STUDIO-08 progress and open blocker (2026-11-29)
+
+Pushed to `staging` at `84c3a2a`. `bun run lint` and `bun run test` (33 unit tests) pass. Vercel Preview 8153234357 succeeded. The canonical staging host serves the new code.
+
+**What shipped:**
+- Removed the STUDIO-07 Card control pane (`collapseFolders()` list item) and the `withFolderControl` pane injection.
+- `collapse-folders-state.ts` exposes `folderToggleLabel`, `registerFolderToggle`, and `triggerFolderToggle` (module-level callback).
+- `CollapseFolders.tsx` mounts a `useEffect` that registers `setLayoutCollapsed` as the toggle callback and renders `null`.
+- `structure.ts` adds a root-list `menuItems` entry `{title: 'Toggle folders', action: triggerFolderToggle, showAsAction: true}` so a header button appears in the root pane header, plus a `folder-toggle-mount` list item that mounts the component.
+
+**Verified in the signed-in browser (Orca, 1440×900):**
+- The header button renders in the root "Website editor" pane header.
+- After visiting `folder-toggle-mount` (which mounts the component and registers the callback), clicking the header button collapses 4 list panes to 1 (root) and the editor fills the remaining width. Clicking again restores the folders to the same path.
+- The importer's "Choose spreadsheet" control and parsed rows are preserved in the DOM through a collapse/expand cycle when the component is mounted.
+
+**Open blocker — the callback is not registered on a fresh load.** The `CollapseFolders` component only mounts when its `folder-toggle-mount` list item is selected. On a fresh `/studio/structure/pages;...;upload-spreadsheet` load the header button is visible but its `action` is a no-op because `registerFolderToggle` was never called. Clicking it does nothing until the editor visits `folder-toggle-mount` once. This fails the "reachable from every nested Structure pane" requirement.
+
+**What the next agent needs to solve.** Make the toggle callback register without requiring the editor to select a mount item first. Options to evaluate, in order of preference:
+1. Render `CollapseFolders` in a location Sanity always mounts (for example a `components.activeToolLayout` or `components.navbar` override in `sanity.config.ts`). This needs a new file lock on `sanity.config.ts` and maintainer agreement because it touches shared Studio layout.
+2. Make the root-list `menuItems` action self-contained: have `triggerFolderToggle` read/write a module-level `layoutCollapsed` mirror that a `useStructureTool` subscriber keeps in sync, and have the action call `setLayoutCollapsed` through a ref that the subscriber writes on mount. The subscriber still needs an always-mounted home, so this collapses back to option 1.
+3. Confirm whether Sanity eagerly mounts the first list item's child on root load. If it does, making `folder-toggle-mount` the first root item may register the callback without a click. Test by loading `/studio/structure` fresh and checking whether the header button toggles without visiting the mount item.
+
+**Do not ship to `main` until the fresh-load toggle works.** The current `staging` build is a regression for the toggle's discoverability even though the old smushing control pane is gone.
+
+**Exact next commands for the picking agent:**
+- `cd ../scsf-studio-08 && git log --oneline -3` (confirm `84c3a2a`).
+- Reproduce: open the canonical staging host, load `Pages → Tests → Tests Passed → Upload a spreadsheet` fresh, click the header **Toggle folders** button, confirm nothing happens.
+- After a fix, rerun `bun run lint`, `bun run test`, push to `staging`, and repeat the signed-in browser check at 1440×900 including a page editor and a reload to confirm the path and parsed rows survive.
 
 ### STUDIO-05 · Ready · Make Exit preview return to the published page
 
@@ -103,9 +132,9 @@ Use published content read-only and local fixtures for public-site acceptance. T
 
 ## Current state — 2026-11-29
 
-STUDIO-08 is implemented and pushed to `staging` (`02269dd`). It replaces the STUDIO-07 "Collapse previous folders" control pane with a compact inline toggle (`sanity/components/CollapseFolders.tsx`) that uses the built-in `layoutCollapsed` state. The toggle renders as the first item in every nested Structure list, hides/shows the folder columns, expands the active editor to full width, and reopens to the same path. The Card control pane and partial-collapse behavior are removed. `bun run lint` and `bun run test` (31 unit tests) pass; CI run 46322542568 passed; the Vercel Preview deployment 8153061018 succeeded. Live signed-in staging verification at 1440×900 is blocked because the canonical and persistent staging previews require Vercel sign-in (HTTP 302); this is the same blocker tracked under EDITOR-01. Staging promotion to `main` is pending that live check.
+STUDIO-08 is in progress on `staging` (`84c3a2a`). The STUDIO-07 Card control pane is removed and replaced with a global header toggle button wired to the built-in `layoutCollapsed` state. `bun run lint` and `bun run test` (33 unit tests) pass; Vercel Preview 8153234357 succeeded. **Open blocker:** the toggle callback only registers after the editor selects the `folder-toggle-mount` list item, so on a fresh load the header button is a no-op. The next agent must make the callback register on load (see the STUDIO-08 progress section for options). Do not promote to `main` until the fresh-load toggle works.
 
-`main` and `staging` both pointed at `feff871` before this task, which contains STUDIO-01 through STUDIO-04, STUDIO-06, and STUDIO-07 on top of the public and editor work. The only other open Studio task is STUDIO-05. EDITOR-01 and the AUDIT backlog rows are Ready for pickup. [Staging CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46322542568)
+`main` and `staging` both pointed at `feff871` before this task, which contains STUDIO-01 through STUDIO-04, STUDIO-06, and STUDIO-07 on top of the public and editor work. The only other open Studio task is STUDIO-05. EDITOR-01 and the AUDIT backlog rows are Ready for pickup.
 
 The full `bun run test` passed 31 unit tests and 94 macOS Chromium checks, with 23 project-specific skips, before the STUDIO-04 merge to `staging`. Live signed-in editor checks remain open under EDITOR-01. The canonical `/studio` and the persistent [staging preview](https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app) require Vercel sign-in; confirm the dataset is `staging` before any write.
 
