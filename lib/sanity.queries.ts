@@ -1,4 +1,11 @@
-import { client } from '@/sanity/lib/client';
+import type {ContentCardGroups} from './content-cards';
+import type {AboutPageSection, getTeamCallouts} from './page-layout';
+import type {supportImages} from './site-images';
+import type {siteSettingsDefaults} from './site-settings-defaults';
+import type {aboutPageDefaults} from './about-page-defaults';
+import type {homePageDefaults} from './home-page-defaults';
+import {navigationQuery, type NavItem} from './website-navigation';
+import {websiteFetch} from '@/sanity/lib/website-fetch';
 
 // ─── Site Settings (singleton) ───────────────────────────────────────────────
 
@@ -9,7 +16,9 @@ export interface SiteEmbed {
   key?: string;
 }
 
-export interface SiteSettings {
+export interface SiteSettings extends Partial<typeof siteSettingsDefaults> {
+  _id?: string;
+  headerLogo?: SanityImage;
   orgName?: string;
   poBox?: string;
   mailingCityStateZip?: string;
@@ -55,12 +64,12 @@ export interface SiteSettings {
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
-  const result = await client.fetch<SiteSettings | null>(`*[_type == "siteSettings"][0]`);
+  const result = await websiteFetch<SiteSettings | null>(`*[_type == "siteSettings"][0]`);
   return result ?? {};
 }
 
 export async function getTestsPassedPhotos(): Promise<NonNullable<SiteSettings['testsPassedPhotos']>> {
-  return (await client.fetch(
+  return (await websiteFetch(
     `*[_type == "siteSettings"][0].testsPassedPhotos[]{
       _key, alt, caption, asset->{url}
     }`
@@ -92,16 +101,17 @@ export interface HeroSlide {
   headline: string;
   subtitle?: string;
   category?: string;
-  imageUrl: string;
+  imageUrl?: string;
+  backgroundImage?: SanityImage;
   imageAlt?: string;
   ctaLabel?: string;
   ctaHref?: string;
 }
 
 export async function getHeroSlides(): Promise<HeroSlide[]> {
-  return client.fetch<HeroSlide[]>(
+  return websiteFetch<HeroSlide[]>(
     `*[_type == "heroSlide" && active == true] | order(order asc) {
-      _id, headline, subtitle, category, imageUrl, imageAlt, ctaLabel, ctaHref
+      _id, headline, subtitle, category, imageUrl, backgroundImage, imageAlt, ctaLabel, ctaHref
     }`
   );
 }
@@ -117,7 +127,7 @@ export interface Faq {
 }
 
 export async function getAllFaqs(): Promise<Faq[]> {
-  return client.fetch<Faq[]>(
+  return websiteFetch<Faq[]>(
     `*[_type == "faq"] | order(category asc, order asc) {
       _id, question, answer, category, order
     }`
@@ -136,7 +146,7 @@ export interface MembershipCategory {
 }
 
 export async function getAllMembershipCategories(): Promise<MembershipCategory[]> {
-  return client.fetch<MembershipCategory[]>(
+  return websiteFetch<MembershipCategory[]>(
     `*[_type == "membershipCategory"] | order(order asc) {
       _id, name, price, ageGroup, highlight, features
     }`
@@ -216,7 +226,20 @@ export interface Page {
   content?: any[];
 }
 
-export interface SitePage {
+export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQuickLinks'>>, Partial<typeof aboutPageDefaults> {
+  aboutProgramsIntro?: string;
+  aboutSections?: AboutPageSection[];
+  cardGroups?: ContentCardGroups;
+  featuredImage?: SanityImage & {caption?: string};
+  homeQuickLinks?: Array<(typeof homePageDefaults.homeQuickLinks)[number] & {image?: SanityImage}>;
+  programsCallouts?: Partial<ReturnType<typeof getTeamCallouts>>;
+  resourcesCardImages?: Partial<Record<keyof typeof supportImages, SanityImage>>;
+
+  editorialCopy?: Record<string, string>;
+  newsletterSignupUrl?: string;
+  newsletterArchiveUrl?: string;
+  newsletterCurrentIssueUrl?: string;
+  newsletterCurrentIssueLabel?: string;
   _id: string;
   route: string;
   title?: string;
@@ -243,6 +266,8 @@ export interface SitePage {
   membershipInfoSections?: Array<{_key: string; title: string; text?: string; linkLabel?: string; linkUrl?: string}>;
   announcementsShowNewsletterSignup?: boolean;
   announcementsNewsletterUrl?: string;
+  announcementsNewsletterFrameTitle?: string;
+  announcementsNewsletterFrameHeight?: number;
   announcementsShowInstagram?: boolean;
   announcementsInstagramUrl?: string;
   announcementsInstagramHeading?: string;
@@ -252,7 +277,7 @@ export interface SitePage {
 
 /** Editable copy associated with a built-in route (page layout stays in the app). */
 export async function getSitePage(route: string): Promise<SitePage | null> {
-  return client.fetch<SitePage | null>(
+  return websiteFetch<SitePage | null>(
     `*[_type == "sitePage" && route == $route][0]{..., content[]{..., asset->{url}}, photos[]{_key, alt, caption, asset->{url}}}`,
     {route},
   );
@@ -264,7 +289,7 @@ export async function getSitePage(route: string): Promise<SitePage | null> {
  * Get the 3 most recent announcements
  */
 export async function getLatestAnnouncements(): Promise<Announcement[]> {
-  return client.fetch<Announcement[]>(
+  return websiteFetch<Announcement[]>(
     `*[_type == "announcement" && archived != true] | order(publishedAt desc)[0...3] {
       _id,
       title,
@@ -280,8 +305,8 @@ export async function getLatestAnnouncements(): Promise<Announcement[]> {
 /**
  * Get all announcements (for list page)
  */
-export async function getAllAnnouncements(): Promise<Announcement[]> {
-  return client.fetch<Announcement[]>(
+export async function getAllAnnouncements(mode?: 'published'): Promise<Announcement[]> {
+  return websiteFetch<Announcement[]>(
     `*[_type == "announcement" && archived != true] | order(publishedAt desc) {
       _id,
       title,
@@ -290,26 +315,27 @@ export async function getAllAnnouncements(): Promise<Announcement[]> {
       excerpt,
       mainImage,
       author
-    }`
+    }`,
+    {}, mode,
   );
 }
 
 /**
  * Get a single announcement by slug
  */
-export async function getAnnouncementBySlug(slug: string): Promise<Announcement | null> {
-  return client.fetch<Announcement | null>(
+export async function getAnnouncementBySlug(slug: string, mode?: 'published'): Promise<Announcement | null> {
+  return websiteFetch<Announcement | null>(
     `*[_type == "announcement" && slug.current == $slug][0] {
       _id,
       title,
       slug,
       publishedAt,
       excerpt,
-      content,
+      content[]{..., asset->{url}},
       mainImage,
       author
     }`,
-    { slug }
+    { slug }, mode
   );
 }
 
@@ -318,7 +344,7 @@ export async function getAnnouncementBySlug(slug: string): Promise<Announcement 
  */
 export async function getFeaturedEvents(): Promise<Event[]> {
   const now = new Date().toISOString();
-  return client.fetch<Event[]>(
+  return websiteFetch<Event[]>(
     `*[_type == "event" && isFeatured == true && startDate > $now] | order(startDate asc) {
       _id,
       title,
@@ -327,7 +353,7 @@ export async function getFeaturedEvents(): Promise<Event[]> {
       startDate,
       endDate,
       location,
-      description,
+      description[]{..., asset->{url}},
       ticketLink,
       mainImage
     }`,
@@ -338,8 +364,8 @@ export async function getFeaturedEvents(): Promise<Event[]> {
 /**
  * Get all events
  */
-export async function getAllEvents(): Promise<Event[]> {
-  return client.fetch<Event[]>(
+export async function getAllEvents(mode?: 'published'): Promise<Event[]> {
+  return websiteFetch<Event[]>(
     `*[_type == "event"] | order(startDate asc) {
       _id,
       title,
@@ -348,19 +374,20 @@ export async function getAllEvents(): Promise<Event[]> {
       startDate,
       endDate,
       location,
-      description,
+      description[]{..., asset->{url}},
       ticketLink,
       isFeatured,
       mainImage
-    }`
+    }`,
+    {}, mode,
   );
 }
 
 /**
  * Get a single event by slug
  */
-export async function getEventBySlug(slug: string): Promise<Event | null> {
-  return client.fetch<Event | null>(
+export async function getEventBySlug(slug: string, mode?: 'published'): Promise<Event | null> {
+  return websiteFetch<Event | null>(
     `*[_type == "event" && slug.current == $slug][0] {
       _id,
       title,
@@ -369,12 +396,12 @@ export async function getEventBySlug(slug: string): Promise<Event | null> {
       startDate,
       endDate,
       location,
-      description,
+      description[]{..., asset->{url}},
       ticketLink,
       isFeatured,
       mainImage
     }`,
-    { slug }
+    { slug }, mode
   );
 }
 
@@ -382,7 +409,7 @@ export async function getEventBySlug(slug: string): Promise<Event | null> {
  * Get all coaches
  */
 export async function getAllCoaches(): Promise<Coach[]> {
-  return client.fetch<Coach[]>(
+  return websiteFetch<Coach[]>(
     `*[_type == "coach"] | order(name asc) {
       _id,
       name,
@@ -399,7 +426,7 @@ export async function getAllCoaches(): Promise<Coach[]> {
  * Get all board members
  */
 export async function getAllBoardMembers(): Promise<BoardMember[]> {
-  return client.fetch<BoardMember[]>(
+  return websiteFetch<BoardMember[]>(
     `*[_type == "boardMember"] | order(order asc, name asc) {
       _id,
       name,
@@ -414,28 +441,29 @@ export async function getAllBoardMembers(): Promise<BoardMember[]> {
 /**
  * Get a page by slug
  */
-export async function getPageBySlug(slug: string): Promise<Page | null> {
-  return client.fetch<Page | null>(
+export async function getPageBySlug(slug: string, mode?: 'published'): Promise<Page | null> {
+  return websiteFetch<Page | null>(
     `*[_type == "page" && slug.current == $slug][0] {
       _id,
       title,
       slug,
       content[]{..., asset->{url}}
     }`,
-    { slug }
+    { slug }, mode
   );
 }
 
 /**
  * Get all pages (for generateStaticParams)
  */
-export async function getAllPages(): Promise<Page[]> {
-  return client.fetch<Page[]>(
+export async function getAllPages(mode: 'published' = 'published'): Promise<Page[]> {
+  return websiteFetch<Page[]>(
     `*[_type == "page" && defined(slug.current)] | order(title asc) {
       _id,
       title,
       slug
-    }`
+    }`,
+    {}, mode,
   );
 }
 
@@ -454,7 +482,7 @@ export interface TestPassed {
  * Get all tests passed records, ordered by date descending
  */
 export async function getAllTestsPassed(): Promise<TestPassed[]> {
-  return client.fetch<TestPassed[]>(
+  return websiteFetch<TestPassed[]>(
     `*[_type == "testPassed"] | order(passedDate desc) {
       _id,
       skaterName,
@@ -468,49 +496,7 @@ export async function getAllTestsPassed(): Promise<TestPassed[]> {
 
 // ─── Navigation (singleton) ───────────────────────────────────────────────────
 
-export interface NavLink {
-  label: string;
-  linkType: 'page' | 'custom';
-  page?: { slug: { current: string } } | null;
-  customPath?: string;
-  openInNewTab?: boolean;
-}
-
-export interface NavItem extends NavLink {
-  children?: NavLink[];
-  highlightButton?: boolean;
-}
-
-/**
- * Resolve a NavLink's raw sanity data down to a usable href.
- * "page" links build from the referenced page's slug; "custom" links are used as-is.
- */
-export function resolveNavHref(link: NavLink): string {
-  if (link.linkType === 'page' && link.page?.slug?.current) {
-    return `/${link.page.slug.current}`;
-  }
-  return link.customPath || '#';
-}
-
 export async function getNavigation(): Promise<NavItem[]> {
-  const result = await client.fetch<{ items?: NavItem[] } | null>(
-    `*[_type == "navigation"][0] {
-      items[] {
-        label,
-        linkType,
-        "page": page->{ "slug": slug },
-        customPath,
-        openInNewTab,
-        highlightButton,
-        children[] {
-          label,
-          linkType,
-          "page": page->{ "slug": slug },
-          customPath,
-          openInNewTab
-        }
-      }
-    }`
-  );
+  const result = await websiteFetch<{items?: NavItem[]} | null>(navigationQuery);
   return result?.items ?? [];
 }

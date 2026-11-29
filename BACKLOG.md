@@ -10,19 +10,31 @@ editor workflow/discoverability, then net-new features.
 
 ## Open
 
+- **P0 — Move all hard-coded website content into Sanity before cutover.**
+  Sanity owns the text, headings, labels, links, images, alt text, file and
+  embed destinations, and default or empty-state copy visitors can see
+  anywhere on the site, including shared headers, footers, and detail pages.
+  Use the current published site to seed real field values. Keep existing
+  edits. After verifying the data, remove content fallbacks from runtime code
+  so the app only templates Sanity content and implements site behavior.
+- **P0 — Verify 1:1 parity across the full site after migration.** Walk every
+  public route and menu destination on desktop and mobile, including detail
+  pages and shared components. For each visible item, find its Sanity field,
+  check that the field contains the displayed value, and verify a staging
+  edit reaches the right place. Log and fix every gap before cutover.
 - **P0 — Prepare a safe staging environment.** Confirm or create a non-
   production Sanity dataset and connect a Vercel preview deployment to it.
   The current local app points at `production`; do not run write-flow reviews
   against it. Confirm the deployment branch and preview credentials.
 - **P0 — Initialize built-in page baselines in staging.** Review
   `bun run seed:site-pages` against the staging dataset, then apply only after
-  confirming the missing-page list. The browser currently shows Events as
-  `Untitled` with Publish disabled because its fixed-route document has no
-  published baseline.
-- **P0 — Review current public content.** Membership still displays the
-  2025–26 season in October 2026; Events showed no upcoming schedule; Board
-  Members has no records. Ask the board to confirm dates, events, and the
-  approved board list before launch.
+  confirming the missing fields, existing drafts, and releases. Include the
+  current site settings in the review.
+- **P0 — Confirm transition content and destinations.** On November 28 the
+  prototype showed 2026–27 membership, the rink reopening announcement, and
+  seven board members. Confirm current CCIA and Grant Policy PDFs, move them
+  off WordPress, and verify the Ice Theatre casting form link. The Events
+  archive and current-season decision is deferred.
 - **P1 — Run human editor acceptance testing.** Have at least two nontechnical
   board members complete the tasks in
   [docs/HUMAN_REVIEW_CHECKLIST.md](docs/HUMAN_REVIEW_CHECKLIST.md) independently.
@@ -32,15 +44,6 @@ editor workflow/discoverability, then net-new features.
   first publish, edit/undo against a published document, custom page duplicate
   and delete, and a page that has a draft or release version. Use only `QA TEST
   ONLY` records and remove those records at the end.
-- **P1 — Preview/apply the built-in page baseline seed.** Run
-  `bun run seed:site-pages` against the intended dataset and review the list.
-  Use `--apply` only after confirming it creates the expected published
-  baselines and preserves existing drafts.
-- **P2 — Make remaining page sections editable.** After editor testing, define
-  the reusable content sections needed for Membership, Events, Announcements,
-  and the PDF/calendar page. Avoid building a broad page builder until the
-  tested workflows show it is necessary. See
-  [the editor problem log](docs/EDITOR_PROBLEMS_README.md#problem-3--editing-is-harder-than-wordpress-and-content-lives-in-surprising-places).
 - **P2 — Assign ongoing ownership and the go/no-go date.** Name an editor lead,
   code maintainer, and backup; agree how code/content changes are reviewed,
   published, rolled back, and supported if Forest is unavailable.

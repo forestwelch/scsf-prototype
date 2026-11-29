@@ -1,5 +1,9 @@
+import FeaturedPageImage from '@/components/FeaturedPageImage';
+import {fieldMarker} from '@/sanity/lib/field-marker';
+import {isVisualPreview} from '@/sanity/lib/website-fetch';
+import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
-import { getSiteSettings, findEmbed, getSitePage } from '@/lib/sanity.queries';
+import { getSitePage } from '@/lib/sanity.queries';
 import SitePageContent from '@/components/SitePageContent';
 
 export const metadata = {
@@ -8,32 +12,31 @@ export const metadata = {
 };
 
 export default async function DonatePage() {
-  const [settings, pageCopy] = await Promise.all([getSiteSettings(), getSitePage('/donate')]);
-  const donateUrl = (pageCopy?.donateFormUrl || findEmbed(settings, 'donate-form')?.url)
-    ?? 'https://www.zeffy.com/embed/donation-form/donate-to-support-our-club-athletes';
+  const pageCopy = await getSitePage('/donate');
+  const field = fieldMarker(await isVisualPreview(), 'sitePage', pageCopy?._id);
+  const donateUrl = pageCopy?.donateFormUrl;
+  const copy = getPageEditorialCopy('/donate', pageCopy?.editorialCopy);
 
   return (
     <div className="min-h-screen bg-brand-off-white">
       <div className="bg-brand-royal-blue text-white py-16">
         <Container>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">{pageCopy?.title || 'Support Our Skaters'}</h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">{pageCopy?.title}</h1>
           <p className="text-xl text-white/80 max-w-2xl">
-            {pageCopy?.description || 'Your donation goes directly to supporting SCSF athletes through programs, competitions, and club initiatives.'}
+            {pageCopy?.description}
           </p>
         </Container>
       </div>
+      <FeaturedPageImage route="/donate" />
 
       <Container className="py-10">
         <div className="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900 max-w-3xl">
-          <strong>Note about Zeffy&apos;s tip option:</strong> Zeffy is a 100% free platform for nonprofits —
-          we receive 100% of your donation with no transaction fees. At checkout Zeffy suggests a
-          voluntary &ldquo;Help Keep Zeffy Free&rdquo; tip that goes to them, not to SCSF. You are free to
-          adjust or remove it before completing your transaction.
+          <strong>{copy.noteAboutZeffySTip}</strong> {copy.formHelp}
         </div>
 
-        <div className="rounded-lg overflow-hidden shadow-sm" style={{ height: '700px' }}>
+        <div data-sanity={field?.('donateFormUrl')} className="rounded-lg overflow-hidden shadow-sm" style={{ height: '700px' }}>
           <iframe
-            title="Donation form powered by Zeffy"
+            title={copy.formLabel}
             src={donateUrl}
             style={{ position: 'relative', border: 0, width: '100%', height: '100%' }}
             allowPaymentRequest

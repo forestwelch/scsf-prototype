@@ -1,11 +1,14 @@
 'use client'
 
 import {usePathname} from 'next/navigation'
-import Header from '@/components/Header'
-import Footer from '@/components/Footer'
 import {isSanityStudioPath} from '@/lib/studio-path'
 
-export default function SiteShell({children}: {children: React.ReactNode}) {
+export default function SiteShell({children, header, footer, editing}: {
+  children: React.ReactNode
+  header: React.ReactNode
+  footer: React.ReactNode
+  editing?: React.ReactNode
+}) {
   const pathname = usePathname() || '/'
 
   // Sanity Studio owns the full viewport. Rendering the public site's sticky
@@ -16,9 +19,10 @@ export default function SiteShell({children}: {children: React.ReactNode}) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
+      {header}
       <main className="flex-grow">{children}</main>
-      <Footer />
+      {footer}
+      {editing}
     </div>
   )
 }

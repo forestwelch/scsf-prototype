@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import Container from '@/components/Container';
 import PortableText from '@/components/PortableText';
-import { getPageBySlug, getAllPages } from '@/lib/sanity.queries';
+import { getPageBySlug, getAllPages, getSiteSettings } from '@/lib/sanity.queries';
 import Link from 'next/link';
 
 interface PageProps {
@@ -9,13 +9,13 @@ interface PageProps {
 }
 
 export async function generateStaticParams() {
-  const pages = await getAllPages();
+  const pages = await getAllPages('published');
   return pages.map((p) => ({ slug: p.slug.current }));
 }
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
-  const page = await getPageBySlug(slug);
+  const page = await getPageBySlug(slug, 'published');
   if (!page) return { title: 'Page Not Found | SCSF' };
   return {
     title: `${page.title} | Skating Club of San Francisco`,
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function DynamicPage({ params }: PageProps) {
   const { slug } = await params;
-  const page = await getPageBySlug(slug);
+  const [page, settings] = await Promise.all([getPageBySlug(slug), getSiteSettings()]);
 
   if (!page) notFound();
 
@@ -44,23 +44,23 @@ export default async function DynamicPage({ params }: PageProps) {
                             prose-headings:text-brand-charcoal prose-headings:font-bold
                             prose-a:text-brand-bridge-orange prose-a:no-underline hover:prose-a:underline
                             prose-strong:text-brand-charcoal">
-              <PortableText value={page.content} />
+              <PortableText value={page.content} source={{id: page._id, type: "page", path: "content"}} />
             </div>
           ) : (
             <div className="bg-white rounded-lg shadow-sm p-8 text-gray-500 text-center">
-              Content coming soon.
+              {settings.customPageEmptyText}
             </div>
           )}
 
           <div className="mt-6">
             <Link
-              href="/"
+              href={settings.customPageBackUrl}
               className="text-brand-bridge-orange hover:underline text-sm inline-flex items-center gap-1"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
-              Back to home
+              {settings.customPageBackLabel}
             </Link>
           </div>
         </div>

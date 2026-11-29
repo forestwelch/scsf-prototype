@@ -1,4 +1,6 @@
+import {WebsiteDocumentInput} from '../components/WebsiteDocumentInput'
 import { defineField, defineType, defineArrayMember } from "sanity";
+import NavigationItemsInput from "../components/NavigationItemsInput";
 
 // Shared link fields used by both top-level items and dropdown children.
 // linkType "page" auto-builds the href from a Sanity page's slug — pick this
@@ -20,7 +22,7 @@ const linkFields = [
     type: "string",
     options: {
       list: [
-        { title: "Sanity Page", value: "page" },
+        { title: "Custom page", value: "page" },
         { title: "Custom Path / External URL", value: "custom" },
       ],
       layout: "radio",
@@ -104,15 +106,17 @@ const navigation = defineType({
   name: "navigation",
   title: "Navigation",
   type: "document",
+  components: {input: WebsiteDocumentInput},
   // Singleton — only one document of this type should exist
   // @ts-expect-error — __experimental_actions is valid Sanity API but not in current TS types
   __experimental_actions: ["update", "publish"],
   fields: [
     defineField({
       name: "items",
-      title: "Menu Items",
+      title: "Menu items",
+      components: {input: NavigationItemsInput},
       description:
-        "This is the club's main navigation bar, top to bottom = left to right. Drag items by the handle on the left to reorder. Click '+ Add item' to create a new one, or the trash icon to remove one.",
+        "These links appear in the website’s main menu. Drag to reorder items within a menu. Choose Add item and select a Custom page to link to it. Use Publish at the bottom to update the menu. Removing a menu item leaves its page online.",
       type: "array",
       of: [defineArrayMember({ type: "navItem" })],
     }),

@@ -1,0 +1,1334 @@
+{
+  "/programs": {
+    "teamsTeams": {
+      "title": "Section heading",
+      "section": "teams",
+      "value": "Teams",
+      "kind": "string"
+    },
+    "teamsScsfIceTheatre": {
+      "title": "Ice Theatre card heading",
+      "section": "teams",
+      "value": "SCSF Ice Theatre",
+      "kind": "string"
+    },
+    "teamsPerformanceTeam": {
+      "title": "Ice Theatre subtitle",
+      "section": "teams",
+      "value": "Performance Team",
+      "kind": "string"
+    },
+    "teamsIceTheatreCombinesTheArtistry": {
+      "title": "Ice Theatre description",
+      "section": "teams",
+      "value": "Ice Theatre combines the artistry of theatre with the technical demands of figure skating. Members perform in the annual gala and special club events, bringing choreographed group numbers to life on the ice.",
+      "kind": "text"
+    },
+    "teamsOpenToSkatersWithA": {
+      "title": "Ice Theatre eligibility",
+      "section": "teams",
+      "value": "Open to skaters with a solid foundation on the ice. No prior performance experience required — just enthusiasm, commitment to rehearsals, and a love of skating.",
+      "kind": "text"
+    },
+    "teamsInterested": {
+      "title": "Ice Theatre callout lead",
+      "section": "teams",
+      "value": "Interested?",
+      "kind": "string"
+    },
+    "teamsTremors": {
+      "title": "Tremors card heading",
+      "section": "teams",
+      "value": "Tremors",
+      "kind": "string"
+    },
+    "teamsJuniorPerformanceTeam": {
+      "title": "Tremors subtitle",
+      "section": "teams",
+      "value": "Junior Performance Team",
+      "kind": "string"
+    },
+    "teamsTremorsIsScsfSJunior": {
+      "title": "Tremors description",
+      "section": "teams",
+      "value": "Tremors is SCSF's junior skating team, designed for younger skaters who are developing their skills and want to experience the excitement of performing as part of a group.",
+      "kind": "text"
+    },
+    "teamsTremorsSkatersParticipateInThe": {
+      "title": "Tremors activities",
+      "section": "teams",
+      "value": "Tremors skaters participate in the annual gala alongside the Ice Theatre team, gaining valuable stage experience and building confidence on the ice.",
+      "kind": "text"
+    },
+    "teamsAgeLevelRequirements": {
+      "title": "Tremors callout lead",
+      "section": "teams",
+      "value": "Age & level requirements",
+      "kind": "string"
+    },
+    "testsTests": {
+      "title": "Section heading",
+      "section": "tests",
+      "value": "Tests",
+      "kind": "string"
+    },
+    "testsScsfHostsOfficialUsFigure": {
+      "title": "Testing introduction",
+      "section": "tests",
+      "value": "SCSF hosts official US Figure Skating test sessions throughout the year. Passing tests is a meaningful milestone in a skater's development and unlocks new competitive opportunities.",
+      "kind": "text"
+    },
+    "testsViewUpcomingTestSessions": {
+      "title": "Upcoming sessions button text",
+      "section": "tests",
+      "value": "View Upcoming Test Sessions",
+      "kind": "string"
+    },
+    "testsViewUpcomingTestSessionsLink": {
+      "title": "Upcoming sessions button address",
+      "section": "tests",
+      "value": "/events",
+      "kind": "url"
+    },
+    "testsTestsPassedRecord": {
+      "title": "Test results button text",
+      "section": "tests",
+      "value": "Tests Passed Record",
+      "kind": "string"
+    },
+    "testsTestsPassedRecordLink": {
+      "title": "Test results button address",
+      "section": "tests",
+      "value": "/tests-passed",
+      "kind": "url"
+    },
+    "competitionsCompetitions": {
+      "title": "Section heading",
+      "section": "competitions",
+      "value": "Competitions",
+      "kind": "string"
+    },
+    "competitionsSkateSf": {
+      "title": "Skate SF heading",
+      "section": "competitions",
+      "value": "Skate SF",
+      "kind": "string"
+    },
+    "competitionsScsfSAnnualCompetition": {
+      "title": "Skate SF subtitle",
+      "section": "competitions",
+      "value": "SCSF's Annual Competition",
+      "kind": "string"
+    },
+    "competitionsSkateSfIsTheSkating": {
+      "title": "Skate SF description",
+      "section": "competitions",
+      "value": "Skate SF is the Skating Club of San Francisco's annual competition, welcoming skaters from clubs across the region. It's a US Figure Skating sanctioned event featuring multiple disciplines and competitive levels.",
+      "kind": "text"
+    },
+    "competitionsTheCompetitionIsAHighlight": {
+      "title": "Skate SF second paragraph",
+      "section": "competitions",
+      "value": "The competition is a highlight of the SCSF calendar — a chance for our skaters to compete on home ice and for the broader skating community to gather in San Francisco.",
+      "kind": "text"
+    },
+    "competitionsCheckEventsForRegistrationDates": {
+      "title": "Registration link text",
+      "section": "competitions",
+      "value": "Check Events for registration dates →",
+      "kind": "string"
+    },
+    "competitionsCheckEventsForRegistrationDatesLink": {
+      "title": "Registration link address",
+      "section": "competitions",
+      "value": "/events",
+      "kind": "url"
+    },
+    "competitionsRegionalNationalCompetitions": {
+      "title": "Other competitions heading",
+      "section": "competitions",
+      "value": "Regional & National Competitions",
+      "kind": "string"
+    },
+    "competitionsScsfMembersCompeteAtRegional": {
+      "title": "Other competitions description",
+      "section": "competitions",
+      "value": "SCSF members compete at regional and national levels throughout the season. Your coach will guide you on which competitions are appropriate for your level and goals.",
+      "kind": "text"
+    },
+    "competitionsEntryeezeCompetitionRegistration": {
+      "title": "EntryEeze link text",
+      "section": "competitions",
+      "value": "EntryEeze — Competition Registration",
+      "kind": "string"
+    },
+    "competitionsUsfsCompetitionInfo": {
+      "title": "U.S. Figure Skating link text",
+      "section": "competitions",
+      "value": "USFS Competition Info",
+      "kind": "string"
+    },
+    "competitionsUsfsCompetitionInfoLink": {
+      "title": "U.S. Figure Skating link address",
+      "section": "competitions",
+      "value": "https://www.usfigureskating.org/skate/skating-opportunities/compete",
+      "kind": "url"
+    },
+    "iceTheatreAuditionInfo": {
+      "title": "Ice Theatre callout message",
+      "section": "teams",
+      "value": "Reach out to a board member or ask your coach about the current season’s schedule and audition process.",
+      "kind": "text"
+    },
+    "tremorsEligibilityInfo": {
+      "title": "Tremors callout message",
+      "section": "teams",
+      "value": "vary by season. Contact a board member or coach for current eligibility criteria.",
+      "kind": "string"
+    },
+    "teamsShortcut": {
+      "title": "Teams jump link text",
+      "section": "page-links",
+      "value": "Teams",
+      "kind": "string"
+    },
+    "teamsShortcutUrl": {
+      "title": "Teams jump link address",
+      "section": "page-links",
+      "value": "#teams",
+      "kind": "url"
+    },
+    "testsShortcut": {
+      "title": "Tests jump link text",
+      "section": "page-links",
+      "value": "Tests",
+      "kind": "string"
+    },
+    "testsShortcutUrl": {
+      "title": "Tests jump link address",
+      "section": "page-links",
+      "value": "#tests",
+      "kind": "url"
+    },
+    "competitionsShortcut": {
+      "title": "Competitions jump link text",
+      "section": "page-links",
+      "value": "Competitions",
+      "kind": "string"
+    },
+    "competitionsShortcutUrl": {
+      "title": "Competitions jump link address",
+      "section": "page-links",
+      "value": "#competitions",
+      "kind": "url"
+    },
+    "testType1Title": {
+      "title": "First discipline heading",
+      "section": "tests",
+      "value": "Moves in the Field",
+      "kind": "string"
+    },
+    "testType1Description": {
+      "title": "First discipline description",
+      "section": "tests",
+      "value": "Edge quality, power, and skating skill. Required for many competitive levels.",
+      "kind": "text"
+    },
+    "testType2Title": {
+      "title": "Second discipline heading",
+      "section": "tests",
+      "value": "Free Skate",
+      "kind": "string"
+    },
+    "testType2Description": {
+      "title": "Second discipline description",
+      "section": "tests",
+      "value": "Jumps, spins, and footwork sequences tested at multiple levels from Pre-Preliminary through Senior.",
+      "kind": "text"
+    },
+    "testType3Title": {
+      "title": "Third discipline heading",
+      "section": "tests",
+      "value": "Ice Dance",
+      "kind": "string"
+    },
+    "testType3Description": {
+      "title": "Third discipline description",
+      "section": "tests",
+      "value": "Pattern dances and rhythm/free dance components tested in partnership.",
+      "kind": "text"
+    },
+    "testType4Title": {
+      "title": "Fourth discipline heading",
+      "section": "tests",
+      "value": "Pairs",
+      "kind": "string"
+    },
+    "testType4Description": {
+      "title": "Fourth discipline description",
+      "section": "tests",
+      "value": "Side-by-side elements, lifts, and pair spins tested for competitive pairs teams.",
+      "kind": "text"
+    }
+  },
+  "/resources": {
+    "supportSupportPrograms": {
+      "title": "Section heading",
+      "section": "support",
+      "value": "Support Programs",
+      "kind": "string"
+    },
+    "supportFinancialAssistance": {
+      "title": "Financial Assistance card heading",
+      "section": "support",
+      "value": "Financial Assistance",
+      "kind": "string"
+    },
+    "supportScsfOffersNeedBasedFinancial": {
+      "title": "Financial Assistance description",
+      "section": "support",
+      "value": "SCSF offers need-based financial assistance to help cover membership fees and testing costs. Contact the board to learn more about available support.",
+      "kind": "text"
+    },
+    "supportVolunteerOpportunities": {
+      "title": "Volunteer Opportunities card heading",
+      "section": "support",
+      "value": "Volunteer Opportunities",
+      "kind": "string"
+    },
+    "supportHelpAtEventsOnCommittees": {
+      "title": "Volunteer Opportunities description",
+      "section": "support",
+      "value": "Help at events, on committees, or with club administration. Volunteering is a great way to get involved and give back to the skating community.",
+      "kind": "text"
+    },
+    "competitionCompetitionResources": {
+      "title": "Section heading",
+      "section": "competition",
+      "value": "Competition Resources",
+      "kind": "string"
+    },
+    "competitionRegistrationPlatforms": {
+      "title": "Registration heading",
+      "section": "competition",
+      "value": "Registration Platforms",
+      "kind": "string"
+    },
+    "competitionEntryeezePortal": {
+      "title": "EntryEeze link text",
+      "section": "competition",
+      "value": "EntryEeze Portal",
+      "kind": "string"
+    },
+    "competitionRegisterForScsfHostedCompetitions": {
+      "title": "EntryEeze description",
+      "section": "competition",
+      "value": "Register for SCSF-hosted competitions",
+      "kind": "string"
+    },
+    "competitionEmsUsFigureSkating": {
+      "title": "EMS link text",
+      "section": "competition",
+      "value": "EMS — US Figure Skating",
+      "kind": "string"
+    },
+    "competitionOfficialUsfsEventManagementSystem": {
+      "title": "EMS description",
+      "section": "competition",
+      "value": "Official USFS event management system",
+      "kind": "string"
+    },
+    "competitionHelpfulLinks": {
+      "title": "Helpful links heading",
+      "section": "competition",
+      "value": "Helpful Links",
+      "kind": "string"
+    },
+    "competitionUsFigureSkating": {
+      "title": "U.S. Figure Skating link text",
+      "section": "competition",
+      "value": "US Figure Skating",
+      "kind": "string"
+    },
+    "competitionUsFigureSkatingLink": {
+      "title": "U.S. Figure Skating link address",
+      "section": "competition",
+      "value": "https://www.usfigureskating.org",
+      "kind": "url"
+    },
+    "competitionRulesRegulationsAndResources": {
+      "title": "U.S. Figure Skating description",
+      "section": "competition",
+      "value": "Rules, regulations, and resources",
+      "kind": "string"
+    },
+    "competitionSk8stuff": {
+      "title": "Sk8stuff link text",
+      "section": "competition",
+      "value": "Sk8Stuff",
+      "kind": "string"
+    },
+    "competitionSk8stuffLink": {
+      "title": "Sk8stuff link address",
+      "section": "competition",
+      "value": "https://www.sk8stuff.com",
+      "kind": "url"
+    },
+    "competitionCompetitionSchedulesAndResults": {
+      "title": "Sk8stuff description",
+      "section": "competition",
+      "value": "Competition schedules and results",
+      "kind": "string"
+    },
+    "testingTesting": {
+      "title": "Section heading",
+      "section": "testing",
+      "value": "Testing",
+      "kind": "string"
+    },
+    "testingAboutTesting": {
+      "title": "About Testing heading",
+      "section": "testing",
+      "value": "About Testing",
+      "kind": "string"
+    },
+    "testingScsfHostsMultipleTestSessions": {
+      "title": "Testing description",
+      "section": "testing",
+      "value": "SCSF hosts multiple test sessions throughout the year for Moves in the Field, Free Skate, Dance, and Pairs disciplines. Tests follow official US Figure Skating standards.",
+      "kind": "text"
+    },
+    "testingCheckTheEventsCalendarFor": {
+      "title": "Testing note",
+      "section": "testing",
+      "value": "Check the Events calendar for upcoming test session dates. Members receive priority registration.",
+      "kind": "string"
+    },
+    "testingViewUpcomingTestSessions": {
+      "title": "Upcoming sessions button text",
+      "section": "testing",
+      "value": "View Upcoming Test Sessions →",
+      "kind": "string"
+    },
+    "testingViewUpcomingTestSessionsLink": {
+      "title": "Upcoming sessions button address",
+      "section": "testing",
+      "value": "/events",
+      "kind": "url"
+    },
+    "testingTestsPassed": {
+      "title": "Test results heading",
+      "section": "testing",
+      "value": "Tests Passed",
+      "kind": "string"
+    },
+    "testingCongratulationsToAllSkatersWho": {
+      "title": "Test results description",
+      "section": "testing",
+      "value": "Congratulations to all skaters who have passed their tests! We recognize member achievements in our Tests Passed record.",
+      "kind": "text"
+    },
+    "testingViewTestsPassedRecord": {
+      "title": "Test results button text",
+      "section": "testing",
+      "value": "View Tests Passed Record",
+      "kind": "string"
+    },
+    "testingViewTestsPassedRecordLink": {
+      "title": "Test results button address",
+      "section": "testing",
+      "value": "/tests-passed",
+      "kind": "url"
+    },
+    "coachesScsfCoaches": {
+      "title": "Section heading",
+      "section": "coaches",
+      "value": "SCSF Coaches",
+      "kind": "string"
+    },
+    "coachesOurCoachingStaffRepresentsDecades": {
+      "title": "Coaches introduction",
+      "section": "coaches",
+      "value": "Our coaching staff represents decades of experience in figure skating instruction and competition. All SCSF coaches are USFS-credentialed.",
+      "kind": "text"
+    },
+    "coachesViewTheFullCoachDirectory": {
+      "title": "Directory link introduction",
+      "section": "coaches",
+      "value": "View the full coach directory, including contact information and specialties.",
+      "kind": "string"
+    },
+    "coachesScsfCoachesDirectory": {
+      "title": "Directory link text",
+      "section": "coaches",
+      "value": "SCSF Coaches Directory →",
+      "kind": "string"
+    },
+    "coachesScsfCoachesDirectoryLink": {
+      "title": "Directory link address",
+      "section": "coaches",
+      "value": "/scsf-coaches",
+      "kind": "url"
+    },
+    "iceTimeIceTime": {
+      "title": "Section heading",
+      "section": "ice-time",
+      "value": "Ice Time",
+      "kind": "string"
+    },
+    "iceTimeGetDirections": {
+      "title": "Directions link text",
+      "section": "ice-time",
+      "value": "Get Directions",
+      "kind": "string"
+    },
+    "iceTimeFreestyleIceSessions": {
+      "title": "Freestyle sessions heading",
+      "section": "ice-time",
+      "value": "Freestyle Ice Sessions",
+      "kind": "string"
+    },
+    "iceTimeScsfMembersHaveAccessTo": {
+      "title": "Freestyle sessions introduction",
+      "section": "ice-time",
+      "value": "SCSF members have access to dedicated freestyle sessions. Session schedules vary by season — contact the rink or your coach for current times.",
+      "kind": "text"
+    },
+    "iceTimeMemberBenefitsIncludeReducedFreestyle": {
+      "title": "Member benefits",
+      "section": "ice-time",
+      "value": "Member benefits include reduced freestyle session rates and priority booking for test sessions.",
+      "kind": "string"
+    },
+    "jacketsOrderClubJackets": {
+      "title": "Section heading",
+      "section": "jackets",
+      "value": "Order Club Jackets",
+      "kind": "string"
+    },
+    "jacketsShowYourScsfPrideWith": {
+      "title": "Jacket description",
+      "section": "jackets",
+      "value": "Show your SCSF pride with an official club jacket. Jackets are available to members and feature the SCSF logo. Orders are placed periodically — check announcements for the next order window.",
+      "kind": "text"
+    },
+    "jacketsToPlaceAJacketOrder": {
+      "title": "Ordering instructions",
+      "section": "jackets",
+      "value": "To place a jacket order or inquire about availability, contact the club via the information in the footer, or reach out to a board member at your next club event.",
+      "kind": "text"
+    },
+    "supportShortcut": {
+      "title": "Support jump link text",
+      "section": "page-links",
+      "value": "Support Programs",
+      "kind": "string"
+    },
+    "supportShortcutUrl": {
+      "title": "Support jump link address",
+      "section": "page-links",
+      "value": "#support",
+      "kind": "url"
+    },
+    "competitionShortcut": {
+      "title": "Competition jump link text",
+      "section": "page-links",
+      "value": "Competition Resources",
+      "kind": "string"
+    },
+    "competitionShortcutUrl": {
+      "title": "Competition jump link address",
+      "section": "page-links",
+      "value": "#competition",
+      "kind": "url"
+    },
+    "testingShortcut": {
+      "title": "Testing jump link text",
+      "section": "page-links",
+      "value": "Testing",
+      "kind": "string"
+    },
+    "testingShortcutUrl": {
+      "title": "Testing jump link address",
+      "section": "page-links",
+      "value": "#testing",
+      "kind": "url"
+    },
+    "coachesShortcut": {
+      "title": "Coaches jump link text",
+      "section": "page-links",
+      "value": "SCSF Coaches",
+      "kind": "string"
+    },
+    "coachesShortcutUrl": {
+      "title": "Coaches jump link address",
+      "section": "page-links",
+      "value": "#coaches",
+      "kind": "url"
+    },
+    "iceShortcut": {
+      "title": "Ice Time jump link text",
+      "section": "page-links",
+      "value": "Ice Time",
+      "kind": "string"
+    },
+    "iceShortcutUrl": {
+      "title": "Ice Time jump link address",
+      "section": "page-links",
+      "value": "#ice-time",
+      "kind": "url"
+    },
+    "jacketsShortcut": {
+      "title": "Jackets jump link text",
+      "section": "page-links",
+      "value": "Club Jackets",
+      "kind": "string"
+    },
+    "jacketsShortcutUrl": {
+      "title": "Jackets jump link address",
+      "section": "page-links",
+      "value": "#jackets",
+      "kind": "url"
+    }
+  },
+  "/events": {
+    "upcomingEvents": {
+      "title": "Upcoming section heading",
+      "section": "",
+      "value": "Upcoming Events",
+      "kind": "string"
+    },
+    "noUpcomingEventsScheduled": {
+      "title": "No upcoming events heading",
+      "section": "",
+      "value": "No upcoming events scheduled.",
+      "kind": "string"
+    },
+    "checkBackSoonEventsAre": {
+      "title": "No upcoming events message",
+      "section": "",
+      "value": "Check back soon — events are added regularly.",
+      "kind": "string"
+    },
+    "pastEvents": {
+      "title": "Past section heading",
+      "section": "",
+      "value": "Past Events",
+      "kind": "string"
+    },
+    "returnUrl": {
+      "title": "Return link address",
+      "section": "event-details",
+      "value": "/events",
+      "kind": "url"
+    },
+    "returnLink": {
+      "title": "Top return link text",
+      "section": "event-details",
+      "value": "All Events",
+      "kind": "string"
+    },
+    "returnFooter": {
+      "title": "Bottom return link text",
+      "section": "event-details",
+      "value": "← Back to all events",
+      "kind": "string"
+    },
+    "pastEvent": {
+      "title": "Past event badge",
+      "section": "event-details",
+      "value": "Past Event",
+      "kind": "string"
+    },
+    "ticketHeading": {
+      "title": "Ticket box heading",
+      "section": "event-details",
+      "value": "Ready to join us?",
+      "kind": "string"
+    },
+    "ticketMessage": {
+      "title": "Ticket box message",
+      "section": "event-details",
+      "value": "Tickets and registration are now open.",
+      "kind": "string"
+    },
+    "ticketButton": {
+      "title": "Ticket button text",
+      "section": "event-details",
+      "value": "Get Tickets / Register →",
+      "kind": "string"
+    },
+    "detailsPlaceholder": {
+      "title": "Missing details message",
+      "section": "event-details",
+      "value": "More details coming soon.",
+      "kind": "string"
+    },
+    "galaLabel": {
+      "title": "Gala badge",
+      "section": "event-details",
+      "value": "Annual Gala",
+      "kind": "string"
+    },
+    "competitionLabel": {
+      "title": "Competition badge",
+      "section": "event-details",
+      "value": "Competition",
+      "kind": "string"
+    },
+    "testSessionLabel": {
+      "title": "Test session badge",
+      "section": "event-details",
+      "value": "Test Session",
+      "kind": "string"
+    },
+    "otherLabel": {
+      "title": "Other event badge",
+      "section": "event-details",
+      "value": "Event",
+      "kind": "string"
+    },
+    "dateLabel": {
+      "title": "Date label",
+      "section": "event-cards",
+      "value": "Date:",
+      "kind": "string"
+    },
+    "locationLabel": {
+      "title": "Location label",
+      "section": "event-cards",
+      "value": "Location:",
+      "kind": "string"
+    },
+    "cardDetails": {
+      "title": "Details prompt",
+      "section": "event-cards",
+      "value": "Event details available…",
+      "kind": "string"
+    },
+    "cardRegister": {
+      "title": "Register button text",
+      "section": "event-cards",
+      "value": "Register",
+      "kind": "string"
+    },
+    "cardMore": {
+      "title": "Details button text",
+      "section": "event-cards",
+      "value": "Learn More",
+      "kind": "string"
+    }
+  },
+  "/contact": {
+    "mailingAddress": {
+      "title": "Mailing address heading",
+      "section": "",
+      "value": "Mailing Address",
+      "kind": "string"
+    },
+    "theSkatingClubOfSan": {
+      "title": "Mailing recipient",
+      "section": "",
+      "value": "The Skating Club of San Francisco, Inc.",
+      "kind": "string"
+    },
+    "homeRink": {
+      "title": "Home rink heading",
+      "section": "",
+      "value": "Home Rink",
+      "kind": "string"
+    },
+    "connect": {
+      "title": "Social links heading",
+      "section": "",
+      "value": "Connect",
+      "kind": "string"
+    },
+    "formHeading": {
+      "title": "Form heading",
+      "section": "message-form",
+      "value": "Send a Message",
+      "kind": "string"
+    },
+    "sentHeading": {
+      "title": "Confirmation heading",
+      "section": "message-form",
+      "value": "Message Sent!",
+      "kind": "string"
+    },
+    "sentMessage": {
+      "title": "Confirmation message",
+      "section": "message-form",
+      "value": "Thank you for reaching out. A board member will get back to you soon.",
+      "kind": "string"
+    },
+    "firstName": {
+      "title": "First name field label",
+      "section": "message-form",
+      "value": "First Name",
+      "kind": "string"
+    },
+    "lastName": {
+      "title": "Last name field label",
+      "section": "message-form",
+      "value": "Last Name",
+      "kind": "string"
+    },
+    "email": {
+      "title": "Email field label",
+      "section": "message-form",
+      "value": "Email",
+      "kind": "string"
+    },
+    "recipient": {
+      "title": "Recipient field label",
+      "section": "message-form",
+      "value": "Direct this message to (optional)",
+      "kind": "string"
+    },
+    "recipientHint": {
+      "title": "Recipient help",
+      "section": "message-form",
+      "value": "Name of SCSF board member",
+      "kind": "string"
+    },
+    "message": {
+      "title": "Message field label",
+      "section": "message-form",
+      "value": "Message",
+      "kind": "string"
+    },
+    "sendMessage": {
+      "title": "Send button text",
+      "section": "message-form",
+      "value": "Send Message",
+      "kind": "string"
+    }
+  },
+  "/faqs": {
+    "faqsComingSoon": {
+      "title": "Empty page message",
+      "section": "",
+      "value": "FAQs coming soon.",
+      "kind": "string"
+    },
+    "stillHaveQuestions": {
+      "title": "Contact box heading",
+      "section": "",
+      "value": "Still have questions?",
+      "kind": "string"
+    },
+    "reachOutToTheClub": {
+      "title": "Contact box message",
+      "section": "",
+      "value": "Reach out to the club — we're happy to help.",
+      "kind": "string"
+    },
+    "contactTheClub": {
+      "title": "Contact button text",
+      "section": "",
+      "value": "Contact the Club",
+      "kind": "string"
+    },
+    "contactTheClubLink": {
+      "title": "Contact button address",
+      "section": "",
+      "value": "mailto:info@scsf.org",
+      "kind": "url"
+    }
+  },
+  "/scsf-coaches": {
+    "wwwUsfigureskatingOrg": {
+      "title": "U.S. Figure Skating link text",
+      "section": "",
+      "value": "www.usfigureskating.org",
+      "kind": "string"
+    },
+    "wwwUsfigureskatingOrgLink": {
+      "title": "U.S. Figure Skating link address",
+      "section": "",
+      "value": "https://www.usfigureskating.org",
+      "kind": "url"
+    },
+    "scsfRequiresAndExpectsEach": {
+      "title": "Policy summary",
+      "section": "",
+      "value": "SCSF requires and expects each of its coaches to be fully compliant with USFS requirements. While SCSF does not employ or hire coaches, we offer a Coach membership to individual instructors who teach private lessons, and monitor coach compliance as a condition of membership.",
+      "kind": "text"
+    },
+    "complianceRequirements": {
+      "title": "Compliance heading",
+      "section": "",
+      "value": "Compliance requirements:",
+      "kind": "string"
+    },
+    "disciplineKey": {
+      "title": "Discipline key heading",
+      "section": "",
+      "value": "Discipline Key",
+      "kind": "string"
+    },
+    "disciplines": {
+      "title": "Disciplines heading",
+      "section": "",
+      "value": "Disciplines:",
+      "kind": "string"
+    },
+    "psaRatings": {
+      "title": "Ratings heading",
+      "section": "",
+      "value": "PSA Ratings:",
+      "kind": "string"
+    },
+    "memberHeading": {
+      "title": "Directory heading",
+      "section": "directory",
+      "value": "Current Coach Members",
+      "kind": "string"
+    },
+    "nameColumn": {
+      "title": "Name column heading",
+      "section": "directory",
+      "value": "Name",
+      "kind": "string"
+    },
+    "disciplinesColumn": {
+      "title": "Disciplines column heading",
+      "section": "directory",
+      "value": "Disciplines",
+      "kind": "string"
+    },
+    "rinkColumn": {
+      "title": "Rink column heading",
+      "section": "directory",
+      "value": "Primary Rink",
+      "kind": "string"
+    },
+    "ratingsColumn": {
+      "title": "Ratings column heading",
+      "section": "directory",
+      "value": "PSA Ratings",
+      "kind": "string"
+    },
+    "contactColumn": {
+      "title": "Contact column heading",
+      "section": "directory",
+      "value": "Contact",
+      "kind": "string"
+    },
+    "noCoaches": {
+      "title": "Empty directory message",
+      "section": "directory",
+      "value": "Coach directory is being updated.",
+      "kind": "string"
+    },
+    "disciplineText": {
+      "title": "Discipline key",
+      "section": "directory",
+      "value": "FS = Free Skating · M = Moves in the Field · D = Dance · C = Choreography · TOI = Theatre on Ice · S = Synchronized Skating · P = Pairs · F = Figures · O = Off Ice Training",
+      "kind": "text"
+    },
+    "ratingText": {
+      "title": "Rating key",
+      "section": "directory",
+      "value": "M = Master · S = Senior · C = Certified · R = Registered — followed by discipline (e.g. MFS = Master Free Skating, SM = Senior Moves)",
+      "kind": "text"
+    },
+    "complianceIntro": {
+      "title": "Compliance introduction",
+      "section": "policy",
+      "value": "Over the last few years, US Figure Skating has developed and implemented mandatory coaching requirements including background screenings and national coaching standards, to ensure all member athletes are safe and protected while participating in any USFS sanctioned event — including test sessions, competitions, club ice, and shows. For more information visit",
+      "kind": "text"
+    },
+    "requirement1": {
+      "title": "First requirement",
+      "section": "policy",
+      "value": "Current USFS member in good standing",
+      "kind": "string"
+    },
+    "requirement2": {
+      "title": "Second requirement",
+      "section": "policy",
+      "value": "Yearly background check",
+      "kind": "string"
+    },
+    "requirement3": {
+      "title": "Third requirement",
+      "section": "policy",
+      "value": "Yearly SkateSafe training",
+      "kind": "string"
+    },
+    "requirement4": {
+      "title": "Fourth requirement",
+      "section": "policy",
+      "value": "Yearly Continuing Education Requirements (4 courses)",
+      "kind": "string"
+    },
+    "requirement5": {
+      "title": "Fifth requirement",
+      "section": "policy",
+      "value": "Proof of Liability Insurance",
+      "kind": "string"
+    },
+    "requirement6": {
+      "title": "Sixth requirement",
+      "section": "policy",
+      "value": "PSA membership (required for qualifying competitions only)",
+      "kind": "string"
+    }
+  },
+  "/announcements": {
+    "getClubUpdatesByEmail": {
+      "title": "Email signup heading",
+      "section": "",
+      "value": "Get club updates by email",
+      "kind": "string"
+    },
+    "visitScsfOnInstagram": {
+      "title": "Instagram link text",
+      "section": "",
+      "value": "Visit SCSF on Instagram →",
+      "kind": "string"
+    },
+    "searchPlaceholder": {
+      "title": "Search placeholder",
+      "section": "news-search",
+      "value": "Search announcements…",
+      "kind": "string"
+    },
+    "clearSearch": {
+      "title": "Clear search button text",
+      "section": "news-search",
+      "value": "Clear search",
+      "kind": "string"
+    },
+    "noAnnouncements": {
+      "title": "Empty news heading",
+      "section": "news-search",
+      "value": "No announcements yet.",
+      "kind": "string"
+    },
+    "checkBack": {
+      "title": "Empty news message",
+      "section": "news-search",
+      "value": "Check back soon for updates!",
+      "kind": "string"
+    },
+    "noSearchResults": {
+      "title": "No search results message",
+      "section": "news-search",
+      "value": "No results found.",
+      "kind": "string"
+    },
+    "postCountLabel": {
+      "title": "Post count label",
+      "section": "news-posts",
+      "value": "posts",
+      "kind": "string"
+    },
+    "backLink": {
+      "title": "Return link text",
+      "section": "news-posts",
+      "value": "Back to Announcements",
+      "kind": "string"
+    },
+    "backUrl": {
+      "title": "Return link address",
+      "section": "news-posts",
+      "value": "/announcements",
+      "kind": "url"
+    },
+    "byline": {
+      "title": "Author label",
+      "section": "news-posts",
+      "value": "By",
+      "kind": "string"
+    },
+    "readMore": {
+      "title": "Read more link text",
+      "section": "news-posts",
+      "value": "Read More",
+      "kind": "string"
+    },
+    "newsSignupLabel": {
+      "title": "Signup section accessibility label",
+      "section": "news-posts",
+      "value": "Follow club updates",
+      "kind": "string"
+    },
+    "noMatches": {
+      "title": "Query match message",
+      "section": "news-search",
+      "value": "No announcements match “{query}”.",
+      "kind": "string"
+    },
+    "undatedNews": {
+      "title": "Undated news heading",
+      "section": "news-search",
+      "value": "Undated",
+      "kind": "string"
+    },
+    "searchResultOne": {
+      "title": "One search result message",
+      "section": "news-search",
+      "value": "{count} result for \"{query}\"",
+      "kind": "string"
+    },
+    "searchResultMany": {
+      "title": "Multiple search results message",
+      "section": "news-search",
+      "value": "{count} results for \"{query}\"",
+      "kind": "string"
+    }
+  },
+  "/the-inside-edge-newsletter-archive": {
+    "subscribe": {
+      "title": "Signup heading",
+      "section": "",
+      "value": "Subscribe",
+      "kind": "string"
+    },
+    "archive": {
+      "title": "Archive heading",
+      "section": "",
+      "value": "Archive",
+      "kind": "string"
+    },
+    "browseAllPastEditionsOf": {
+      "title": "Archive introduction",
+      "section": "",
+      "value": "Browse all past editions of The Inside Edge on Mailchimp.",
+      "kind": "string"
+    },
+    "theInsideEdgeEditions": {
+      "title": "Archive link text",
+      "section": "",
+      "value": "The Inside Edge Editions →",
+      "kind": "string"
+    },
+    "formLabel": {
+      "title": "Signup form accessibility label",
+      "section": "signup",
+      "value": "Signup form powered by Zeffy",
+      "kind": "string"
+    }
+  },
+  "/donate": {
+    "noteAboutZeffySTip": {
+      "title": "Form note heading",
+      "section": "",
+      "value": "Note about Zeffy's tip option:",
+      "kind": "string"
+    },
+    "formHelp": {
+      "title": "Form note text",
+      "section": "form",
+      "value": "Zeffy is a 100% free platform for nonprofits — we receive 100% of your donation with no transaction fees. At checkout Zeffy suggests a voluntary “Help Keep Zeffy Free” tip that goes to them, not to SCSF. You are free to adjust or remove it before completing your transaction.",
+      "kind": "text"
+    },
+    "formLabel": {
+      "title": "Donation form accessibility label",
+      "section": "form",
+      "value": "Donation form powered by Zeffy",
+      "kind": "string"
+    }
+  },
+  "/membership": {
+    "mostCommon": {
+      "title": "Popular category badge",
+      "section": "categories",
+      "value": "Most Common",
+      "kind": "string"
+    },
+    "noCategories": {
+      "title": "Empty categories heading",
+      "section": "categories",
+      "value": "Membership categories are managed in Sanity Studio.",
+      "kind": "string"
+    },
+    "addCategories": {
+      "title": "Empty categories message",
+      "section": "categories",
+      "value": "Add them under",
+      "kind": "string"
+    },
+    "categoryListLabel": {
+      "title": "Category list accessibility label",
+      "section": "categories",
+      "value": "Membership Categories",
+      "kind": "string"
+    },
+    "categoriesButtonUrl": {
+      "title": "Categories button address",
+      "section": "categories",
+      "value": "#categories",
+      "kind": "url"
+    }
+  },
+  "/tests-passed": {
+    "noTestRecords": {
+      "title": "Empty page message",
+      "section": "test-records",
+      "value": "Tests passed records are being updated. Check back soon.",
+      "kind": "string"
+    },
+    "photosLabel": {
+      "title": "Photo gallery accessibility label",
+      "section": "test-records",
+      "value": "Tests passed photos",
+      "kind": "string"
+    },
+    "allTypes": {
+      "title": "All disciplines tab",
+      "section": "test-records",
+      "value": "All Types",
+      "kind": "string"
+    },
+    "skills": {
+      "title": "Skating Skills tab",
+      "section": "test-records",
+      "value": "Skating Skills",
+      "kind": "string"
+    },
+    "singles": {
+      "title": "Singles tab",
+      "section": "test-records",
+      "value": "Singles",
+      "kind": "string"
+    },
+    "dance": {
+      "title": "Dance tab",
+      "section": "test-records",
+      "value": "Dance",
+      "kind": "string"
+    },
+    "noRecords": {
+      "title": "Empty records message",
+      "section": "test-records",
+      "value": "No records for",
+      "kind": "string"
+    },
+    "noDisciplineRecords": {
+      "title": "Empty discipline message",
+      "section": "test-records",
+      "value": "No {discipline} records for {year}.",
+      "kind": "string"
+    },
+    "honors": {
+      "title": "Honors badge",
+      "section": "test-records",
+      "value": "With Honors",
+      "kind": "string"
+    },
+    "distinction": {
+      "title": "Distinction badge",
+      "section": "test-records",
+      "value": "With Distinction",
+      "kind": "string"
+    },
+    "countWord": {
+      "title": "Total result label",
+      "section": "test-records",
+      "value": "tests",
+      "kind": "string"
+    },
+    "skater": {
+      "title": "Skater column heading",
+      "section": "test-records",
+      "value": "Skater",
+      "kind": "string"
+    },
+    "level": {
+      "title": "Level column heading",
+      "section": "test-records",
+      "value": "Level",
+      "kind": "string"
+    },
+    "month": {
+      "title": "Month column heading",
+      "section": "test-records",
+      "value": "Month",
+      "kind": "string"
+    },
+    "testWord": {
+      "title": "Discipline column heading",
+      "section": "test-records",
+      "value": "test",
+      "kind": "string"
+    }
+  },
+  "/about": {
+    "emptyBoardTitle": {
+      "title": "Empty board heading",
+      "section": "board",
+      "value": "Board member information is managed in Sanity Studio.",
+      "kind": "string"
+    },
+    "emptyBoardText": {
+      "title": "Empty board message",
+      "section": "board",
+      "value": "Add board members under Board Members in the Studio to display them here.",
+      "kind": "string"
+    },
+    "missionShortcut": {
+      "title": "Mission jump link text",
+      "section": "page-links",
+      "value": "Mission",
+      "kind": "string"
+    },
+    "missionShortcutUrl": {
+      "title": "Mission jump link address",
+      "section": "page-links",
+      "value": "#mission",
+      "kind": "url"
+    },
+    "membersShortcut": {
+      "title": "Members jump link text",
+      "section": "page-links",
+      "value": "Members",
+      "kind": "string"
+    },
+    "membersShortcutUrl": {
+      "title": "Members jump link address",
+      "section": "page-links",
+      "value": "#members",
+      "kind": "url"
+    },
+    "programsShortcut": {
+      "title": "Programs jump link text",
+      "section": "page-links",
+      "value": "Programs",
+      "kind": "string"
+    },
+    "programsShortcutUrl": {
+      "title": "Programs jump link address",
+      "section": "page-links",
+      "value": "#programs",
+      "kind": "url"
+    },
+    "historyShortcut": {
+      "title": "History jump link text",
+      "section": "page-links",
+      "value": "Club History",
+      "kind": "string"
+    },
+    "historyShortcutUrl": {
+      "title": "History jump link address",
+      "section": "page-links",
+      "value": "#history",
+      "kind": "url"
+    },
+    "contactsShortcut": {
+      "title": "Contacts jump link text",
+      "section": "page-links",
+      "value": "Board & Contacts",
+      "kind": "string"
+    },
+    "contactsShortcutUrl": {
+      "title": "Contacts jump link address",
+      "section": "page-links",
+      "value": "#board",
+      "kind": "url"
+    }
+  }
+}

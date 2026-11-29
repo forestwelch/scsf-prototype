@@ -3,12 +3,6 @@
 import { useState, Fragment } from 'react';
 import type { TestPassed } from '@/lib/sanity.queries';
 
-const TEST_TYPE_LABELS: Record<string, string> = {
-  moves:     'Skating Skills',
-  freeskate: 'Singles',
-  dance:     'Dance',
-};
-
 const TEST_TYPE_ORDER = ['moves', 'freeskate', 'dance'];
 
 const TEST_TYPE_COLORS: Record<string, string> = {
@@ -29,9 +23,11 @@ function formatDate(isoDate: string) {
 
 interface Props {
   tests: TestPassed[];
+  copy: Record<string, string>;
 }
 
-export default function TestsPassedClient({ tests }: Props) {
+export default function TestsPassedClient({tests, copy}: Props) {
+  const typeLabels: Record<string, string> = {moves: copy.skills, freeskate: copy.singles, dance: copy.dance};
   const years = Array.from(
     new Set(tests.map(t => t.passedDate.substring(0, 4)))
   ).sort((a, b) => Number(b) - Number(a));
@@ -88,7 +84,7 @@ export default function TestsPassedClient({ tests }: Props) {
                     : 'text-gray-500 hover:text-brand-charcoal hover:bg-gray-200/60'
                 }`}
               >
-                {type === ALL_TYPES ? 'All Types' : TEST_TYPE_LABELS[type]}
+                {type === ALL_TYPES ? copy.allTypes : typeLabels[type]}
                 <span className="ml-1.5 opacity-70">
                   {type === ALL_TYPES ? filtered.length : (byType[type]?.length ?? 0)}
                 </span>
@@ -100,16 +96,16 @@ export default function TestsPassedClient({ tests }: Props) {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {filtered.length === 0 && (
-          <p className="text-gray-500 mb-8">No records for {selectedYear}.</p>
+          <p className="text-gray-500 mb-8">{copy.noRecords} {selectedYear}.</p>
         )}
         {filtered.length > 0 && presentTypes.length === 0 && (
-          <p className="text-gray-500 mb-8">No {TEST_TYPE_LABELS[selectedType]} records for {selectedYear}.</p>
+          <p className="text-gray-500 mb-8">{copy.noDisciplineRecords.replace('{discipline}', typeLabels[selectedType]).replace('{year}', selectedYear)}</p>
         )}
 
         {filtered.some(t => t.distinction === 'honors' || t.distinction === 'distinction') && (
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-gray-500 mb-6 italic">
-            <span><span className="text-brand-bridge-orange font-semibold not-italic">**</span> With Distinction</span>
-            <span><span className="text-brand-bridge-orange font-semibold not-italic">*</span> With Honors</span>
+            <span><span className="text-brand-bridge-orange font-semibold not-italic">**</span> {copy.distinction}</span>
+            <span><span className="text-brand-bridge-orange font-semibold not-italic">*</span> {copy.honors}</span>
           </div>
         )}
 
@@ -132,17 +128,17 @@ export default function TestsPassedClient({ tests }: Props) {
             return (
               <section key={type}>
                 <div className={`inline-flex items-center gap-3 px-5 py-2 rounded-t-lg border-t border-x ${TEST_TYPE_COLORS[type]}`}>
-                  <h2 className="text-lg font-bold">{TEST_TYPE_LABELS[type]}</h2>
-                  <span className="text-sm opacity-70">{entries.length} tests</span>
+                  <h2 className="text-lg font-bold">{typeLabels[type]}</h2>
+                  <span className="text-sm opacity-70">{entries.length} {copy.countWord}</span>
                 </div>
 
                 <div className="bg-white rounded-b-lg rounded-tr-lg border border-gray-200 overflow-hidden">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="bg-gray-50 border-b border-gray-200">
-                        <th className="px-5 py-3 text-left font-semibold text-brand-charcoal w-1/3">Skater</th>
-                        <th className="px-5 py-3 text-left font-semibold text-brand-charcoal">Level</th>
-                        <th className="px-5 py-3 text-right font-semibold text-brand-charcoal w-24">Month</th>
+                        <th className="px-5 py-3 text-left font-semibold text-brand-charcoal w-1/3">{copy.skater}</th>
+                        <th className="px-5 py-3 text-left font-semibold text-brand-charcoal">{copy.level}</th>
+                        <th className="px-5 py-3 text-right font-semibold text-brand-charcoal w-24">{copy.month}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -155,7 +151,7 @@ export default function TestsPassedClient({ tests }: Props) {
                             {/* Month separator row */}
                             <tr className="bg-gray-50/60 border-y border-gray-100">
                               <td colSpan={3} className="px-5 py-1.5 text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                                {monthLabel} — {monthEntries.length} test{monthEntries.length !== 1 ? 's' : ''}
+                                {monthLabel} — {monthEntries.length} {monthEntries.length === 1 ? copy.testWord : copy.countWord}
                               </td>
                             </tr>
                             {monthEntries.map((t, i) => (
@@ -167,10 +163,10 @@ export default function TestsPassedClient({ tests }: Props) {
                                 <td className="px-5 py-2.5 text-gray-600">
                                   {t.testLevel}
                                   {t.distinction === 'honors' && (
-                                    <span className="ml-1 text-brand-bridge-orange font-semibold" title="With Honors">*</span>
+                                    <span className="ml-1 text-brand-bridge-orange font-semibold" title={copy.honors}>*</span>
                                   )}
                                   {t.distinction === 'distinction' && (
-                                    <span className="ml-1 text-brand-bridge-orange font-semibold" title="With Distinction">**</span>
+                                    <span className="ml-1 text-brand-bridge-orange font-semibold" title={copy.distinction}>**</span>
                                   )}
                                 </td>
                                 <td className="px-5 py-2.5 text-gray-400 text-right text-xs">{formatDate(t.passedDate)}</td>

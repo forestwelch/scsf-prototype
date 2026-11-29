@@ -1,9 +1,14 @@
-import { defineField, defineType } from "sanity";
+import { defineField, defineType, getPublishedId } from "sanity";
+import {isReservedPageSlug} from "@/lib/website-pages";
+import {PageEditorInput} from "../components/PageEditorInput";
+import {websitePhoto} from "./websitePhoto";
+import {apiVersion} from "../env";
 
 export default defineType({
   name: "page",
   title: "Custom page",
   type: "document",
+  components: { input: PageEditorInput },
   fields: [
     // Kept hidden for compatibility with the legacy WordPress import. Navigation
     // is now managed in the dedicated Navigation singleton; this old value is
@@ -22,40 +27,40 @@ export default defineType({
     }),
     defineField({
       name: "slug",
-      title: "Slug",
+      title: "Page address",
+      description: "Choose Generate to make an address from the title. After publishing, changing the address can break links people already use.",
       type: "slug",
       options: {
         source: "title",
         maxLength: 96,
       },
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) => Rule.required().custom(async (value, {document, getClient}) => {
+        const slug = value?.current;
+        if (!slug) return true;
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+          return "Use lowercase letters, numbers, and single hyphens between words.";
+        }
+        if (!isReservedPageSlug(slug)) return true;
+
+        // Allow edits to imported documents that already use a built-in path.
+        const currentSlug = document?._id
+          ? await getClient({apiVersion}).withConfig({useCdn: false, perspective: "published"})
+              .fetch<string | null>('*[_type == "page" && _id == $id][0].slug.current', {
+                id: getPublishedId(document._id),
+              })
+          : null;
+        return currentSlug === slug || "This address is already used by the website. Choose a different one.";
+      }),
     }),
     defineField({
       name: "content",
       title: "Content",
       type: "array",
       description:
-        'Click the "+" below the text to add a paragraph, heading, image, or embed. To add an image: click "+", choose "Image", then drag a file in or click to upload — then drag the block up/down to position it. To embed something (a Zeffy form, Google Form, YouTube video, etc.): click "+", choose "Embed", paste the URL.',
+        'Write and format text here. To add an image, PDF, or embed, use the "+" in the editor toolbar.',
       of: [
         { type: "block" },
-        {
-          type: "image",
-          options: { hotspot: true },
-          fields: [
-            defineField({
-              name: "alt",
-              title: "Alt text",
-              type: "string",
-              description: "Describe the image for screen readers/SEO — e.g. \"SCSF Ice Theatre team performing at the 2025 gala.\"",
-            }),
-            defineField({
-              name: "caption",
-              title: "Caption (optional)",
-              type: "string",
-              description: "Shown below the image on the page, if filled in.",
-            }),
-          ],
-        },
+        {...websitePhoto, name: "image"},
         {
           type: "file",
           options: {accept: "application/pdf"},
@@ -81,7 +86,7 @@ export default defineType({
       const { title, slug } = selection;
       return {
         title,
-        subtitle: `/${slug}`,
+        subtitle: slug ? `/${slug}` : "No page address yet",
       };
     },
   },

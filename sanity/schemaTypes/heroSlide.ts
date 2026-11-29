@@ -1,9 +1,11 @@
+import {WebsiteDocumentInput} from '../components/WebsiteDocumentInput'
 import { defineField, defineType } from "sanity";
 
 export default defineType({
   name: "heroSlide",
   title: "Hero Slides",
   type: "document",
+  components: {input: WebsiteDocumentInput},
   fields: [
     defineField({
       name: "headline",
@@ -23,11 +25,19 @@ export default defineType({
       description: "Small label shown above the headline (e.g. 'Competition', 'Annual Gala')",
     }),
     defineField({
+      name: "backgroundImage",
+      title: "Slide image",
+      type: "image",
+      options: {hotspot: true},
+    }),
+    defineField({
       name: "imageUrl",
-      title: "Background Image URL",
+      title: "Current image address",
       type: "url",
-      description: "Vercel Blob or external URL. Use the blob CDN URL for images already uploaded.",
-      validation: (R) => R.required(),
+      hidden: ({document}) => Boolean((document?.backgroundImage as {asset?: unknown} | undefined)?.asset),
+      validation: (rule) => rule.custom((value, {document}) =>
+        !!value || Boolean((document?.backgroundImage as {asset?: unknown} | undefined)?.asset) || 'Choose a slide image or enter an image address.',
+      ),
     }),
     defineField({
       name: "imageAlt",
@@ -69,6 +79,6 @@ export default defineType({
     },
   ],
   preview: {
-    select: { title: "headline", subtitle: "category" },
+    select: { title: "headline", subtitle: "category", media: "backgroundImage" },
   },
 });

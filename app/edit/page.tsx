@@ -1,22 +1,6 @@
 import {redirect} from 'next/navigation'
 import {client} from '@/sanity/lib/client'
-
-const builtInPages: Record<string, string> = {
-  '/': 'site-page-home',
-  '/home': 'site-page-home',
-  '/about': 'site-page-about',
-  '/membership': 'site-page-membership',
-  '/programs': 'site-page-programs',
-  '/events': 'site-page-events',
-  '/resources': 'site-page-resources',
-  '/tests-passed': 'site-page-tests-passed',
-  '/announcements': 'site-page-announcements',
-  '/faqs': 'site-page-faqs',
-  '/donate': 'site-page-donate',
-  '/contact': 'site-page-contact',
-  '/scsf-coaches': 'site-page-scsf-coaches',
-  '/the-inside-edge-newsletter-archive': 'site-page-newsletter-archive',
-}
+import {builtInPages} from '@/lib/website-pages'
 
 export default async function EditPageShortcut({searchParams}: {searchParams: Promise<{path?: string}>}) {
   const {path: rawPath = '/'} = await searchParams
@@ -25,10 +9,10 @@ export default async function EditPageShortcut({searchParams}: {searchParams: Pr
 
   if (route.length > 180 || route.includes('..')) redirect('/studio/structure/pages')
 
-  const builtInId = builtInPages[route]
+  const builtInId = builtInPages.find((page) => page.route === (route === '/home' ? '/' : route))?.id
   if (builtInId) {
     const exists = await client.fetch<boolean>(`defined(*[_type == "sitePage" && _id == $id][0]._id)`, {id: builtInId})
-    if (!exists) redirect(`/studio/structure/pages;${builtInId}`)
+    if (!exists) redirect(`/studio/structure/pages;built-in-pages;${builtInId}`)
     redirect(`/studio/intent/edit/id=${builtInId};type=sitePage`)
   }
 

@@ -1,60 +1,213 @@
-import {defineField, defineType} from 'sanity'
+import {defineArrayMember, defineField, defineType} from 'sanity'
 
-/** Editable copy for a built-in route whose layout or data is implemented in the app. */
-const routeTitles: Record<string, string> = {
-  '/': 'Home',
-  '/about': 'About',
-  '/membership': 'Membership',
-  '/programs': 'Programs',
-  '/events': 'Events',
-  '/resources': 'Resources',
-  '/tests-passed': 'Tests Passed',
-  '/announcements': 'Announcements',
-  '/faqs': 'FAQs',
-  '/donate': 'Donate',
-  '/contact': 'Contact',
-  '/scsf-coaches': 'SCSF Coaches',
-  '/the-inside-edge-newsletter-archive': 'Newsletter Archive',
+import {editorialFields, editorialFieldName} from '@/lib/page-editorial-copy'
+import {defaultAboutLayout} from '@/lib/page-layout'
+import {cardGroups, isLegacyCardField} from '@/lib/content-cards'
+import {websitePhoto} from './websitePhoto'
+import {builtInPages} from '@/lib/website-pages'
+import {SectionFields} from '../components/SectionFields'
+import {PageEditorInput} from '../components/PageEditorInput'
+
+function copyFieldset(route: string, section: string) {
+  return editorialFieldName(route, section || 'general')
+}
+
+const sectionTitles: Record<string, string> = {
+  '': 'Page wording',
+  'page-links': 'Jump links',
+  'event-cards': 'Event cards',
+  'event-details': 'Event detail page',
+  'news-posts': 'News cards and posts',
+  'message-form': 'Contact form',
 }
 
 export default defineType({
   name: 'sitePage',
   title: 'Built-in website page',
-  description: 'Content settings for a fixed website route. For pages with their own URL, use Pages → Custom pages.',
   type: 'document',
+  components: {input: PageEditorInput},
+  fieldsets: [
+    {name: 'homeSlides', title: 'Homepage carousel'},
+    {name: 'homeNews', title: 'Latest News'},
+    {name: 'homeEvents', title: 'Upcoming Events'},
+    {name: 'homeLinks', title: 'Quick Links'},
+    {name: 'join', title: 'Join or Renew'},
+    {name: 'categories', title: 'Membership Categories'},
+    {name: 'policies', title: 'Volunteer, conduct & safety'},
+    {name: 'membershipContact', title: 'Questions about membership?'},
+    {name: 'mission', title: 'Mission'},
+    {name: 'members', title: 'Our Members'},
+    {name: 'programs', title: 'Programs'},
+    {name: 'history', title: 'Club History'},
+    {name: 'board', title: 'Board & Contacts'},
+  ],
   fields: [
     defineField({
       name: 'route', title: 'Website URL', type: 'string', readOnly: true,
-      description: 'This is a built-in site route. It cannot be deleted or duplicated as a regular content page.',
+      description: 'This address is part of the website layout and stays the same when you edit the heading.',
     }),
-    defineField({name: 'title', title: 'Page heading', type: 'string', validation: (Rule) => Rule.required()}),
-    defineField({name: 'description', title: 'Short description', type: 'text', rows: 3, description: 'Shown below the page heading when the design has an intro area.'}),
-    defineField({name: 'membershipRenewalTitle', title: 'Renewal section heading', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipJoinButtonLabel', title: 'Join button label', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipEntryEezeUrl', title: 'EntryEeze link', type: 'url', hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipCategoriesButtonLabel', title: 'Categories button label', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipRenewalParagraphs', title: 'Renewal paragraphs', type: 'array', of: [{type: 'text', rows: 3}], hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipRenewalChecklistHeading', title: 'Renewal checklist heading', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipRenewalChecklist', title: 'Renewal checklist', type: 'array', of: [{type: 'string'}], hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipRenewalButtonLabel', title: 'Renew button label', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipNewsletterButtonLabel', title: 'Newsletter link label', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipNewsletterArchiveUrl', title: 'Newsletter link URL', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipCategoriesTitle', title: 'Membership categories heading', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipCategoriesIntro', title: 'Membership categories intro', type: 'text', rows: 2, hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipTransferNotice', title: 'Transfer fee notice', type: 'text', rows: 2, hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipQuestionHeading', title: 'Questions section heading', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipQuestionText', title: 'Questions section text', type: 'text', rows: 2, hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipQuestionButtonLabel', title: 'Contact button label', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
-    defineField({name: 'membershipQuestionButtonUrl', title: 'Contact button URL', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'title', title: 'Page heading', type: 'string', hidden: ({document}) => document?.route === '/', validation: (Rule) => Rule.custom((value, {document}) => document?.route === '/' || !!value || 'Enter a page heading.')}),
+    defineField({name: 'description', title: 'Short description', type: 'text', rows: 3, hidden: ({document}) => document?.route === '/', description: 'Shown below the page heading when the design has an intro area.'}),
+    defineField({
+      name: 'aboutSections',
+      title: 'Page sections',
+      description: 'Drag to reorder. Add an image or text wherever you want it on the page.',
+      type: 'array',
+      hidden: ({document}) => document?.route !== '/about',
+      initialValue: defaultAboutLayout,
+      of: [
+        defineArrayMember({type: 'aboutSection'}),
+        defineArrayMember({type: 'pageTextSection'}),
+        defineArrayMember({...websitePhoto, name: 'image'}),
+      ],
+      validation: (rule) => rule.custom((items) => {
+        const sections = (items ?? []).flatMap((item) =>
+          item && typeof item === 'object' && 'section' in item && typeof item.section === 'string'
+            ? [item.section]
+            : [],
+        )
+        return new Set(sections).size === sections.length || 'Use each existing About section once.'
+      }),
+    }),
+    defineField({
+      ...websitePhoto, name: 'featuredImage', title: 'Page image',
+      description: 'Upload or select an image to show near the top of this page.',
+    }),
+    defineField({
+      name: 'programsCallouts', type: 'object', hidden: true,
+      fields: ['iceTheatre', 'tremors'].map((name) => defineField({
+        name, type: 'array', of: [defineArrayMember({type: 'block'})],
+      })),
+    }),
+    defineField({
+      name: 'resourcesCardImages', type: 'object', hidden: true,
+      fields: ['financialAssistance', 'volunteer'].map((name) => defineField({name, type: 'image'})),
+    }),
+    defineField({
+      name: 'cardGroups',
+      title: 'Cards on this page',
+      type: 'object',
+      hidden: ({document}) => !Object.values(cardGroups).some(({route}) => route === document?.route),
+      fields: Object.entries(cardGroups).map(([name, group]) => defineField({
+        name, title: group.title, type: 'object',
+        hidden: ({document}) => document?.route !== group.route,
+        fields: [
+          ...(group.heading ? [defineField({name: 'heading', title: 'Section heading', type: 'string'})] : []),
+          defineField({name: 'cards', title: 'Cards', type: 'array', of: [defineArrayMember({type: 'contentCard'})]}),
+        ],
+      })),
+    }),
+    defineField({
+      name: 'editorialCopy',
+      title: 'Page wording',
+      type: 'object',
+      components: {field: SectionFields},
+      hidden: ({document}) => typeof document?.route !== 'string' || !editorialFields[document.route],
+      fieldsets: Object.entries(editorialFields).flatMap(([route, fields]) => (
+        [...new Set(Object.entries(fields).filter(([key]) => !isLegacyCardField(route, key)).map(([, field]) => field.section))]
+          .map((section) => ({
+            name: copyFieldset(route, section),
+            title: sectionTitles[section] ?? section.replaceAll('-', ' ').replace(/^./, (letter) => letter.toUpperCase()),
+          }))
+      )),
+      fields: Object.entries(editorialFields).flatMap(([route, fields]) => Object.entries(fields)
+        .map(([key, field]) => defineField({
+          name: editorialFieldName(route, key),
+          title: field.title,
+          fieldset: isLegacyCardField(route, key) ? undefined : copyFieldset(route, field.section),
+          hidden: ({document}) => document?.route !== route || isLegacyCardField(route, key),
+          type: field.kind === 'url' ? 'url' : field.kind === 'text' ? 'text' : 'string',
+          ...(field.kind === 'url' ? {validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https', 'mailto']})} : {}),
+        }))),
+    }),
+    defineField({name: 'homeSlideFallbackLabel', title: 'Default slide button text', type: 'string', fieldset: 'homeSlides', hidden: ({document}) => document?.route !== '/'}),
+    defineField({name: 'homeSlideFallbackUrl', title: 'Default slide button address', type: 'url', fieldset: 'homeSlides', hidden: ({document}) => document?.route !== '/', validation: (Rule) => Rule.uri({allowRelative: true, scheme: ['http', 'https']})}),
+    defineField({name: 'homeSlidesLabel', title: 'Carousel accessibility label', type: 'string', fieldset: 'homeSlides', hidden: ({document}) => document?.route !== '/'}),
+    defineField({name: 'homePreviousSlideLabel', title: 'Previous slide label', type: 'string', fieldset: 'homeSlides', hidden: ({document}) => document?.route !== '/'}),
+    defineField({name: 'homeNextSlideLabel', title: 'Next slide label', type: 'string', fieldset: 'homeSlides', hidden: ({document}) => document?.route !== '/'}),
+    defineField({name: 'homeSlideLabel', title: 'Slide picker label', type: 'string', fieldset: 'homeSlides', hidden: ({document}) => document?.route !== '/'}),
+    defineField({name: 'homeNewsHeading', title: 'Section heading', type: 'string', fieldset: 'homeNews', hidden: ({document}) => document?.route !== '/'}),
+    defineField({name: 'homeNewsLinkLabel', title: 'News link text', type: 'string', fieldset: 'homeNews', hidden: ({document}) => document?.route !== '/'}),
+    defineField({name: 'homeNewsLinkUrl', title: 'News link address', type: 'url', fieldset: 'homeNews', hidden: ({document}) => document?.route !== '/', validation: (Rule) => Rule.uri({allowRelative: true, scheme: ['http', 'https']})}),
+    defineField({name: 'homeNewsEmptyText', title: 'Text when there are no posts', type: 'string', fieldset: 'homeNews', hidden: ({document}) => document?.route !== '/'}),
+    defineField({name: 'homeEventsHeading', title: 'Section heading', type: 'string', fieldset: 'homeEvents', hidden: ({document}) => document?.route !== '/'}),
+    defineField({name: 'homeQuickLinksHeading', title: 'Section heading', type: 'string', fieldset: 'homeLinks', hidden: ({document}) => document?.route !== '/'}),
+    defineField({
+      name: 'homeQuickLinks', title: 'Links', type: 'array', fieldset: 'homeLinks', hidden: ({document}) => document?.route !== '/',
+      of: [{type: 'object', fields: [
+        defineField({...websitePhoto, name: 'image', title: 'Image or icon', fields: []}),
+        defineField({name: 'label', title: 'Link text', type: 'string', validation: (Rule) => Rule.required()}),
+        defineField({name: 'description', title: 'Short description', type: 'string'}),
+        defineField({name: 'href', title: 'Link address', type: 'url', validation: (Rule) => Rule.required().uri({allowRelative: true, scheme: ['http', 'https']})}),
+      ], preview: {select: {title: 'label', subtitle: 'href'}}}],
+    }),
+    defineField({name: 'aboutMissionHeading', title: 'Section heading', type: 'string', fieldset: 'mission', hidden: ({document}) => document?.route !== '/about'}),
+    defineField({name: 'aboutMissionIntro', title: 'Mission statement', type: 'text', rows: 2, fieldset: 'mission', hidden: ({document}) => document?.route !== '/about'}),
+    defineField({name: 'aboutMissionParagraphs', title: 'Mission paragraphs', type: 'array', of: [{type: 'text'}], fieldset: 'mission', hidden: ({document}) => document?.route !== '/about'}),
+    defineField({name: 'aboutMembersHeading', title: 'Section heading', type: 'string', fieldset: 'members', hidden: ({document}) => document?.route !== '/about'}),
+    defineField({
+      name: 'aboutMemberCards', title: 'Member cards', type: 'array', fieldset: 'members', hidden: ({document}) => document?.route !== '/about',
+      of: [{type: 'object', fields: [
+        defineField({name: 'title', title: 'Card title', type: 'string', validation: (Rule) => Rule.required()}),
+        defineField({name: 'body', title: 'Card text', type: 'text'}),
+      ]}],
+    }),
+    defineField({name: 'aboutProgramsHeading', title: 'Section heading', type: 'string', fieldset: 'programs', hidden: ({document}) => document?.route !== '/about'}),
+    defineField({name: 'aboutProgramsIntro', title: 'Introduction', type: 'text', fieldset: 'programs', hidden: ({document}) => document?.route !== '/about'}),
+    defineField({
+      name: 'aboutProgramLinks', title: 'Program links', type: 'array', fieldset: 'programs', hidden: ({document}) => document?.route !== '/about',
+      of: [{type: 'object', fields: [
+        defineField({name: 'label', title: 'Link text', type: 'string', validation: (Rule) => Rule.required()}),
+        defineField({name: 'description', title: 'Short description', type: 'string'}),
+        defineField({name: 'href', title: 'Link address', type: 'url', validation: (Rule) => Rule.required().uri({allowRelative: true, scheme: ['http', 'https']})}),
+      ], preview: {select: {title: 'label', subtitle: 'href'}}}],
+    }),
+    defineField({name: 'aboutHistoryHeading', title: 'Section heading', type: 'string', fieldset: 'history', hidden: ({document}) => document?.route !== '/about'}),
+    defineField({
+      name: 'aboutHistorySections', title: 'History sections', type: 'array', fieldset: 'history', hidden: ({document}) => document?.route !== '/about',
+      of: [{type: 'object', fields: [
+        defineField({name: 'title', title: 'Heading', type: 'string', validation: (Rule) => Rule.required()}),
+        defineField({name: 'paragraphs', title: 'Paragraphs', type: 'array', of: [{type: 'text'}], validation: (Rule) => Rule.required()}),
+      ]}],
+    }),
+    defineField({name: 'aboutHistoryCredit', title: 'History credit', type: 'text', fieldset: 'history', hidden: ({document}) => document?.route !== '/about'}),
+    defineField({name: 'aboutBoardHeading', title: 'Section heading', type: 'string', fieldset: 'board', hidden: ({document}) => document?.route !== '/about'}),
+    defineField({name: 'aboutMailingHeading', title: 'Mailing address heading', type: 'string', fieldset: 'board', hidden: ({document}) => document?.route !== '/about'}),
+    defineField({name: 'aboutRinkHeading', title: 'Rink heading', type: 'string', fieldset: 'board', hidden: ({document}) => document?.route !== '/about'}),
+    defineField({name: 'aboutContactLabel', title: 'Contact link text', type: 'string', fieldset: 'board', hidden: ({document}) => document?.route !== '/about'}),
+    defineField({name: 'aboutContactUrl', title: 'Contact link address', type: 'url', fieldset: 'board', hidden: ({document}) => document?.route !== '/about', validation: (Rule) => Rule.uri({allowRelative: true, scheme: ['http', 'https']})}),
+    defineField({name: 'membershipRenewalTitle', fieldset: 'join', title: 'Renewal section heading', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipJoinButtonLabel', fieldset: 'join', title: 'Join button label', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipEntryEezeUrl', fieldset: 'join', title: 'EntryEeze link', type: 'url', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipCategoriesButtonLabel', fieldset: 'join', title: 'Categories button label', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipRenewalParagraphs', fieldset: 'join', title: 'Renewal paragraphs', type: 'array', of: [{type: 'text', rows: 3}], hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipRenewalChecklistHeading', fieldset: 'join', title: 'Renewal checklist heading', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipRenewalChecklist', fieldset: 'join', title: 'Renewal checklist', type: 'array', of: [{type: 'string'}], hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipRenewalButtonLabel', fieldset: 'join', title: 'Renew button label', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipNewsletterButtonLabel', fieldset: 'join', title: 'Newsletter link label', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipNewsletterArchiveUrl', fieldset: 'join', title: 'Newsletter link URL', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipCategoriesTitle', fieldset: 'categories', title: 'Membership categories heading', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipCategoriesIntro', fieldset: 'categories', title: 'Membership categories intro', type: 'text', rows: 2, hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipTransferNotice', fieldset: 'categories', title: 'Transfer fee notice', type: 'text', rows: 2, hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipQuestionHeading', fieldset: 'membershipContact', title: 'Questions section heading', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipQuestionText', fieldset: 'membershipContact', title: 'Questions section text', type: 'text', rows: 2, hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipQuestionButtonLabel', fieldset: 'membershipContact', title: 'Contact button label', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
+    defineField({name: 'membershipQuestionButtonUrl', fieldset: 'membershipContact', title: 'Contact button URL', type: 'string', hidden: ({document}) => document?.route !== '/membership'}),
     defineField({name: 'announcementsShowNewsletterSignup', title: 'Show newsletter signup', type: 'boolean', hidden: ({document}) => document?.route !== '/announcements'}),
     defineField({name: 'announcementsNewsletterUrl', title: 'Newsletter signup embed URL', type: 'url', hidden: ({document}) => document?.route !== '/announcements'}),
+    defineField({name: 'announcementsNewsletterFrameTitle', title: 'Newsletter signup accessibility label', type: 'string', hidden: ({document}) => document?.route !== '/announcements'}),
+    defineField({name: 'announcementsNewsletterFrameHeight', title: 'Newsletter signup height', type: 'number', validation: (Rule) => Rule.positive(), hidden: ({document}) => document?.route !== '/announcements'}),
     defineField({name: 'announcementsShowInstagram', title: 'Show Instagram card', type: 'boolean', hidden: ({document}) => document?.route !== '/announcements'}),
     defineField({name: 'announcementsInstagramUrl', title: 'Instagram profile URL', type: 'url', hidden: ({document}) => document?.route !== '/announcements'}),
     defineField({name: 'announcementsInstagramHeading', title: 'Instagram card heading', type: 'string', hidden: ({document}) => document?.route !== '/announcements'}),
     defineField({name: 'announcementsInstagramIntro', title: 'Instagram card text', type: 'text', rows: 2, hidden: ({document}) => document?.route !== '/announcements'}),
+    defineField({name: 'newsletterSignupUrl', title: 'Zeffy signup form address', type: 'url', hidden: ({document}) => document?.route !== '/the-inside-edge-newsletter-archive'}),
+    defineField({name: 'newsletterArchiveUrl', title: 'Newsletter archive address', type: 'url', hidden: ({document}) => document?.route !== '/the-inside-edge-newsletter-archive'}),
+    defineField({name: 'newsletterCurrentIssueUrl', title: 'Current issue address', type: 'url', hidden: ({document}) => document?.route !== '/the-inside-edge-newsletter-archive'}),
+    defineField({name: 'newsletterCurrentIssueLabel', title: 'Current issue heading', type: 'string', hidden: ({document}) => document?.route !== '/the-inside-edge-newsletter-archive'}),
     defineField({name: 'donateFormUrl', title: 'Donation form embed URL', type: 'url', hidden: ({document}) => document?.route !== '/donate'}),
     defineField({
-      name: 'membershipInfoSections', title: 'Volunteer, conduct & safety sections', type: 'array', hidden: ({document}) => document?.route !== '/membership',
+      name: 'membershipInfoSections', fieldset: 'policies', title: 'Volunteer, conduct & safety sections', type: 'array', hidden: ({document}) => document?.route !== '/membership',
       of: [{type: 'object', fields: [
         defineField({name: 'title', title: 'Heading', type: 'string'}),
         defineField({name: 'text', title: 'Text', type: 'text', rows: 3}),
@@ -65,20 +218,14 @@ export default defineType({
     defineField({
       name: 'photos', title: 'Page photos', type: 'array', hidden: ({document}) => document?.route !== '/tests-passed',
       description: 'Photos shown above the Tests Passed records.',
-      of: [{type: 'image', options: {hotspot: true}, fields: [
-        defineField({name: 'alt', title: 'Alt text', type: 'string'}),
-        defineField({name: 'caption', title: 'Caption', type: 'string'}),
-      ]}],
+      of: [{...websitePhoto, name: 'image'}],
     }),
     defineField({
-      name: 'content', title: 'Additional page content', type: 'array',
-      description: 'Add text, headings, images, PDFs, or embeds. This content appears on the page while its built-in features (such as event lists and forms) remain in place.',
+      name: 'content', title: 'Content below the page sections', type: 'array',
+      description: 'Use Insert to add an image, PDF, or embed between blocks.',
       of: [
         {type: 'block'},
-        {type: 'image', options: {hotspot: true}, fields: [
-          defineField({name: 'alt', title: 'Alt text', type: 'string'}),
-          defineField({name: 'caption', title: 'Caption', type: 'string'}),
-        ]},
+        {...websitePhoto, name: 'image'},
         {type: 'file', options: {accept: 'application/pdf'}, fields: [
           defineField({name: 'caption', title: 'Caption', type: 'string'}),
         ]},
@@ -89,7 +236,7 @@ export default defineType({
   preview: {
     select: {title: 'title', route: 'route'},
     prepare: ({title, route}) => ({
-      title: title || (route ? routeTitles[route] : undefined) || 'Built-in website page',
+      title: title || builtInPages.find((page) => page.route === route)?.title || 'Built-in website page',
       subtitle: route,
     }),
   },

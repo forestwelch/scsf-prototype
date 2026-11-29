@@ -24,31 +24,29 @@ Fixed page layouts and interactive features remain implemented in the app.
 
 | What | Where in Studio |
 |---|---|
-| Site-wide settings: address, phone, website contact email, social links, **Zeffy donation/newsletter embed URLs**, EntryEeze/EMS links | **Website settings** → **Contact, social links & analytics** |
-| Google Analytics 4 tracking ID (optional) | **Website settings** → **Contact, social links & analytics** (requires the club's `G-...` measurement ID) |
-| The navigation menu — order, labels, links, dropdowns, the Donate button | **Website settings** → **Navigation menu** |
-| Custom pages such as Ice Theatre and policy pages, including rich text, images, PDF uploads, and embeds | **Pages** → **Custom pages** |
-| News posts | **Announcements** |
-| Events (gala, competitions, test sessions) | **Events** |
-| Tests passed records, incl. Honors/Distinction | **Tests Passed** → **All test records** |
-| Coaches directory | **People** → **Coaches** |
-| Board members | **People** → **Board members** |
-| FAQs | **FAQs** |
-| Homepage hero slides | **Home page slides** |
+| Site-wide settings: address, phone, website contact email, social links, **Zeffy donation/newsletter embed URLs**, EntryEeze/EMS links | **Website settings** |
+| Google Analytics 4 tracking ID (optional) | **Website settings** (requires the club's `G-...` measurement ID) |
+| The navigation menu — order, labels, links, dropdowns, the Donate button | **Pages → choose a menu branch → Move submenu links** |
+| Custom pages such as Ice Theatre and policy pages, including rich text, images, PDF uploads, and embeds | **Pages** → **All custom pages** |
+| News posts | **Pages → News → News posts** |
+| Events (gala, competitions, test sessions) | **Pages → About → Events → Event listings** or **Pages → Home → Upcoming Events** |
+| Tests passed records, incl. Honors/Distinction | **Pages → Tests → Tests Passed → All test records** |
+| Coaches directory | **Pages → About → SCSF Coaches → Coaches directory** |
+| Board members | **Pages → About → Board & Contacts → Board members** |
+| FAQs | **Pages → FAQs → Questions & answers** |
+| Homepage hero slides | **Pages → Home → Home page slides** |
 | Built-in page headings and intros; additional rich text, images, PDFs, and embeds | **Pages** → choose a page |
-| Membership renewal wording and related page copy | **Pages** → **Membership**; category names and prices are under **Membership categories & fees** |
-| Announcements newsletter/Instagram visibility and page-specific links | **Pages** → **Announcements** |
+| Membership renewal wording and related page copy | **Pages** → **Membership**; category names and prices are under **Pages → Membership → Membership Categories → Categories & fees** |
+| Announcements newsletter/Instagram visibility and page-specific links | **Pages → News → Page text & links** |
 | Donation form embed URL | **Pages** → **Donate** |
-| Tests Passed photos | **Pages** → **Tests Passed** (legacy Site Settings photos are used if this list is empty) |
-| Site-wide address, contact information, links, embeds, analytics | **Website settings** → **Contact, social links & analytics** |
+| Tests Passed photos | **Pages → Tests → Tests Passed → Page text & links** |
+| Site-wide address, contact information, links, embeds, analytics | **Website settings** |
 
-Built-in pages are listed directly under **Pages**; custom pages are in that
-same list under **Custom pages**. Built-in URLs and layouts are fixed parts of
-the site and cannot be deleted as ordinary content. Custom pages can be
-created, duplicated, and deleted. Route layouts, interactive features, and
-some section copy still require a code change. The generic rich-text area adds
-content to a built-in page; it does not replace its events, forms, or other
-functional sections.
+**Pages** follows the published site menu. Use **All built-in pages** or
+**All custom pages** to reach a page outside the menu. Built-in URLs and layouts
+are fixed parts of the site. Custom pages can be created, duplicated, and
+deleted. Layouts, interactive features, and some section copy still require a
+code change. The additional content field adds a section to a built-in page.
 
 ### Lives in code (requires a developer + deploy)
 
@@ -68,42 +66,91 @@ already answered there.
 ## FAQ
 
 **Q: Where do I edit the navigation menu (add/remove/reorder items)?**
-Studio → **Website settings** → **Navigation menu**.
+Studio → **Pages** → choose a menu branch → **Move submenu links**.
 It's one document with a list of menu items. Drag the handle on the left of
 each item to reorder. Click into an item to edit its label or link, or to
 add/remove dropdown sub-items. Changes go live as soon as you publish — no
 code or deploy. The site may take up to about a minute to refresh published
 content.
 
-**Q: I created a new page. Why isn't it in the menu?**
-Create a page in Studio → **Pages** → **Custom pages** → **Add**, then publish it.
-Once published, it is available at `yoursite.com/its-slug` (the site may take
-up to about a minute to refresh). It does **not** automatically add itself to the nav menu.
-That's a deliberate two-step: not every page needs to be in the main menu
-(e.g. a page only linked from another page). To add it to the menu, go to
-Studio → **Website settings** → **Navigation menu** → add a new item → set its link type to "Sanity Page"
-→ pick your page from the list.
-Choose a slug that does not conflict with an existing fixed route such as
-`/about` or `/membership`; those routes are implemented in code.
+**Q: Where do I find the part of the website I want to change?**
+Open **Pages**. The main branches use the published website menu’s labels and
+order. **Pages → Home → Homepage text & links → Latest News** edits those words and
+the link next to them. **Pages → Membership → Membership Categories** holds
+the fees and section text. **Pages → About** lists the site’s About links.
+Use **All custom pages** for pages outside the menu.
 
-**Q: How do I delete or duplicate a page?**
-Open Studio → **Pages** → **Custom pages**, select the page, then open the
-document actions menu (three dots) in the editor. Choose Delete or Duplicate.
-Confirm the page name before deleting; remove its Navigation link separately
-if it is linked there. Built-in pages such as About and Membership are fixed
-website routes, so they are protected from deletion and duplication as ordinary
-content pages.
+**Go to page** opens a page's public address in a new tab. Website Settings
+applies across the site. Current wording is saved in the page fields.
+
+**Q: How do I move a link to another submenu?**
+Open **Move submenu links** under its branch in **Pages**.
+Choose the link, choose its new menu under **Move to**, and click **Move link**.
+Review the draft, then use **Publish** to update the public menu. The page
+keeps its address.
+
+**Q: How do I add a page and put it in the menu?**
+In Studio, choose **Pages → Add a page → Create page**. Enter a title, choose
+**Generate** next to **Page address**, and add the content. Select **Publish**
+at the bottom, then use **Go to page** to open the public site in a new tab.
+To put the page in the main menu, open **Pages** and choose **Move submenu links** under a menu branch,
+then add an item, choose **Custom page**, select the page, and publish the menu.
+
+**Q: How do I take a page down or make a copy?**
+Open **Pages → All custom pages**, select the page, and open the document menu
+(three dots). Choose **Delete** to remove it from Studio or **Duplicate** to
+make a copy. To take a page offline and keep a draft, select **Published** at
+the top of the editor, then **Unpublish** at the bottom. Before taking a page
+down, remove its links from the navigation menu, publish the menu, and check
+for other pages that link to it. Built-in pages such as About and Membership
+are protected from deletion and duplication.
 
 **Q: How do I add or edit a page or a Tests Passed record?**
-Use **Pages** for built-in page copy and custom pages. The built-in pages are
-listed directly; choose **Custom pages** for WordPress/imported and new pages.
-Use **Tests Passed** → **All test records** for individual results, or choose a
+Use **Pages** for built-in page copy and custom pages. Use **All built-in pages** or **All custom pages** to find pages outside the website menu.
+Use **Pages → Tests → Tests Passed → All test records** for individual results, or choose a
 discipline. **Upload a spreadsheet** is in the same Tests Passed menu.
 
 **Q: Can I open an editor from the page I'm looking at?**
-Yes. While signed in with Sanity access, add `/studio` to the end of the page
-URL, such as `/events/studio`. For event or announcement detail pages, the
-shortcut opens that record. `/studio` by itself opens the Studio home.
+Yes. Open `/studio` and sign in first. Then scroll to the public site footer and choose **Edit this page** to open that page’s
+editor, or **Website editor** to open the Pages list. Sign in with the
+account the club invited to Sanity. The links appear after you sign in to Sanity on this site. In Studio, use **Go to page** to return to the public page.
+
+You can also open `/studio` directly, or add `/studio` to a page URL, such as
+`/events/studio`, to open the matching editor.
+
+**Q: Can I edit by clicking on the site?**
+Sign in at `/studio` and choose **Visual editing**, or open the page on the
+website and choose **Edit visually** in the footer. In the preview, click a
+highlighted heading, photo, or section to open its Sanity field. Your changes
+appear in the draft preview. Use **Publish** to update the public site. Use
+the **Pages** menu to add new content or edit fields that aren't visible in
+the preview.
+
+**Q: How do I put a new image on a page?**
+Open **Pages** and choose the page. On built-in pages, open **Page image**
+and click **Upload** to choose a file, or **Select** to reuse a file from the
+Image library. Add alt text and publish the page. The image appears just
+below the opening section. For an image between paragraphs on a custom
+page, open **Content**, place the cursor, and use **Insert → Image**.
+On About, use **Page sections → Add item → Image** to place a photo between
+sections.
+
+Uploading an image to the **Image library** makes it available to select
+from any image field. Attach it to a page, slide, or card to show it on the
+site. **Images in use** shows current addresses and links to image fields.
+
+**Q: How do I edit a team card?**
+Open **Programs → Cards on this page → Teams** and choose a card. Its
+heading, subtitle, image, description, callout, and optional button are
+together. Drag the cards to reorder them or choose **Add item** to add one.
+The same card editor is used for test disciplines, Skate SF, and the
+Resources support cards. On Home, use **Edit slide image** in Visual Editing
+to change the active slide photo.
+
+**Q: How do I move or add About sections?**
+Under **Page sections**, drag rows to change the order. Add an image or
+text section and drag it into place. The About jump links follow the order
+of the existing sections.
 
 **Q: Where's the Zeffy donation/newsletter embed link?**
 The Donate form URL is under Pages → Donate. The Announcements
@@ -126,13 +173,12 @@ in an on-page viewer with a link to open it separately. Older WordPress PDF
 Embedder shortcodes are also rendered as PDF viewers for compatibility.
 
 **Q: Where do I update Membership or Events wording?**
-Open Studio → **Pages** and choose Membership,
-Events, or Announcements. Empty optional fields keep the current site wording.
+Open **Pages** and follow the menu to **Membership**, **About → Events**, or **News**, then choose **Page text & links**. Empty optional fields keep the current site wording.
 Membership category names, prices, eligibility, and benefits remain separate
-records under **Membership categories & fees**.
+records under **Pages → Membership → Membership Categories → Categories & fees**.
 
 **Q: How do I add the Tests Passed photos?**
-Open Studio → **Pages** → **Tests Passed**.
+Open **Pages → Tests → Tests Passed → Page text & links**.
 Add each photo, write its alt text, optionally add a caption, and publish the
 page. Existing Site Settings photos continue to display until the new page
 record has photos.
@@ -144,7 +190,7 @@ Ask the club's Google Analytics administrator for the GA4 Measurement ID
 and publish. Tracking remains off while that field is blank.
 
 **Q: Where is the website contact email?**
-Studio → **Website settings** → **Contact, social links & analytics** → Website Contact Email.
+Studio → **Website settings** → Website Contact Email.
 The footer uses `webmaster@scsf.org` unless another address is entered.
 
 **Q: Where is Publish, and when should changes show up?**
@@ -161,7 +207,7 @@ change is still missing after that, check that the correct document or release
 was published, then ask a developer to inspect the deployment/cache.
 
 **Q: How does "With Honors" / "With Distinction" work on Tests Passed?**
-Each test record is available from Studio → **Tests Passed** → **All test records**
+Each test record is available from Studio → **Pages → Tests → Tests Passed → All test records**
 and has a "Distinction" field: None,
 With Honors (`*`), or With Distinction (`**`). Set it per record. The
 `/tests-passed` page automatically shows the marker next to the test level and
@@ -215,6 +261,7 @@ Create `.env.local` in the project root with:
 NEXT_PUBLIC_SANITY_PROJECT_ID=xi18pbe1
 NEXT_PUBLIC_SANITY_DATASET=production
 SANITY_TOKEN=<your Sanity API token, Editor role; used by migration and seed scripts>
+SANITY_API_READ_TOKEN=<Sanity Viewer token for Visual Editing>
 
 # Only needed by selected migration scripts
 WP_USERNAME=<only if you need to pull unpublished/archived WP content>
@@ -223,7 +270,11 @@ BLOB_READ_WRITE_TOKEN=<Vercel Blob token, same>
 ```
 
 Get a Sanity API token at `sanity.io/manage` → this project → API → Tokens →
-Add API token (Editor permissions).
+Add API token. Use a **Viewer** token for `SANITY_API_READ_TOKEN`. Set it in
+`.env.local` for local testing, or as a server-only environment variable in
+Vercel for the deployment you want to preview. Add that site's origin to the
+Sanity project's CORS origins with credentials allowed if Studio can't
+connect. The Editor token is only needed for migration and seed scripts.
 
 ### Run it
 
@@ -238,14 +289,31 @@ Studio. Local Studio uses the configured dataset; the example above points to
 separate non-production dataset for write testing. Studio sign-in uses your
 Sanity account; the API token above is for scripts, not browser sign-in.
 
+### Browser regression tests
+
+Install Chromium once with `bunx playwright install chromium`. Run
+`bun run test:visual` to compare desktop and phone layouts against the
+macOS baselines in `visual-tests`. The suite builds an isolated copy of the
+site with fixture content. It covers every built-in route, sample custom
+and detail pages, draft cards, and menu interactions. Reports and image
+diffs are saved in `playwright-report` and `test-results`.
+
+The GitHub workflow runs on every push and pull request. To run tests
+automatically before local commits in a new checkout, set
+`git config --local core.hooksPath .githooks`. For intentional design changes,
+run `bun run test:visual --update-snapshots` on macOS, inspect the image
+changes, and commit the baselines with the code.
+
 ### Other commands
 
 ```bash
 bun run build   # production build — catches type errors, run before pushing
 bun run lint    # eslint
-bun test        # unit tests for Studio routing and publish change detection
-bun run seed:site-pages        # preview which built-in published baselines are missing (SANITY_TOKEN required)
-bun run seed:site-pages -- --apply  # create missing baselines only
+bun run test    # unit tests and desktop/mobile browser regressions
+bun run test:unit   # unit tests only
+bun run seed:site-pages           # preview missing published pages and fields
+bun run seed:site-pages -- --apply  # fill missing values (explicit project, dataset, and SANITY_TOKEN required)
+bun run audit:site-parity http://localhost:3000  # check saved fields, routes, and internal links
 bun run start   # serve the production build locally
 ```
 
@@ -318,25 +386,20 @@ scripts/                One-off migration/import scripts (WordPress → Sanity, 
 
 ---
 
-## Open items (reviewed 2026-10-31)
+## Open items (reviewed 2026-11-28)
 
 - **Confirm Vercel deployment settings** — the repository does not define the
   external Vercel project or its production branch settings.
 - **Site-wide old-vs-new content audit** — systematically compare every page
   against the old scsf.org to catch anything else missing beyond images
   (Ice Theatre was the first one found and fixed).
-- **Editor experience remains partly structured** — built-in page headings, intros, and added
-  rich-text content are in Sanity, but some fixed section copy in About,
-  Programs, Resources, and other routes remains in code. Converting those
-  bespoke sections to editable Sanity fields/blocks is still follow-up work.
-  The current system is not a free-form visual website builder; new page
-  layouts and functional sections still need code/schema work.
-- **Update current season content** — Membership currently falls back to
-  2025–26 wording. The board should enter the approved current-season dates and
-  renewal text in Pages → Membership.
-- **Confirm public-facing data** — Events currently reports no upcoming
-  schedule, and the Board Members collection is empty in the selected dataset.
-  Confirm whether that is intentional and add approved content where needed.
+- **Run the parity audit after content changes**. It checks saved content
+  fields, public routes, and internal link destinations. Use the human editor
+  checklist for editing and publishing on staging.
+- **Verify links and files before the transition**. The prototype already
+  shows 2026–27 Membership wording, the rink reopening announcement, and seven
+  board members. Move the active CCIA and grant PDFs off WordPress, verify the
+  Grant Policy application link, and make the Ice Theatre casting form clickable.
 - **Test editor workflows with nontechnical editors** — use the task-based
   [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) in a staging dataset
   before treating the new editor as easier to maintain than WordPress.

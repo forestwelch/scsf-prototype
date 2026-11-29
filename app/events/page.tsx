@@ -1,6 +1,7 @@
+import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import EventCard from '@/components/EventCard';
-import { getAllEvents, getSiteSettings } from '@/lib/sanity.queries';
+import { getAllEvents, getSitePage } from '@/lib/sanity.queries';
 import SitePageHeader from '@/components/SitePageHeader';
 import SitePageContent from '@/components/SitePageContent';
 
@@ -9,33 +10,32 @@ export const metadata = {
   description: 'Upcoming events, galas, competitions, and test sessions hosted by the Skating Club of San Francisco.',
 };
 
-const eventTypeLabels: Record<string, string> = {
-  gala: 'Annual Gala',
-  competition: 'Competition',
-  testSession: 'Test Session',
-  other: 'Event',
+const eventTypeFields: Record<string, string> = {
+  gala: 'galaLabel', competition: 'competitionLabel', testSession: 'testSessionLabel', other: 'otherLabel',
 };
 
 export default async function EventsPage() {
-  const [allEvents, settings] = await Promise.all([getAllEvents(), getSiteSettings()]);
+  const [allEvents, pageCopy] = await Promise.all([getAllEvents(), getSitePage('/events')]);
   const now = new Date().toISOString();
 
   const upcoming = allEvents.filter((e) => e.startDate >= now);
   const past = allEvents.filter((e) => e.startDate < now);
 
+  const copy = getPageEditorialCopy('/events', pageCopy?.editorialCopy);
+
   return (
     <div className="min-h-screen bg-brand-off-white">
       {/* Page Header */}
-      <SitePageHeader route="/events" fallbackTitle={settings.eventsPageTitle || 'Events'} fallbackDescription={settings.eventsPageIntro || 'Galas, competitions, test sessions, and club events. Mark your calendars and join us on the ice.'} />
+      <SitePageHeader route="/events" />
 
       <Container className="py-12 md:py-16">
         {/* Upcoming Events */}
         <section className="mb-16">
-          <h2 className="text-3xl font-bold text-brand-charcoal mb-8">Upcoming Events</h2>
+          <h2 className="text-3xl font-bold text-brand-charcoal mb-8">{copy.upcomingEvents}</h2>
           {upcoming.length > 0 ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {upcoming.map((event) => (
-                <EventCard key={event._id} event={event} />
+                <EventCard key={event._id} event={event} copy={copy} />
               ))}
             </div>
           ) : (
@@ -45,8 +45,8 @@ export default async function EventsPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </div>
-              <p className="text-gray-600 text-lg">No upcoming events scheduled.</p>
-              <p className="text-gray-500 mt-2">Check back soon — events are added regularly.</p>
+              <p className="text-gray-600 text-lg">{copy.noUpcomingEventsScheduled}</p>
+              <p className="text-gray-500 mt-2">{copy.checkBackSoonEventsAre}</p>
             </div>
           )}
         </section>
@@ -54,7 +54,7 @@ export default async function EventsPage() {
         {/* Past Events */}
         {past.length > 0 && (
           <section>
-            <h2 className="text-3xl font-bold text-brand-charcoal mb-8">Past Events</h2>
+            <h2 className="text-3xl font-bold text-brand-charcoal mb-8">{copy.pastEvents}</h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {past.map((event) => (
                 <div
@@ -63,7 +63,7 @@ export default async function EventsPage() {
                 >
                   <div className="flex items-start justify-between mb-3">
                     <span className="inline-block bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide">
-                      {eventTypeLabels[event.eventType] ?? event.eventType}
+                      {copy[eventTypeFields[event.eventType]] ?? event.eventType}
                     </span>
                     <span className="text-sm text-gray-500">
                       {new Date(event.startDate).toLocaleDateString('en-US', {

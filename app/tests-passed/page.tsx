@@ -1,5 +1,8 @@
+import {fieldMarker} from '@/sanity/lib/field-marker';
+import {isVisualPreview} from '@/sanity/lib/website-fetch';
+import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
-import { getAllTestsPassed, getTestsPassedPhotos, getSitePage } from '@/lib/sanity.queries';
+import { getAllTestsPassed, getSitePage } from '@/lib/sanity.queries';
 import SitePageHeader from '@/components/SitePageHeader';
 import SitePageContent from '@/components/SitePageContent';
 import TestsPassedClient from './TestsPassedClient';
@@ -10,21 +13,23 @@ export const metadata = {
 };
 
 export default async function TestsPassedPage() {
-  const [tests, legacyPhotos, page] = await Promise.all([getAllTestsPassed(), getTestsPassedPhotos(), getSitePage('/tests-passed')]);
-  const photos = page ? page.photos ?? [] : legacyPhotos;
+  const [tests, page] = await Promise.all([getAllTestsPassed(), getSitePage('/tests-passed')]);
+  const pageField = fieldMarker(await isVisualPreview(), 'sitePage', page?._id);
+  const photos = page?.photos ?? [];
+  const copy = getPageEditorialCopy('/tests-passed', page?.editorialCopy);
 
   return (
     <div className="min-h-screen bg-brand-off-white">
       {/* Page Header */}
-      <SitePageHeader route="/tests-passed" fallbackTitle="Tests Passed" fallbackDescription="Congratulations to all SCSF members who have passed their US Figure Skating tests." />
+      <SitePageHeader route="/tests-passed" />
 
       {photos.length > 0 && (
         <Container className="pt-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-label="Tests passed photos">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-label={copy.photosLabel}>
             {photos.map((photo) => photo.asset?.url && (
               <figure key={photo._key} className="overflow-hidden rounded-lg bg-white shadow-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.asset.url} alt={photo.alt || ''} className="w-full h-64 object-cover" />
+                <img data-sanity={pageField?.(['photos', {_key: photo._key}])} src={photo.asset.url} alt={photo.alt || ''} className="w-full h-64 object-cover" />
                 {photo.caption && <figcaption className="p-3 text-sm text-gray-600">{photo.caption}</figcaption>}
               </figure>
             ))}
@@ -33,15 +38,17 @@ export default async function TestsPassedPage() {
       )}
       <SitePageContent route="/tests-passed" />
 
+      <div id="test-records" className="scroll-mt-24">
       {tests.length === 0 ? (
         <Container className="py-12">
           <div className="bg-white rounded-lg shadow-sm p-12 text-center text-gray-500">
-            Tests passed records are being updated. Check back soon.
+            {copy.noTestRecords}
           </div>
         </Container>
       ) : (
-        <TestsPassedClient tests={tests} />
+        <TestsPassedClient tests={tests} copy={copy} />
       )}
+      </div>
     </div>
   );
 }

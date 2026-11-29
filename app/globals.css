@@ -45,3 +45,42 @@ body:has(.sanity-studio-shell) {
   overflow: auto;
   background: #fff;
 }
+
+.editable-rich-text > * + * {
+  margin-top: 0.75em;
+}
+
+.editable-rich-text :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.editable-rich-text ul {
+  list-style: disc;
+}
+
+.editable-rich-text ol {
+  list-style: decimal;
+}
+
+.editable-rich-text :is(h1, h2, h3, h4, strong) {
+  color: var(--color-brand-charcoal);
+  font-weight: 700;
+}
+
+.editable-rich-text :is(h1, h2) {
+  font-size: 1.5em;
+}
+
+.editable-rich-text :is(h3, h4) {
+  font-size: 1.25em;
+}
+
+.editable-rich-text a {
+  color: var(--color-brand-royal-blue);
+  text-decoration: underline;
+}
+
+.editable-rich-text blockquote {
+  border-inline-start: 1px solid currentColor;
+  padding-inline-start: 0.75em;
+}

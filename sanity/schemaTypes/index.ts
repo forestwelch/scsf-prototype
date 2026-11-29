@@ -10,6 +10,8 @@ import heroSlide from "./heroSlide";
 import faq from "./faq";
 import membershipCategory from "./membershipCategory";
 import embed from "./embedBlock";
+import {aboutSection, pageTextSection} from "./pageSections";
+import {contentCard} from "./contentCard";
 import sitePage from "./sitePage";
 
 export const schemaTypes = [
@@ -21,6 +23,9 @@ export const schemaTypes = [
   navChild,
   // Shared object types
   embed,
+  aboutSection,
+  pageTextSection,
+  contentCard,
   // Content
   announcement,
   event,

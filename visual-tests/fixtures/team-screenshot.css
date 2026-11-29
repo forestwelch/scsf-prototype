@@ -1,0 +1,8 @@
+#website-menu,
+main .sticky {
+  position: static !important;
+}
+
+form.fixed {
+  visibility: hidden !important;
+}

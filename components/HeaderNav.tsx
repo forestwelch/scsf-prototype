@@ -1,16 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { resolveNavHref, type NavItem, type NavLink } from '@/lib/sanity.queries';
+import {useRef, useState} from 'react';
+import {stegaClean} from 'next-sanity';
+import { resolveNavHref, type NavItem, type NavLink } from '@/lib/website-navigation';
 
 function isExternal(href: string) {
   return href.startsWith('http://') || href.startsWith('https://');
 }
 
-export default function HeaderNav({ items }: { items: NavItem[] }) {
+export default function HeaderNav({ items, mobileMenuLabel }: { items: NavItem[]; mobileMenuLabel: string }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  function closeMenu() {
+    setMobileMenuOpen(false);
+    setOpenDropdown(null);
+  }
 
   const toggleDropdown = (label: string) => {
     setOpenDropdown((prev) => (prev === label ? null : label));
@@ -21,7 +29,7 @@ export default function HeaderNav({ items }: { items: NavItem[] }) {
     const external = child.openInNewTab ?? isExternal(href);
     return (
       <Link
-        key={child.label}
+        key={child._key}
         href={href}
         target={external ? '_blank' : undefined}
         rel={external ? 'noopener noreferrer' : undefined}
@@ -39,9 +47,13 @@ export default function HeaderNav({ items }: { items: NavItem[] }) {
   };
 
   return (
-    <>
+    <div className="contents" onKeyDown={(event) => {
+      if (event.key !== 'Escape' || !mobileMenuOpen) return;
+      closeMenu();
+      menuButton.current?.focus();
+    }}>
       {/* Desktop Navigation */}
-      <nav className="hidden lg:flex items-center gap-0.5">
+      <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-0.5">
         {items.map((item) => {
           const href = resolveNavHref(item);
           const hasChildren = !!item.children?.length;
@@ -49,7 +61,7 @@ export default function HeaderNav({ items }: { items: NavItem[] }) {
           if (item.highlightButton) {
             return (
               <Link
-                key={item.label}
+                key={item._key}
                 href={href}
                 target={item.openInNewTab ? '_blank' : undefined}
                 rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
@@ -61,7 +73,7 @@ export default function HeaderNav({ items }: { items: NavItem[] }) {
           }
 
           return (
-            <div key={item.label} className="relative group">
+            <div key={item._key} className="relative group">
               {hasChildren ? (
                 <>
                   <Link
@@ -73,8 +85,8 @@ export default function HeaderNav({ items }: { items: NavItem[] }) {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
                   </Link>
-                  <div className="absolute left-0 top-full mt-0.5 w-56 bg-white text-brand-charcoal rounded-md shadow-lg
-                                  opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-50">
+                  <div className="absolute right-0 top-full w-56 bg-white text-brand-charcoal rounded-md shadow-lg
+                                  opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-150 z-50">
                     <div className="py-1.5">
                       {item.children!.map((child) => renderChildLink(child))}
                     </div>
@@ -98,9 +110,13 @@ export default function HeaderNav({ items }: { items: NavItem[] }) {
       {/* Mobile: Hamburger */}
       <div className="lg:hidden flex items-center gap-2">
         <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          ref={menuButton}
+          type="button"
+          onClick={() => mobileMenuOpen ? closeMenu() : setMobileMenuOpen(true)}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-navigation"
           className="p-2 rounded-md hover:bg-white/10 transition-colors"
-          aria-label="Toggle menu"
+          aria-label={stegaClean(mobileMenuLabel) || 'Toggle menu'}
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             {mobileMenuOpen ? (
@@ -112,68 +128,56 @@ export default function HeaderNav({ items }: { items: NavItem[] }) {
         </button>
       </div>
 
-      {/* Mobile Navigation */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-white/20 py-3">
-          <nav className="flex flex-col">
-            {items.map((item) => {
-              const href = resolveNavHref(item);
-              const hasChildren = !!item.children?.length;
+      <nav
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        hidden={!mobileMenuOpen}
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-white/20 bg-brand-royal-blue px-4 py-3 shadow-lg lg:hidden"
+      >
+        {mobileMenuOpen && items.map((item) => {
+          const href = resolveNavHref(item);
+          const expanded = openDropdown === item._key;
+          const submenuId = `mobile-submenu-${item._key}`;
 
-              if (item.highlightButton) {
-                return (
-                  <Link
-                    key={item.label}
-                    href={href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="mx-4 mt-2 px-4 py-2.5 bg-brand-golden-yellow text-brand-charcoal rounded-md font-semibold text-sm text-center hover:bg-yellow-400 transition-colors"
+          return (
+            <div key={item._key}>
+              <div className="flex items-stretch">
+                <Link
+                  href={href}
+                  target={item.openInNewTab ? '_blank' : undefined}
+                  rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
+                  onClick={closeMenu}
+                  className={item.highlightButton
+                    ? 'mt-2 min-w-0 flex-1 rounded-md bg-brand-golden-yellow px-4 py-3 text-center text-sm font-semibold text-brand-charcoal'
+                    : 'min-w-0 flex-1 rounded-md px-4 py-3 text-sm font-medium hover:bg-white/10'}
+                >
+                  {item.label}
+                </Link>
+                {!!item.children?.length && (
+                  <button
+                    type="button"
+                    aria-label={`${stegaClean(item.label)} submenu`}
+                    aria-expanded={expanded}
+                    aria-controls={submenuId}
+                    onClick={() => toggleDropdown(item._key)}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-white/10"
                   >
-                    {item.label}
-                  </Link>
-                );
-              }
-
-              return (
-                <div key={item.label}>
-                  {hasChildren ? (
-                    <>
-                      <button
-                        onClick={() => toggleDropdown(item.label)}
-                        className="w-full flex items-center justify-between px-4 py-2.5 rounded-md hover:bg-white/10 transition-colors text-left text-sm font-medium"
-                      >
-                        {item.label}
-                        <svg
-                          className={`w-4 h-4 transition-transform ${openDropdown === item.label ? 'rotate-180' : ''}`}
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </button>
-                      {openDropdown === item.label && (
-                        <div className="pl-4 pb-1">
-                          {item.children!.map((child) => renderChildLink(child, () => setMobileMenuOpen(false)))}
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <Link
-                      href={href}
-                      target={item.openInNewTab ? '_blank' : undefined}
-                      rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block px-4 py-2.5 rounded-md hover:bg-white/10 transition-colors text-sm font-medium"
-                    >
-                      {item.label}
-                    </Link>
-                  )}
+                    <svg aria-hidden="true" className={`size-4 ${expanded ? 'rotate-180' : ''}`}
+                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+              {!!item.children?.length && (
+                <div id={submenuId} className="pb-1 pl-4" hidden={!expanded}>
+                  {item.children.map((child) => renderChildLink(child, closeMenu))}
                 </div>
-              );
-            })}
-          </nav>
-        </div>
-      )}
-    </>
+              )}
+            </div>
+          );
+        })}
+      </nav>
+    </div>
   );
 }

@@ -27,14 +27,14 @@ of the finished state and note the time and any wrong turns.
 
 | # | Task for the editor | Pass criteria |
 |---|---|---|
-| 1 | From the public Membership page, open its editor using the `/studio` shortcut. Find where the membership wording is edited. | Correct Membership document opens; editor can identify which fields change the page. |
+| 1 | From the public Membership page, find and use **Edit this page** in the footer. Find where the membership wording is edited. | Correct Membership document opens; editor can identify which fields change the page. |
 | 2 | Change one sentence in the staging copy, publish it, and confirm it appears on the preview site. | Publish is easy to find; editor sees a success state; preview updates within about a minute. |
 | 3 | Make a second change and undo it back to the published version. | Publish becomes disabled when there is no content difference. Record whether the title or draft status is confusing. |
 | 4 | Add a `QA TEST ONLY` announcement with a short title and date, then edit and delete it. | Editor can find Announcements, understands the required fields, sees the item on preview, and can delete only the test item. |
 | 5 | Add a future `QA TEST ONLY` event, change its date, publish, then remove it. | Editor can find Events, understands the date fields, and confirms the event appears/disappears from preview as expected. |
-| 6 | Create a custom `QA TEST ONLY` page with a heading, a paragraph, and a PDF or embed. Duplicate it, change the copy's slug, then delete both test pages. | Page creation, edit, duplicate, and deletion are available from the page workflow; new URL works; no unrelated page is touched. |
+| 6 | Start from Pages and create a `QA TEST ONLY` page with a heading, paragraph, and PDF or embed. Publish it, find it on the website, and add it to the menu. Duplicate the page and change the copy’s address. Remove the original menu link, unpublish and republish the original, then delete both test pages. | The editor understands when the draft becomes public and when the menu changes. The public URL works after publish and stops working after unpublish and delete. The menu link disappears after the menu update. Only the test pages and their menu link are changed. |
 | 7 | Add and then remove a `QA TEST ONLY` Tests Passed record. | Editor finds **Tests Passed → All test records**, understands the passed month/year field, and sees the record update on preview. |
-| 8 | Find Board Members and explain what to do if the list is empty. | Tester finds **People → Board members** and understands this is its own collection, not Site Settings. |
+| 8 | Find Board Members and explain what to do if the list is empty. | Tester finds **Pages → About → Board & Contacts → Board members** and understands this is its own collection, not Site Settings. |
 | 9 | Find the navigation menu and explain how to add a link to a custom page. | Tester finds **Website settings → Navigation menu** and can describe the link steps without guesswork. |
 
 ## Score and triage

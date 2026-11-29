@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  ...(process.env.SCSF_VISUAL_TEST === '1' ? {distDir: '.next-visual'} : {}),
   images: {
     remotePatterns: [
       {

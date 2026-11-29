@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import {stegaClean} from 'next-sanity';
 
 type Announcement = {
   _id: string;
@@ -18,15 +19,15 @@ function formatDate(dateStr?: string) {
   });
 }
 
-function getYear(dateStr?: string) {
-  if (!dateStr) return 'Undated';
+function getYear(dateStr: string | undefined, undatedLabel: string) {
+  if (!dateStr) return undatedLabel;
   return String(new Date(dateStr).getFullYear());
 }
 
-function groupByYear(items: Announcement[]) {
+function groupByYear(items: Announcement[], undatedLabel: string) {
   const map = new Map<string, Announcement[]>();
   for (const a of items) {
-    const yr = getYear(a.publishedAt);
+    const yr = getYear(a.publishedAt, undatedLabel);
     if (!map.has(yr)) map.set(yr, []);
     map.get(yr)!.push(a);
   }
@@ -55,19 +56,19 @@ function PostRow({ a }: { a: Announcement }) {
   );
 }
 
-export default function AnnouncementsList({ announcements }: { announcements: Announcement[] }) {
+export default function AnnouncementsList({ announcements, copy }: { announcements: Announcement[]; copy: Record<string, string> }) {
   const [query, setQuery] = useState('');
 
   const q = query.trim().toLowerCase();
   const filtered = q
     ? announcements.filter(
         (a) =>
-          a.title.toLowerCase().includes(q) ||
-          (a.excerpt || '').toLowerCase().includes(q)
+          stegaClean(a.title).toLowerCase().includes(q) ||
+          stegaClean(a.excerpt || '').toLowerCase().includes(q)
       )
     : announcements;
 
-  const grouped = groupByYear(filtered);
+  const grouped = groupByYear(filtered, copy.undatedNews);
 
   return (
     <>
@@ -85,14 +86,14 @@ export default function AnnouncementsList({ announcements }: { announcements: An
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search announcements…"
+            placeholder={copy.searchPlaceholder}
             className="w-full pl-9 pr-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-royal-blue focus:border-transparent bg-white"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-              aria-label="Clear search"
+              aria-label={copy.clearSearch}
             >
               ✕
             </button>
@@ -101,22 +102,23 @@ export default function AnnouncementsList({ announcements }: { announcements: An
         {q && (
           <p className="text-sm text-gray-500 mt-2">
             {filtered.length === 0
-              ? 'No results found.'
-              : `${filtered.length} result${filtered.length !== 1 ? 's' : ''} for "${query}"`}
+              ? copy.noSearchResults
+              : ((filtered.length === 1 ? copy.searchResultOne : copy.searchResultMany)
+                .replace('{count}', String(filtered.length)).replace('{query}', query))}
           </p>
         )}
       </div>
 
       {announcements.length === 0 ? (
         <div className="bg-white rounded-lg p-12 text-center">
-          <p className="text-gray-600 text-lg mb-2">No announcements yet.</p>
-          <p className="text-gray-500 text-sm">Check back soon for updates!</p>
+          <p className="text-gray-600 text-lg mb-2">{copy.noAnnouncements}</p>
+          <p className="text-gray-500 text-sm">{copy.checkBack}</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="bg-white rounded-lg p-12 text-center">
-          <p className="text-gray-500">No announcements match &ldquo;{query}&rdquo;.</p>
+          <p className="text-gray-500">{copy.noMatches.replace('{query}', query)}</p>
           <button onClick={() => setQuery('')} className="mt-3 text-sm text-brand-royal-blue hover:underline">
-            Clear search
+            {copy.clearSearch}
           </button>
         </div>
       ) : (

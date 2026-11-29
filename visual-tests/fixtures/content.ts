@@ -1,0 +1,58 @@
+import {writeFileSync} from 'node:fs'
+import {builtInPages} from '../../lib/website-pages'
+import {getSitePageDefaults} from '../../lib/site-page-defaults'
+import {siteSettingsDefaults} from '../../lib/site-settings-defaults'
+
+const block = (text: string) => ({
+  _type: 'block', _key: 'paragraph', style: 'normal', markDefs: [],
+  children: [{_type: 'span', _key: 'text', marks: [], text}],
+})
+
+function link(key: string, label: string, customPath: string, options = {}) {
+  return {_key: key, label, customPath, linkType: 'custom', ...options}
+}
+
+const settings = {_id: 'siteSettings', _type: 'siteSettings', ...siteSettingsDefaults}
+const documents = [
+  settings,
+  ...builtInPages.map(({id, route, title}) => ({
+    _id: id, _type: 'sitePage', ...getSitePageDefaults(route, title, settings),
+  })),
+  {
+    _id: 'navigation', _type: 'navigation', items: [
+      link('news', 'News', '/announcements'),
+      link('programs', 'Programs', '/programs', {children: [
+        link('teams', 'Teams', '/programs#teams'),
+        link('tests', 'Tests Passed', '/tests-passed'),
+      ]}),
+      link('membership', 'Membership', '/membership'),
+      link('about', 'About', '/about', {children: [
+        link('mission', 'Our Mission', '/about#mission'),
+        link('resources', 'Club Resources', '/resources'),
+      ]}),
+      link('donate', 'Donate', '/donate', {highlightButton: true}),
+    ],
+  },
+  {
+    _id: 'slide', _type: 'heroSlide', active: true, order: 1,
+    headline: 'Skate with us', subtitle: 'A San Francisco skating community',
+    imageUrl: '/images/logo.png', imageAlt: 'Skating club logo', ctaLabel: 'Explore programs', ctaHref: '/programs',
+  },
+  {
+    _id: 'news', _type: 'announcement', title: 'Club news', slug: {current: 'club-news'}, archived: false,
+    publishedAt: '2025-01-14T20:00:00Z', excerpt: 'Updates from the club.', content: [block('Our skaters are preparing for the next show.')],
+  },
+  {
+    _id: 'event', _type: 'event', title: 'Club skating showcase', slug: {current: 'club-showcase'},
+    eventType: 'gala', startDate: '2099-03-15T20:00:00Z', isFeatured: true, location: 'Yerba Buena Ice Skating Center',
+    description: [block('Join us for a performance from our club skaters.')],
+  },
+  {_id: 'membership', _type: 'membershipCategory', name: 'Full membership', price: '$135', features: ['Club events', 'Testing']},
+  {_id: 'faq', _type: 'faq', question: 'How do I join?', answer: 'Visit the membership page to get started.', category: 'Membership', order: 1},
+  {_id: 'board', _type: 'boardMember', name: 'Board Member', role: 'President', order: 1},
+  {_id: 'coach', _type: 'coach', name: 'Club Coach', specialties: ['Skating skills']},
+  {_id: 'test', _type: 'testPassed', skaterName: 'Club Skater', testType: 'moves', testLevel: 'Pre-Preliminary', passedDate: '2025-01'},
+  {_id: 'custom', _type: 'page', title: 'Club Bylaws', slug: {current: 'club-bylaws'}, content: [block('The club bylaws are available here.')]},
+]
+
+writeFileSync(process.argv[2], JSON.stringify(documents))

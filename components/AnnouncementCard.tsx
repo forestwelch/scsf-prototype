@@ -1,3 +1,5 @@
+import {fieldMarker} from '@/sanity/lib/field-marker';
+import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import Image from 'next/image';
 import Link from 'next/link';
 import { urlFor } from '@/lib/sanity.image';
@@ -5,9 +7,11 @@ import { Announcement } from '@/lib/sanity.queries';
 
 interface AnnouncementCardProps {
   announcement: Announcement;
+  linkText: string;
 }
 
-export default function AnnouncementCard({ announcement }: AnnouncementCardProps) {
+export default async function AnnouncementCard({ announcement, linkText }: AnnouncementCardProps) {
+  const field = fieldMarker(await isVisualPreview(), 'announcement', announcement._id);
   const imageUrl = announcement.mainImage
     ? urlFor(announcement.mainImage).width(400).height(250).url()
     : null;
@@ -29,6 +33,7 @@ export default function AnnouncementCard({ announcement }: AnnouncementCardProps
         {imageUrl && (
           <div className="relative w-full h-48 shrink-0">
             <Image
+              data-sanity={field?.('mainImage')}
               src={imageUrl}
               alt={announcement.mainImage?.alt || announcement.title}
               fill
@@ -38,7 +43,7 @@ export default function AnnouncementCard({ announcement }: AnnouncementCardProps
         )}
         <div className="p-6 flex flex-col flex-1">
           {formattedDate && (
-            <time className="text-sm text-gray-600 mb-2 block">{formattedDate}</time>
+            <time data-sanity={field?.('publishedAt')} className="text-sm text-gray-600 mb-2 block">{formattedDate}</time>
           )}
           <h3 className="text-xl font-semibold text-brand-charcoal mb-2 group-hover:text-brand-royal-blue transition-colors">
             {announcement.title}
@@ -47,7 +52,7 @@ export default function AnnouncementCard({ announcement }: AnnouncementCardProps
             <p className="text-gray-700 mb-4 line-clamp-3 flex-1">{announcement.excerpt}</p>
           )}
           <span className="text-brand-bridge-orange font-medium inline-flex items-center group-hover:underline mt-auto">
-            Read More
+            {linkText}
             <svg
               className="w-4 h-4 ml-1"
               fill="none"

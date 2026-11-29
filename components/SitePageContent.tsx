@@ -9,7 +9,7 @@ export default async function SitePageContent({route}: {route: string}) {
   return (
     <Container className="py-10 md:py-14">
       <div className="bg-white rounded-lg shadow-sm p-6 md:p-8">
-        <PortableText value={page.content} />
+        <PortableText value={page.content} source={{id: page._id, type: "sitePage", path: "content"}} />
       </div>
     </Container>
   )

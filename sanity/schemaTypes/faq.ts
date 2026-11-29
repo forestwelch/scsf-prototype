@@ -1,3 +1,4 @@
+import {WebsiteDocumentInput} from '../components/WebsiteDocumentInput'
 import { defineField, defineType } from "sanity";
 
 const FAQ_CATEGORIES = [
@@ -13,6 +14,7 @@ export default defineType({
   name: "faq",
   title: "FAQs",
   type: "document",
+  components: {input: WebsiteDocumentInput},
   fields: [
     defineField({
       name: "question",

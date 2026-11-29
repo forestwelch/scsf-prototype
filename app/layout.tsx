@@ -1,13 +1,15 @@
-import { Geist } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import SiteShell from "@/components/SiteShell";
+import ExitVisualPreview from '@/components/ExitVisualPreview';
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
+import {VisualEditing} from 'next-sanity/visual-editing';
+import {SanityLive} from '@/sanity/lib/live';
+import {isVisualPreview} from '@/sanity/lib/website-fetch';
+import {previewReadToken} from '@/sanity/lib/preview-token';
 import Script from "next/script";
 import { getSiteSettings } from "@/lib/sanity.queries";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 export const metadata = {
   title: "Skating Club of San Francisco",
@@ -27,14 +29,21 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const settings = await getSiteSettings();
+  const [settings, preview] = await Promise.all([getSiteSettings(), isVisualPreview()]);
   const analyticsId = settings.googleAnalyticsId?.match(/^G-[A-Z0-9]+$/)?.[0];
 
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} antialiased`}>
-        <SiteShell>{children}</SiteShell>
-        {analyticsId && (
+      <body className={`${GeistSans.variable} antialiased`}>
+        <SiteShell
+          header={<Header />}
+          footer={<Footer visualEditingAvailable={Boolean(previewReadToken)} />}
+          editing={preview && <><VisualEditing /><ExitVisualPreview /></>}
+        >
+          {children}
+        </SiteShell>
+        {preview && <SanityLive />}
+        {!preview && analyticsId && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${analyticsId}`} strategy="afterInteractive" />
             <Script id="google-analytics" strategy="afterInteractive">

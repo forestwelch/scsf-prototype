@@ -1,12 +1,20 @@
+import {fieldMarker} from '@/sanity/lib/field-marker';
+import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import { PortableText as SanityPortableText } from '@portabletext/react';
 import type { ReactNode } from 'react';
+import {getSiteSettings, type SiteSettings} from '@/lib/sanity.queries';
 import { urlFor } from '@/sanity/lib/image';
 
 interface PortableTextProps {
   value: any[];
+  source: {id: string; type: string; path: string};
 }
 
-const components = {
+function portableTextComponents(settings: SiteSettings, source: PortableTextProps['source'], preview: boolean) {
+  const field = fieldMarker(preview, source.type, source.id);
+  const blockMarker = (key?: string) => key && field?.([source.path, {_key: key}]);
+
+return {
   types: {
     image: ({ value }: any) => {
       if (!value?.asset) return null;
@@ -15,6 +23,7 @@ const components = {
         <figure className="my-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            data-sanity={blockMarker(value._key)}
             src={src}
             alt={value.alt || ''}
             className="w-full h-auto rounded-lg shadow-sm"
@@ -34,9 +43,11 @@ const components = {
       return (
         <figure className="my-6">
           {value.caption && <figcaption className="mb-2 text-sm font-semibold text-gray-700">{value.caption}</figcaption>}
-          <iframe title={value.caption || 'PDF document'} src={fileUrl} className="w-full h-[75vh] min-h-[32rem] rounded-lg border border-gray-200" />
+          <div data-sanity={blockMarker(value._key)}>
+            <iframe title={value.caption || settings.pdfTitle} src={fileUrl} className="w-full h-[75vh] min-h-[32rem] rounded-lg border border-gray-200" />
+          </div>
           <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-brand-bridge-orange hover:underline">
-            Open PDF in a new tab
+            {settings.openPdfLabel}
           </a>
         </figure>
       );
@@ -44,9 +55,9 @@ const components = {
     embed: ({ value }: any) => {
       if (!value?.url) return null;
       return (
-        <div className="my-6 rounded-lg overflow-hidden shadow-sm" style={{ height: value.height || 800 }}>
+        <div data-sanity={blockMarker(value._key)} className="my-6 rounded-lg overflow-hidden shadow-sm" style={{ height: value.height || 800 }}>
           <iframe
-            title={value.label || 'Embedded content'}
+            title={value.label || settings.embedTitle}
             src={value.url}
             style={{ border: 0, width: '100%', height: '100%' }}
             // @ts-expect-error — allowTransparency is a valid iframe attr not in React types
@@ -77,12 +88,12 @@ const components = {
         const surroundingText = sourceText.slice(lastIndex, match.index).trim();
         if (surroundingText) rendered.push(<p key={`text-${lastIndex}`} className="mb-4 text-gray-700 leading-relaxed">{surroundingText}</p>);
         const pdfUrl = match[1];
-        const title = match[2] || 'PDF document';
+        const title = match[2] || settings.pdfTitle;
         rendered.push(
-          <figure key={`pdf-${match.index}`} className="my-6">
+          <figure key={`pdf-${match.index}`} data-sanity={blockMarker(value._key)} className="my-6">
             <figcaption className="mb-2 text-sm font-semibold text-gray-700">{title}</figcaption>
             <iframe title={title} src={pdfUrl} className="w-full h-[75vh] min-h-[32rem] rounded-lg border border-gray-200" />
-            <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-brand-bridge-orange hover:underline">Open PDF in a new tab</a>
+            <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-brand-bridge-orange hover:underline">{settings.openPdfLabel}</a>
           </figure>
         );
         lastIndex = shortcodePattern.lastIndex;
@@ -123,11 +134,13 @@ const components = {
     },
   },
 };
+}
 
-export default function PortableText({ value }: PortableTextProps) {
+export default async function PortableText({ value, source }: PortableTextProps) {
   if (!value || !Array.isArray(value)) {
     return null;
   }
 
-  return <SanityPortableText value={value} components={components} />;
+  const [settings, preview] = await Promise.all([getSiteSettings(), isVisualPreview()]);
+  return <SanityPortableText value={value} components={portableTextComponents(settings, source, preview)} />;
 }

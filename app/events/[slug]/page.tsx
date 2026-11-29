@@ -1,17 +1,20 @@
+import {fieldMarker} from '@/sanity/lib/field-marker';
+import {isVisualPreview} from '@/sanity/lib/website-fetch';
+import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import { notFound } from 'next/navigation';
 import Container from '@/components/Container';
 import PortableText from '@/components/PortableText';
-import { getEventBySlug, getAllEvents } from '@/lib/sanity.queries';
+import { getEventBySlug, getAllEvents, getSitePage } from '@/lib/sanity.queries';
 import Link from 'next/link';
 
 export async function generateStaticParams() {
-  const events = await getAllEvents();
+  const events = await getAllEvents('published');
   return events.map((e) => ({ slug: e.slug.current }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const event = await getEventBySlug(slug);
+  const event = await getEventBySlug(slug, 'published');
   if (!event) return {};
   return {
     title: `${event.title} | Skating Club of San Francisco`,
@@ -19,11 +22,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-const eventTypeLabels: Record<string, string> = {
-  gala: 'Annual Gala',
-  competition: 'Competition',
-  testSession: 'Test Session',
-  other: 'Event',
+const eventTypeFields: Record<string, string> = {
+  gala: 'galaLabel', competition: 'competitionLabel', testSession: 'testSessionLabel', other: 'otherLabel',
 };
 
 const eventTypeColors: Record<string, string> = {
@@ -35,10 +35,12 @@ const eventTypeColors: Record<string, string> = {
 
 export default async function EventDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const event = await getEventBySlug(slug);
+  const [event, page] = await Promise.all([getEventBySlug(slug), getSitePage('/events')]);
+  const copy = getPageEditorialCopy('/events', page?.editorialCopy);
 
   if (!event) notFound();
 
+  const field = fieldMarker(await isVisualPreview(), 'event', event._id);
   const startDate = new Date(event.startDate);
   const endDate = event.endDate ? new Date(event.endDate) : null;
   const isPast = startDate < new Date();
@@ -55,22 +57,22 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
       <div className="bg-brand-royal-blue text-white py-16">
         <Container>
           <Link
-            href="/events"
+            href={copy.returnUrl}
             className="inline-flex items-center gap-2 text-white/70 hover:text-white text-sm mb-6 transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
-            All Events
+            {copy.returnLink}
           </Link>
 
           <div className="flex flex-wrap items-center gap-3 mb-4">
             <span className={`text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide ${eventTypeColors[event.eventType] ?? 'bg-white/20 text-white'}`}>
-              {eventTypeLabels[event.eventType] ?? event.eventType}
+              {copy[eventTypeFields[event.eventType]] ?? event.eventType}
             </span>
             {isPast && (
               <span className="text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide bg-white/10 text-white/70">
-                Past Event
+                {copy.pastEvent}
               </span>
             )}
           </div>
@@ -83,15 +85,18 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <span>
-                {formatDate(startDate)}
-                {endDate && ` – ${formatDate(endDate)}`}
+                <time data-sanity={field?.('startDate')}>{formatDate(startDate)}</time>
+                {endDate && <> – <time data-sanity={field?.('endDate')}>{formatDate(endDate)}</time></>}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <span>{formatTime(startDate)}{endDate && ` – ${formatTime(endDate)}`}</span>
+              <span>
+                <time data-sanity={field?.('startDate')}>{formatTime(startDate)}</time>
+                {endDate && <> – <time data-sanity={field?.('endDate')}>{formatTime(endDate)}</time></>}
+              </span>
             </div>
             {event.location && (
               <div className="flex items-center gap-2">
@@ -112,16 +117,17 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
           {event.ticketLink && !isPast && (
             <div className="mb-10 bg-brand-golden-yellow/10 border border-brand-golden-yellow/30 rounded-lg p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
-                <p className="font-semibold text-brand-charcoal">Ready to join us?</p>
-                <p className="text-sm text-gray-600">Tickets and registration are now open.</p>
+                <p className="font-semibold text-brand-charcoal">{copy.ticketHeading}</p>
+                <p className="text-sm text-gray-600">{copy.ticketMessage}</p>
               </div>
               <a
+                data-sanity={field?.('ticketLink')}
                 href={event.ticketLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-brand-golden-yellow text-brand-charcoal px-6 py-3 rounded-md font-semibold hover:bg-yellow-500 transition-colors whitespace-nowrap"
               >
-                Get Tickets / Register →
+                {copy.ticketButton}
               </a>
             </div>
           )}
@@ -129,22 +135,22 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
           {/* Description */}
           {event.description && event.description.length > 0 && (
             <div className="bg-white rounded-lg shadow-sm p-8 prose prose-lg max-w-none">
-              <PortableText value={event.description} />
+              <PortableText value={event.description} source={{id: event._id, type: "event", path: "description"}} />
             </div>
           )}
 
           {!event.description && (
             <div className="bg-white rounded-lg shadow-sm p-8 text-gray-500 text-center">
-              More details coming soon.
+              {copy.detailsPlaceholder}
             </div>
           )}
 
           <div className="mt-8">
             <Link
-              href="/events"
+              href={copy.returnUrl}
               className="text-brand-bridge-orange hover:underline font-medium flex items-center gap-2"
             >
-              ← Back to all events
+              {copy.returnFooter}
             </Link>
           </div>
         </div>

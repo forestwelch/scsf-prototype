@@ -1,9 +1,11 @@
+import {WebsiteDocumentInput} from '../components/WebsiteDocumentInput'
 import { defineField, defineType } from "sanity";
 
 export default defineType({
   name: "announcement",
   title: "Announcements",
   type: "document",
+  components: {input: WebsiteDocumentInput},
   fields: [
     defineField({
       name: "title",

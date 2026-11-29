@@ -1,119 +1,175 @@
-import {UsersIcon, DocumentIcon, CalendarIcon, CogIcon, UploadIcon} from '@sanity/icons'
-import type {StructureResolver} from 'sanity/structure'
-import ImportTestsPassedTool from './tools/importTestsPassed/ImportTestsPassedTool'
+import {AddIcon, CogIcon, DocumentIcon, ImageIcon, UploadIcon} from '@sanity/icons'
+import {map} from 'rxjs'
+import type {ListItemBuilder, StructureResolver} from 'sanity/structure'
+import {builtInPages} from '@/lib/website-pages'
+import {navigationQuery, resolveNavHref, type NavItem, type NavLink} from '@/lib/website-navigation'
 import {apiVersion} from './env'
+import ImagesInUse from './components/ImagesInUse'
+import AddPagePane from './components/AddPagePane'
+import ImportTestsPassedTool from './tools/importTestsPassed/ImportTestsPassedTool'
 
-const builtInPages = [
-  {title: 'Home', route: '/', id: 'site-page-home'},
-  {title: 'About', route: '/about', id: 'site-page-about'},
-  {title: 'Membership', route: '/membership', id: 'site-page-membership'},
-  {title: 'Programs', route: '/programs', id: 'site-page-programs'},
-  {title: 'Events', route: '/events', id: 'site-page-events'},
-  {title: 'Resources', route: '/resources', id: 'site-page-resources'},
-  {title: 'Tests Passed', route: '/tests-passed', id: 'site-page-tests-passed'},
-  {title: 'Announcements', route: '/announcements', id: 'site-page-announcements'},
-  {title: 'FAQs', route: '/faqs', id: 'site-page-faqs'},
-  {title: 'Donate', route: '/donate', id: 'site-page-donate'},
-  {title: 'Contact', route: '/contact', id: 'site-page-contact'},
-  {title: 'SCSF Coaches', route: '/scsf-coaches', id: 'site-page-scsf-coaches'},
-  {title: 'Newsletter Archive', route: '/the-inside-edge-newsletter-archive', id: 'site-page-newsletter-archive'},
-]
+const sectionFields: Record<string, string> = {
+  '/membership#join': 'membershipRenewalTitle',
+  '/membership#conduct': 'membershipInfoSections',
+  '/membership#skatesafe': 'membershipInfoSections',
+  '/about#mission': 'aboutMissionHeading',
+  '/about#members': 'aboutMembersHeading',
+  '/about#programs': 'aboutProgramsHeading',
+  '/about#history': 'aboutHistoryHeading',
+  '/about#board': 'aboutBoardHeading',
+}
 
-export const structure: StructureResolver = (S) =>
-  S.list()
-    .title('Edit website content')
-    .items([
-      S.listItem()
-        .title('Pages')
-        .id('pages')
-        .icon(DocumentIcon)
-        // All fixed site pages are immediately visible here; custom pages are
-        // grouped in the same pane rather than hidden behind a second Pages menu.
-        .child(S.list().title('Pages').id('website-pages').items([
-          ...builtInPages.map((page) =>
-            S.listItem().title(page.title).id(page.id).child(
-              S.document()
-                .schemaType('sitePage')
-                .documentId(page.id)
-                .initialValueTemplate('sitePageWithRoute', {route: page.route, title: page.title})
-                .title(page.title)
-            )
-          ),
-          S.divider(),
-          S.listItem().title('Custom pages').id('other-pages').child(
-            S.documentTypeList('page').title('Custom pages').apiVersion(apiVersion)
-          ),
-        ])),
-      S.listItem()
-        .title('Events')
-        .id('events')
-        .icon(CalendarIcon)
-        .child(S.documentTypeList('event').title('Events').apiVersion(apiVersion)),
-      S.listItem()
-        .title('Announcements')
-        .id('announcements')
-        .child(S.documentTypeList('announcement').title('Announcements').apiVersion(apiVersion)),
-      S.listItem()
-        .title('FAQs')
-        .id('faqs')
-        .child(S.documentTypeList('faq').title('FAQs').apiVersion(apiVersion)),
-      S.listItem()
-        .title('Membership categories & fees')
-        .id('membershipCategories')
-        .child(S.documentTypeList('membershipCategory').title('Membership categories & fees').apiVersion(apiVersion)),
-      S.listItem()
-        .title('People')
-        .id('people')
-        .icon(UsersIcon)
-        .child(S.list().title('People').items([
-          S.listItem().title('Board members').id('boardMembers').child(
-            S.documentTypeList('boardMember').title('Board members').apiVersion(apiVersion)
-          ),
-          S.listItem().title('Coaches').id('coaches').child(
-            S.documentTypeList('coach').title('Coaches').apiVersion(apiVersion)
-          ),
-        ])),
-      S.listItem()
-        .title('Tests Passed')
-        .id('testPassed')
-        .child(S.list().title('Tests Passed').items([
-          S.listItem().title('All test records').id('all-records').child(
-            S.documentTypeList('testPassed')
-              .title('All test records')
-              .defaultOrdering([{field: 'uploadedAt', direction: 'desc'}])
-          ),
-          ...[
-            {title: 'Skating Skills', value: 'moves'},
-            {title: 'Singles', value: 'freeskate'},
-            {title: 'Dance', value: 'dance'},
-          ].map(({title, value}) => S.listItem().title(title).child(
-            S.documentTypeList('testPassed')
-              .title(title)
-              .filter(`_type == "testPassed" && testType == "${value}"`)
-              .apiVersion(apiVersion)
-              .defaultOrdering([{field: 'uploadedAt', direction: 'desc'}])
-          )),
-          S.divider(),
-          S.listItem()
-            .title('Upload a spreadsheet')
-            .id('upload-spreadsheet')
-            .icon(UploadIcon)
-            .child(S.component(ImportTestsPassedTool).title('Upload test results')),
-        ])),
-      S.listItem()
-        .title('Home page slides')
-        .id('heroSlides')
-        .child(S.documentTypeList('heroSlide').title('Home page slides').apiVersion(apiVersion)),
-      S.listItem()
-        .title('Website settings')
-        .id('websiteSettings')
-        .icon(CogIcon)
-        .child(S.list().title('Website settings').items([
-          S.listItem().title('Navigation menu').id('navigation').child(
-            S.document().schemaType('navigation').documentId('navigation').title('Navigation menu')
-          ),
-          S.listItem().title('Contact, social links & analytics').id('siteSettings').child(
-            S.document().schemaType('siteSettings').documentId('siteSettings').title('Contact, social links & analytics')
-          ),
-        ])),
+type SiteMenu = {menu: {items?: NavItem[]} | null; customPages: Array<{_id: string; slug: string}>}
+
+export const structure: StructureResolver = (S, {documentStore}) => {
+  const collection = (type: string, title: string) =>
+    S.listItem().id(type).title(title).child(S.documentTypeList(type).title(title).apiVersion(apiVersion))
+
+  const navigation = (title: string) => S.listItem().id('navigation').title(title).child(
+    S.document().schemaType('navigation').documentId('navigation').title('Website menu'),
+  )
+  const settings = S.document().schemaType('siteSettings').documentId('siteSettings').title('Contact, social links & analytics')
+  const contact = S.listItem().id('siteSettings').title('Contact, social links & analytics').child(
+    settings,
+  )
+  const testTools = [
+    collection('testPassed', 'All test records').child(
+      S.documentTypeList('testPassed').title('All test records').defaultOrdering([{field: 'uploadedAt', direction: 'desc'}]),
+    ),
+    ...[
+      {title: 'Skating Skills', value: 'moves'},
+      {title: 'Singles', value: 'freeskate'},
+      {title: 'Dance', value: 'dance'},
+    ].map(({title, value}) => S.listItem().id(value).title(title).child(
+      S.documentTypeList('testPassed').title(title).apiVersion(apiVersion)
+        .filter('_type == "testPassed" && testType == $testType').params({testType: value})
+        .defaultOrdering([{field: 'uploadedAt', direction: 'desc'}]),
+    )),
+    S.listItem().title('Upload a spreadsheet').id('upload-spreadsheet').icon(UploadIcon).child(
+      S.component(ImportTestsPassedTool).title('Upload test results'),
+    ),
+  ]
+  const pageTools: Record<string, ListItemBuilder[]> = {
+    '/': [collection('heroSlide', 'Home page slides')],
+    '/announcements': [collection('announcement', 'News posts')],
+    '/events': [collection('event', 'Event listings')],
+    '/membership': [collection('membershipCategory', 'Categories & fees')],
+    '/about': [collection('boardMember', 'Board members'), contact],
+    '/resources': [collection('coach', 'Coaches directory')],
+    '/scsf-coaches': [collection('coach', 'Coaches directory')],
+    '/faqs': [collection('faq', 'Questions & answers')],
+    '/tests-passed': testTools,
+    '/contact': [contact],
+  }
+
+  function builtInEditor(page: typeof builtInPages[number], title = page.title, id = page.id, field?: string) {
+    return S.listItem().id(field ? `${id}-field-${field}` : id).title(title).child(
+      S.document().schemaType('sitePage').documentId(page.id)
+        .initialValueTemplate('sitePageWithRoute', {route: page.route, title: page.title})
+        .title(page.title),
+    )
+  }
+
+  function pagesPane({menu, customPages}: SiteMenu) {
+    const items = menu?.items ?? []
+    const customPagesByPath = new Map(customPages.map(({_id, slug}) => [`/${slug}`, _id]))
+    const navigationPaths = new Set<string>()
+
+    function editor(link: NavLink, id: string, title = link.label) {
+      const href = resolveNavHref(link)
+      const [route, section] = href.startsWith('/') && !href.startsWith('//')
+        ? href.split(/[?#]/)
+        : []
+      if (route) navigationPaths.add(route)
+      const page = builtInPages.find((candidate) => candidate.route === route)
+      if (page) {
+        if (route === '/membership' && section === 'categories') {
+          return S.listItem().id(id).title(title).child(S.list().title(title).items([
+            pageTools['/membership'][0],
+            builtInEditor(page, 'Categories heading, intro & transfer fees', page.id, 'membershipCategoriesTitle'),
+          ]))
+        }
+
+        const sectionCollection = {
+          '/about#board': pageTools['/about'],
+          '/resources#coaches': pageTools['/resources'],
+        }[href]
+        const tools = sectionCollection ?? (!section ? pageTools[route] : undefined)
+        return tools
+          ? S.listItem().id(id).title(title).child(S.list().title(title)
+            .items([builtInEditor(page, section ? 'Section text' : 'Page text & links', page.id, sectionFields[href]), ...tools]))
+          : builtInEditor(page, title, id, sectionFields[href])
+      }
+
+      const customId = route && (link.linkType === 'page' ? link.page?._id : customPagesByPath.get(route))
+      return customId
+        ? S.listItem().id(id).title(title).child(S.document().schemaType('page').documentId(customId).title(title))
+        : S.listItem().id(id).title(title).child(
+          S.document().schemaType('navigation').documentId('navigation').title('Website menu'),
+        )
+    }
+
+    const menuSections = items.map((item) => {
+      const id = `menu-${item._key}`
+      const children = item.highlightButton ? [] : item.children ?? []
+      const samePage = children.some((child) => resolveNavHref(child) === resolveNavHref(item))
+      const links = children.map((child) => editor(child, `link-${child._key}`))
+      const page = builtInPages.find((candidate) => candidate.route === resolveNavHref(item))
+      const showTools = page && !children.some((child) => {
+        const href = resolveNavHref(child)
+        return href === '/membership#categories' && page.route === '/membership'
+          || href === '/about#board' && page.route === '/about'
+      })
+      if (page) navigationPaths.add(page.route)
+      const primary = page
+        ? [builtInEditor(page, 'Page text & links')]
+        : samePage ? [] : [editor(item, 'page', 'Page text & links')]
+      return S.listItem().id(id).title(item.label).child(S.list().title(item.label).items([
+        ...primary,
+        ...links,
+        ...((showTools && pageTools[page.route]) || []),
+        S.divider(), navigation('Move submenu links'),
+      ]))
+    })
+
+    const home = builtInPages[0]
+    const otherPages = builtInPages.filter(({route}) => route !== '/' && !navigationPaths.has(route))
+    return S.list().title('Pages').id('website-pages').items([
+      S.listItem().id('home').title('Home').child(S.list().title('Home').items([
+        builtInEditor(home, 'Homepage text & links'),
+        ...pageTools['/'],
+        collection('announcement', 'News posts'),
+        collection('event', 'Event listings'),
+      ])),
+      ...menuSections,
+      S.divider(),
+      S.listItem().title('Add a page').id('add-page').icon(AddIcon).child(
+        S.component(AddPagePane).title('Add a page'),
+      ),
+      S.listItem().id('other-pages').title('All custom pages').child(
+        S.documentTypeList('page').title('All custom pages').apiVersion(apiVersion),
+      ),
+      S.listItem().id('built-in-pages').title('All built-in pages').child(
+        S.list().title('All built-in pages').items(builtInPages.map((page) => builtInEditor(page))),
+      ),
+      ...otherPages.map((page) => editor(
+        {_key: page.id, label: page.title, linkType: 'custom', customPath: page.route}, page.id,
+      )),
     ])
+  }
+
+  const query = `{
+    "menu": ${navigationQuery},
+    "customPages": *[_type == "page" && defined(slug.current)]{_id, "slug": slug.current}
+  }`
+  return S.list().title('Website editor').items([
+    S.listItem().id('pages').title('Pages').icon(DocumentIcon).child(() =>
+      documentStore.listenQuery(query, {}, {apiVersion, perspective: 'published'})
+        .pipe(map(pagesPane)),
+    ),
+    S.listItem().id('images-in-use').title('Images in use').icon(ImageIcon).child(
+      S.component(ImagesInUse).title('Images in use'),
+    ),
+    S.listItem().id('websiteSettings').title('Website settings').icon(CogIcon).child(settings),
+  ])
+}

@@ -1,5 +1,6 @@
+import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
-import { findEmbed, getAllAnnouncements, getSiteSettings, getSitePage } from '@/lib/sanity.queries';
+import { getAllAnnouncements, getSitePage } from '@/lib/sanity.queries';
 import AnnouncementsList from './AnnouncementsList';
 import SitePageHeader from '@/components/SitePageHeader';
 import SitePageContent from '@/components/SitePageContent';
@@ -10,46 +11,47 @@ export const metadata = {
 };
 
 export default async function AnnouncementsPage() {
-  const [announcements, settings, pageCopy] = await Promise.all([getAllAnnouncements(), getSiteSettings(), getSitePage('/announcements')]);
-  const newsletterSignup = findEmbed(settings, 'newsletter-signup');
-  const newsletterUrl = pageCopy?.announcementsNewsletterUrl || newsletterSignup?.url;
-  const showNewsletter = pageCopy?.announcementsShowNewsletterSignup ?? (settings.announcementsShowNewsletterSignup === true);
-  const showInstagram = pageCopy?.announcementsShowInstagram ?? (settings.announcementsShowInstagram === true);
-  const instagramUrl = pageCopy?.announcementsInstagramUrl || settings.instagramUrl;
+  const [announcements, pageCopy] = await Promise.all([getAllAnnouncements(), getSitePage('/announcements')]);
+  const newsletterUrl = pageCopy?.announcementsNewsletterUrl;
+  const showNewsletter = pageCopy?.announcementsShowNewsletterSignup;
+  const showInstagram = pageCopy?.announcementsShowInstagram;
+  const instagramUrl = pageCopy?.announcementsInstagramUrl;
+
+  const copy = getPageEditorialCopy('/announcements', pageCopy?.editorialCopy);
 
   return (
     <div className="min-h-screen bg-brand-off-white">
-      <SitePageHeader route="/announcements" fallbackTitle={settings.announcementsPageTitle || 'Announcements'} fallbackDescription={settings.announcementsPageIntro || 'Stay up to date with the latest news from the Skating Club of San Francisco.'}>
+      <SitePageHeader route="/announcements">
           {announcements.length > 0 && (
-            <p className="text-white/60 text-sm mt-3">{announcements.length} posts</p>
+            <p className="text-white/60 text-sm mt-3">{announcements.length} {copy.postCountLabel}</p>
           )}
       </SitePageHeader>
 
       <Container className="py-12 md:py-16">
         {(showNewsletter && newsletterUrl || showInstagram && instagramUrl) && (
-          <section className="mb-12 grid gap-6 md:grid-cols-2" aria-label="Follow club updates">
+          <section className="mb-12 grid gap-6 md:grid-cols-2" aria-label={copy.newsSignupLabel}>
             {showNewsletter && newsletterUrl && (
               <div className="bg-white rounded-lg shadow-sm p-6">
-                <h2 className="text-xl font-bold text-brand-charcoal mb-3">Get club updates by email</h2>
+                <h2 className="text-xl font-bold text-brand-charcoal mb-3">{copy.getClubUpdatesByEmail}</h2>
                 <iframe
-                  title={newsletterSignup.label || 'Newsletter signup'}
+                  title={pageCopy?.announcementsNewsletterFrameTitle}
                   src={newsletterUrl}
                   className="w-full border-0"
-                  height={newsletterSignup?.height || 280}
+                  height={pageCopy?.announcementsNewsletterFrameHeight}
                   loading="lazy"
                 />
               </div>
             )}
             {showInstagram && instagramUrl && (
               <div className="bg-white rounded-lg shadow-sm p-6 flex flex-col justify-center">
-                <h2 className="text-xl font-bold text-brand-charcoal mb-3">{pageCopy?.announcementsInstagramHeading || 'Follow us on Instagram'}</h2>
-                <p className="text-gray-600 mb-5">{pageCopy?.announcementsInstagramIntro || 'See club photos, updates, and community news on Instagram.'}</p>
-                <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="text-brand-bridge-orange font-semibold hover:underline">Visit SCSF on Instagram →</a>
+                <h2 className="text-xl font-bold text-brand-charcoal mb-3">{pageCopy?.announcementsInstagramHeading}</h2>
+                <p className="text-gray-600 mb-5">{pageCopy?.announcementsInstagramIntro}</p>
+                <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="text-brand-bridge-orange font-semibold hover:underline">{copy.visitScsfOnInstagram}</a>
               </div>
             )}
           </section>
         )}
-        <AnnouncementsList announcements={announcements} />
+        <AnnouncementsList announcements={announcements} copy={copy} />
       </Container>
       <SitePageContent route="/announcements" />
     </div>

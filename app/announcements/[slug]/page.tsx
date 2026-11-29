@@ -1,8 +1,11 @@
+import {fieldMarker} from '@/sanity/lib/field-marker';
+import {isVisualPreview} from '@/sanity/lib/website-fetch';
+import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import Container from '@/components/Container';
-import { getAnnouncementBySlug, getAllAnnouncements } from '@/lib/sanity.queries';
+import { getAnnouncementBySlug, getAllAnnouncements, getSitePage } from '@/lib/sanity.queries';
 import { urlFor } from '@/lib/sanity.image';
 import PortableText from '@/components/PortableText';
 
@@ -11,7 +14,7 @@ interface PageProps {
 }
 
 export async function generateStaticParams() {
-  const announcements = await getAllAnnouncements();
+  const announcements = await getAllAnnouncements('published');
   return announcements.map((announcement) => ({
     slug: announcement.slug.current,
   }));
@@ -19,7 +22,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
-  const announcement = await getAnnouncementBySlug(slug);
+  const announcement = await getAnnouncementBySlug(slug, 'published');
 
   if (!announcement) {
     return {
@@ -35,12 +38,14 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function AnnouncementPage({ params }: PageProps) {
   const { slug } = await params;
-  const announcement = await getAnnouncementBySlug(slug);
+  const [announcement, page] = await Promise.all([getAnnouncementBySlug(slug), getSitePage('/announcements')]);
+  const copy = getPageEditorialCopy('/announcements', page?.editorialCopy);
 
   if (!announcement) {
     notFound();
   }
 
+  const field = fieldMarker(await isVisualPreview(), 'announcement', announcement._id);
   const imageUrl = announcement.mainImage
     ? urlFor(announcement.mainImage).width(1200).height(600).url()
     : null;
@@ -57,7 +62,7 @@ export default async function AnnouncementPage({ params }: PageProps) {
     <div className="min-h-screen bg-brand-off-white">
       <Container className="py-12 md:py-16">
         <Link
-          href="/announcements"
+          href={copy.backUrl}
           className="text-brand-bridge-orange hover:underline inline-flex items-center mb-6"
         >
           <svg
@@ -73,13 +78,14 @@ export default async function AnnouncementPage({ params }: PageProps) {
               d="M15 19l-7-7 7-7"
             />
           </svg>
-          Back to Announcements
+          {copy.backLink}
         </Link>
 
         <article className="bg-white rounded-lg shadow-sm overflow-hidden max-w-4xl mx-auto">
           {imageUrl && (
             <div className="relative w-full h-64 md:h-96">
               <Image
+                data-sanity={field?.('mainImage')}
                 src={imageUrl}
                 alt={announcement.mainImage?.alt || announcement.title}
                 fill
@@ -96,18 +102,18 @@ export default async function AnnouncementPage({ params }: PageProps) {
 
             <div className="flex items-center gap-4 text-gray-600 mb-6 pb-6 border-b">
               {formattedDate && (
-                <time className="text-sm">{formattedDate}</time>
+                <time data-sanity={field?.('publishedAt')} className="text-sm">{formattedDate}</time>
               )}
               {announcement.author && (
                 <span className="text-sm">
-                  By {announcement.author}
+                  {copy.byline} {announcement.author}
                 </span>
               )}
             </div>
 
             {announcement.content && (
               <div className="prose prose-lg max-w-none">
-                <PortableText value={announcement.content} />
+                <PortableText value={announcement.content} source={{id: announcement._id, type: "announcement", path: "content"}} />
               </div>
             )}
 
