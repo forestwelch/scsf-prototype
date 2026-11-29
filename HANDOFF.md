@@ -15,20 +15,21 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 ## Active agent lanes and file locks
 
-Lane scope is the default assignment. The **Locked files** column is the current write grant.
+Select the lane for the running model. The **Locked files** column is the current write grant.
 
-| Lane | Owns by default | Active task and worktree | Locked files |
-| --- | --- | --- | --- |
-| Codex | Thought Leader, Architect, and Complex Builder. Owns design direction, `$impeccable critique`, and cross-cutting implementation and Sanity contracts. | PUBLIC-02 · `codex/public-02-about-history` | `app/about/page.tsx`, `sanity/schemaTypes/sitePage.ts`, `lib/sanity.queries.ts`, `visual-tests/about-history.browser.ts` |
-| OpenCode | Mid-Complexity Builder. Owns interactive features, filters, and multi-component builds within assigned files. | Available | None |
-| Antigravity | Scoped UI and Playwright QA. Owns single-component polish, typography and spacing refinements, and browser assertions. | PUBLIC-07 · `antigravity/public-07-home-spotlight` | `visual-tests/fixtures/content.ts`, `visual-tests/home-spotlight.browser.ts` |
+| Lane | Model | Owns by default | Active task and worktree | Locked files |
+| --- | --- | --- | --- | --- |
+| Codex High | GPT-6.2 Sol, high | Staging integration, release blockers, architecture, and Sanity contracts. | STAGING-01 · `codex-high/staging-01-integration` | See STAGING-01 file locks below |
+| Codex Low | GPT-5.6 Luna, medium | Editor QA preparation, scoped UI polish, and Playwright checks. | PUBLIC-06 · `codex-low/public-06-resources-jump-links` | `app/resources/page.tsx`, `visual-tests/resources-jump-links.browser.ts` |
+| OpenCode | `opencode/deepseek-v4.1-flash-free` | Interactive pages, scoped implementation, and content checks. | Available | None |
+| Antigravity | Scoped UI and Playwright QA. | PUBLIC-07 · `antigravity/public-07-home-spotlight` | `visual-tests/fixtures/content.ts`, `visual-tests/home-spotlight.browser.ts` |
 
 ## Self-Serve Pickup Protocol (Read First)
 
 When told to pick up your next task, execute this exact sequence without scanning unrelated files:
 
 1. **Identify Your Lane & Claim One `Ready` Task:**
-   - Check the **Idea and critique backlog** for the highest-priority (`P1` before `P2`) task assigned to your lane (`Codex`, `OpenCode`, or `Antigravity`) with status `Ready`.
+   - Check the **Idea and critique backlog** for the highest-priority Ready task in your lane. Take `P0` before `P1` before `P2`.
    - Skip any `Blocked` or `Active` tasks. If no `Ready` task exists for your lane, stop immediately and report `"No Ready tasks in my lane."`
    - Update `HANDOFF.md` immediately: set your lane's **Active task and worktree** and **Locked files**, and change the backlog row status from `Ready` to `Active`.
 
@@ -62,7 +63,7 @@ The public-site proposals are ready to claim. Use published content read-only an
 | PUBLIC-03 | OpenCode · Ready · P1 | `/membership#categories`. Put the nine fee choices within easy reach and make them comparable. Keep the in-page category link first for new members and keep renewal visible. Align the category name, eligibility and price, with details in a disclosure that uses the existing category label. | `app/membership/page.tsx`, `app/membership/MembershipCategories.tsx` (new), `visual-tests/membership-categories.browser.ts` (new) | On a 375 px phone a visitor can reach categories directly from the opening section and compare two names and prices without opening details or scrolling sideways. Keyboard disclosure exposes the existing benefits. Preserve category IDs, stored prices and eligibility, renewal checklist and EntryEeze destination. Verify on the fixture and with published categories read-only. |
 | PUBLIC-04 | OpenCode · Ready · P1 | `/events`, including the existing link from `/programs#tests`. Add a shareable event-type view for test sessions, competitions and galas using the existing event labels and records. Keep past events findable when upcoming is empty and link past entries to their existing detail routes. | `app/events/page.tsx`, `app/events/EventsAgenda.tsx` (new), `visual-tests/events-agenda.browser.ts` (new) | A direct `/events?type=testSession` visit, refresh and Back preserve the intended view. Show upcoming events by date. When there are no matches, retain the existing empty message and give a path back to unfiltered events or the past list. Past event links open the correct detail and location text reaches 4.5:1 contrast. Test a populated fixture and the read-only empty-upcoming state at 375 px. |
 | PUBLIC-05 | Antigravity · Ready · P2 | `/announcements`. Polish the announcement list. At 375 px a long headline clips and the search clear button measures 12 × 24 px. Let titles wrap, place the date underneath at narrow widths, and enlarge the clear control. | `app/announcements/AnnouncementsList.tsx`, `visual-tests/announcement-list.browser.ts` (new) | The full “USFS Graduating Seniors Program” title is readable on a 375 px phone without sideways scrolling. Dates and the search placeholder reach 4.5:1 contrast. Search has a programmatic name using the existing copy, the result count is announced, and the clear button is at least 44 × 44 px with visible focus. Search and post links still work at 768 and 1440 px. |
-| PUBLIC-06 | Antigravity · Ready · P2 | `/resources`. Make the six existing jump links visible in a wrapped layout on phones. The current 678 px list sits in a 343 px scrollport at 375 px and hides Coaches, Ice Time and Club Jackets off-screen. | `app/resources/page.tsx`, `visual-tests/resources-jump-links.browser.ts` (new) | All six destinations are visible without horizontal scrolling at 375 px, with 44 px touch targets and visible keyboard focus. Activating Ice Time or Club Jackets leaves its heading below the visible header. Keep saved URLs and verify the tablet and desktop layouts still work. |
+| PUBLIC-06 | Codex Low · **Active** · P2 | `/resources`. Make the six existing jump links visible in a wrapped layout on phones. The current 678 px list sits in a 343 px scrollport at 375 px and hides Coaches, Ice Time and Club Jackets off-screen. | `app/resources/page.tsx`, `visual-tests/resources-jump-links.browser.ts` (new) | All six destinations are visible without horizontal scrolling at 375 px, with 44 px touch targets and visible keyboard focus. Activating Ice Time or Club Jackets leaves its heading below the visible header. Keep saved URLs and verify the tablet and desktop layouts still work. |
 | PUBLIC-07 | Antigravity · **Active** · P1 | `/`. Add lasting Playwright coverage and review the Home and open-menu screenshots. Start from `1842092` on `codex/public-01-home-spotlight`. | `visual-tests/fixtures/content.ts`, `visual-tests/home-spotlight.browser.ts` (new) | At 375, 768, and 1440 px, verify a stable headline and link after six seconds, 44 × 44 px controls below the copy, keyboard and touch selection, wrapping, and the correct responsive crop. Cover a single slide without controls and a multi-slide draft whose image edit marker follows selection. Review and refresh only the affected macOS Chromium baselines below. |
 
 | Task | Conditional screenshot locks |
