@@ -39,6 +39,17 @@ const documents = [
     imageUrl: '/images/logo.png', imageAlt: 'Skating club logo', ctaLabel: 'Explore programs', ctaHref: '/programs',
   },
   {
+    _id: 'slide-2', _type: 'heroSlide', active: true, order: 2,
+    headline: 'Join our community', subtitle: 'Skaters of all levels welcome',
+    imageUrl: '/images/logo.png', imageAlt: 'Skating club logo', ctaLabel: 'View membership', ctaHref: '/membership',
+  },
+  // Draft slide for image-edit marker tests (accessed via ?perspective=drafts in draft preview)
+  {
+    _id: 'drafts.slide', _type: 'heroSlide', active: true, order: 1,
+    headline: 'Skate with us (draft)', subtitle: 'A San Francisco skating community',
+    imageUrl: '/images/logo.png', imageAlt: 'Skating club logo', ctaLabel: 'Explore programs', ctaHref: '/programs',
+  },
+  {
     _id: 'news', _type: 'announcement', title: 'Club news', slug: {current: 'club-news'}, archived: false,
     publishedAt: '2025-01-14T20:00:00Z', excerpt: 'Updates from the club.', content: [block('Our skaters are preparing for the next show.')],
   },
