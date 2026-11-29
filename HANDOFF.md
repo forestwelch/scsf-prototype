@@ -48,7 +48,7 @@ Each task can be handed to any builder by ID. Take one at a time. The existing `
 - **Exact file locks.** `sanity/tools/importTestsPassed/ImportTestsPassedTool.tsx`, `sanity/tools/importTestsPassed/batch-date.ts` and `tests/import-tests-passed-date.test.ts` (new if needed for the focused regression).
 - **Proof.** Confirm neither select alone enables import. Select January of a prior year, exclude one row, and click **Import**. Check the success count, the exact saved `YYYY-01`, and the public year and month in `/tests-passed`. Reimport once to confirm the same record ID, then remove that record. Cover January, December, and missing selections in the focused regression. Keep the task open if the staging write is still blocked.
 
-### STUDIO-02 · Ready · Fix the spreadsheet picker and its initial state
+### STUDIO-02 · Done · Fix the spreadsheet picker and its initial state
 
 - **Start here.** The same importer renders an unstyled file input. Its critical card is gated by `parseError`, which starts as null. Reproduce the reported initial error in a fresh staging tab before changing the error handling.
 - **Change.** Use one neutral Sanity-style **Choose spreadsheet** control with visible keyboard focus, accepted file types, and a selected filename. Show parse feedback after an attempted bad selection. Make cancel, valid replacement, and **Start over** leave the expected clean state. A failed parse must clear the rows from the previous workbook.
@@ -122,6 +122,7 @@ Use published content read-only and local fixtures for public-site acceptance. T
 | PUBLIC-06 | `9b8dbfe` | Resource jump links, touch targets, and sticky-header offsets. |
 | EDITOR-PREP | [PR #1](https://github.com/forestwelch/scsf-prototype/pull/1), [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) | Editor improvements deployed. Staging write checks and board walkthroughs were prepared. EDITOR-01 tracks the staging suite. Board members use production for read-only walkthroughs. |
 | STUDIO-01 | `f1df0e1` (branch `task/STUDIO-01`) | Replaced the `type="month"` text input with labeled **Month** and **Year** Sanity selects. Month lists full names; Year runs current year down to 1900; both start blank; Import enables only with a month, year, and at least one included row; Start over clears both. Saved `passedDate` stays `YYYY-MM`. Verified: `bun test tests/import-tests-passed-date.test.ts` (5 pass), `bun run lint` clean, `bun run build` (TypeScript) clean. Live staging write proof remains with EDITOR-01 (needs an authorized staging session). |
+| STUDIO-02 | branch `task/STUDIO-02` | Replaced the unstyled file input with a neutral Sanity **Choose spreadsheet** button (keyboard-focusable) over a hidden `accept=".xlsx,.xls"` input, plus a selected/no-file label. Failed parses clear prior rows and show one actionable error; Start over clears the native input value so the same file can be reselected. Verified: `bun run lint` clean, `bun test tests` (23 pass), `bun run build` (TypeScript) clean. Live signed-in staging click path remains with EDITOR-01. |
 
 ## Staging readiness — 2026-11-29
 

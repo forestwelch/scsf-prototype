@@ -10,7 +10,7 @@ import {
   Stack,
   Text,
 } from '@sanity/ui'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useClient } from 'sanity'
 
 import { type Distinction, type ParsedRow, parseWorkbookFile, type TestType } from './parse'
@@ -42,6 +42,7 @@ function slugPart(s: string): string {
 
 export default function ImportTestsPassedTool() {
   const client = useClient({ apiVersion: '2024-01-01' })
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [fileName, setFileName] = useState<string | null>(null)
   const [rows, setRows] = useState<Row[]>([])
@@ -148,6 +149,7 @@ export default function ImportTestsPassedTool() {
     setImportError(null)
     setBatchMonth('')
     setBatchYear('')
+    if (fileInputRef.current) fileInputRef.current.value = ''
   }, [])
 
   const monthOptions = getMonthOptions()
@@ -171,12 +173,28 @@ export default function ImportTestsPassedTool() {
           <Card padding={4} radius={2} shadow={1}>
             <Stack space={4}>
               <input
+                ref={fileInputRef}
                 type="file"
                 accept=".xlsx,.xls"
                 onChange={onFileInputChange}
                 disabled={importing}
+                style={{ display: 'none' }}
+                tabIndex={-1}
+                aria-hidden="true"
               />
-              {fileName && <Text size={1} muted>Loaded: {fileName}</Text>}
+              <Flex gap={3} align="center" wrap="wrap">
+                <Button
+                  text="Choose spreadsheet"
+                  mode="ghost"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={importing}
+                />
+                {fileName ? (
+                  <Text size={1} muted>Selected: {fileName}</Text>
+                ) : (
+                  <Text size={1} muted>No spreadsheet selected.</Text>
+                )}
+              </Flex>
               {parseError && (
                 <Card padding={3} radius={2} tone="critical">
                   <Text size={1}>{parseError}</Text>
