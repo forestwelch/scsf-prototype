@@ -2,18 +2,28 @@
 
 import {VisualEditing} from 'next-sanity/visual-editing'
 import ExitVisualPreview from './ExitVisualPreview'
-import {useState, useEffect} from 'react'
+import {useSyncExternalStore} from 'react'
+
+const subscribeToPreviewFraming = () => () => {}
+
+function getIsEmbeddedSnapshot() {
+  return typeof window !== 'undefined' && window.self !== window.top
+}
+
+export function useIsPreviewEmbedded() {
+  // Server and hydration renders see standalone; the browser-only read switches
+  // to the embedded editor frame once mounted, matching ExitVisualPreview's
+  // pattern and ensuring SSR / first client render stay in sync.
+  const isEmbedded = useSyncExternalStore(
+    subscribeToPreviewFraming,
+    getIsEmbeddedSnapshot,
+    () => false,
+  )
+  return isEmbedded
+}
 
 export default function VisualEditingFrame() {
-  // The iframe state is only known after the browser mounts the page. Start
-  // with the standalone treatment so server and client markup match, then
-  // switch to the embedded editor only inside Studio Presentation.
-  const [isEmbedded, setIsEmbedded] = useState(false)
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsEmbedded(window.self !== window.top)
-  }, [])
+  const isEmbedded = useIsPreviewEmbedded()
 
   if (isEmbedded) {
     return <VisualEditing />

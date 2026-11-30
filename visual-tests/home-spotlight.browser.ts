@@ -162,6 +162,29 @@ test('data-sanity attributes persist across slide changes in draft preview', asy
 })
 
 // ---------------------------------------------------------------------------
+// Draft preview inside Studio Presentation iframe: slide-edit link is visible
+// ---------------------------------------------------------------------------
+
+test('slide-edit link is visible inside Studio Presentation iframe', async ({page}) => {
+  await page.goto(
+    '/api/draft-mode/enable?sanity-preview-secret=visual-tests-preview&sanity-preview-pathname=%2F&sanity-preview-perspective=drafts',
+  )
+  await expect(page.getByRole('button', {name: 'Exit preview'})).toBeVisible()
+
+  await page.setContent(
+    '<!doctype html><html><body>' +
+      '<iframe id="studio-frame" src="/" style="width:100%;height:800px;border:0"></iframe>' +
+      '</body></html>',
+  )
+
+  const frame = page.frameLocator('#studio-frame')
+  await expect(frame.getByRole('region', {name: /hero image carousel/i})).toBeVisible()
+
+  const editLink = frame.locator('#home-slides a[href*="/studio/presentation/heroSlide/"]')
+  await expect(editLink).toBeVisible()
+})
+
+// ---------------------------------------------------------------------------
 // Screenshot baselines (intentional visual captures – PUBLIC-07 owns these)
 // ---------------------------------------------------------------------------
 
