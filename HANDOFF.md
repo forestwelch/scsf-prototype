@@ -44,12 +44,14 @@ Each task can be handed to any builder by ID. Take one at a time. The existing `
 
 ### STUDIO-09 · Done · P0 · Unblock publishing pages with existing card icons
 
-- **Completed by OpenCode.** Schema validation added to `contentCard.currentImageUrl` (`rule.uri({allowRelative: true, scheme: ['http', 'https']})`) to accept site-relative paths and HTTPS/HTTP addresses. New test `tests/content-card-validation.test.ts`. Commit `de19f80`.
+- **Completed by OpenCode.** Schema validation added to `contentCard.currentImageUrl` (`rule.uri({allowRelative: true, scheme: ['http', 'https']})`) to accept site-relative paths and HTTPS/HTTP addresses. The field was then made editable (removed `readOnly`) and given a clearing description so an invalid legacy value can be cleared or corrected; a replacement can still be attached via **Image or icon**. New test `tests/content-card-validation.test.ts`. Commit `d6606a5`.
 
 - **Observed on staging.** Studio reports three `Not a valid URL` errors under **Existing image address** on Programs and two on Resources. In **Pages → Programs → Page text & links → Validation**, opening the first Teams error reveals `/images/ice-theatre.svg` in a read-only field. The card schema treats this legacy value as an absolute URL. The website can render a site-relative path, which explains why the icon displays even though Studio rejects the field.
 - **Change.** Accept supported site-relative image paths and existing HTTPS/HTTP image addresses. Give editors an actionable way to replace or clear an invalid legacy value and to upload or select a replacement in **Image or icon**. Preserve existing image references, card keys, and content. Use `lib/content-cards.ts`, `lib/site-images.ts`, and `components/ContentCards.tsx` to check the saved values, defaults, and rendering order.
 - **Exact file locks.** `sanity/schemaTypes/contentCard.ts`, `tests/content-card-validation.test.ts` (new).
 - **Proof.** Cover a saved relative SVG, an absolute image address, and a malformed value with the schema's validation. In staging, check the Programs and Resources Validation panels and open the image controls. Use an isolated Sanity test workspace with a disposable built-in page to publish a text change with a legacy icon, then replace the icon through the image field and verify the rendered page. Keep the test page isolated because the website looks up built-in pages by route.
+
+**Recovery acceptance (2026-11-29).** Confirmed the field remained `readOnly`, which could not clear an invalid legacy value and could block publishing even after selecting a replacement. Fixed in the same two files: removed `readOnly` from `currentImageUrl` and added a clearing description; kept `uri({allowRelative: true, scheme: ['http', 'https']})` so only safe relative/http(s) addresses pass and disallowed schemes fail. Tests: field is editable, uri constraint (allowRelative/http/https), empty clears, relative SVG accepted, absolute https accepted, ftp/javascript/data rejected. Commit `d6606a5`.
 
 ### STUDIO-05 · OpenCode · Ready · P1 · Keep visual editing inside Studio
 
@@ -187,7 +189,7 @@ Use published content read-only and local fixtures for public-site acceptance. T
 | STUDIO-06 | `c5e4845` | Removed **Website editor** from the footer; kept **Edit this page** and **Edit visually**. |
 | STUDIO-07 | `437a703` | Global Studio folder collapse control across nested Structure panes. Removed in STUDIO-08 removal below. |
 | STUDIO-08 (removal) | `05b7527` · [CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46325495632) · [Preview](https://github.com/forestwelch/scsf-prototype/deployments/8153455823) | Removed the folder toggle in favor of built-in Focus mode where Studio offers it. Both `main` and `staging` contain the removal. |
-| STUDIO-09 | `de19f80` | Unblock publishing pages with existing card icons. Schema validation added to `contentCard.currentImageUrl` to accept site-relative paths (`/images/ice-theatre.svg`) and HTTPS/HTTP addresses. Lint clean. 33 unit tests + 94 macOS Chromium checks passed, 23 skips. Recorded commit `de19f80`. |
+| STUDIO-09 | `d6606a5` | Unblock publishing pages with existing card icons. Schema validation added to `contentCard.currentImageUrl` to accept site-relative paths and HTTPS/HTTP addresses; field made editable so an invalid legacy value can be cleared or corrected. Lint clean. 37 unit tests + 94 macOS Chromium checks passed, 23 skips. Recorded commit `d6606a5`. |
 
 ## Current state — 2026-11-29
 
