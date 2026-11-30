@@ -66,4 +66,17 @@ describe('STUDIO-09 ContentCard currentImageUrl validation', () => {
   test('rejects a data: scheme (e.g. data:image/svg+xml,x)', () => {
     expect(validateUri('data:image/svg+xml,x', true)).toBe(false)
   })
+
+  test('hidden keeps currentImageUrl visible when a value exists even with an image asset', () => {
+    const hiddenFn = currentImageUrlField.hidden
+    expect(hiddenFn).toBeDefined()
+    const isHidden = (card: Record<string, unknown>) => hiddenFn({parent: card})
+    // Populated legacy value remains reachable even when image asset is set.
+    expect(isHidden({currentImageUrl: '/images/ice-theatre.svg', image: {asset: {_id: 'asset-x'}}})).toBe(false)
+    expect(isHidden({currentImageUrl: 'https://example.com/image.svg', image: {asset: {_id: 'asset-y'}}})).toBe(false)
+    // Empty legacy value with image asset hides the field.
+    expect(isHidden({currentImageUrl: '', image: {asset: {_id: 'asset-z'}}})).toBe(true)
+    // Empty legacy value with no image asset hides the field.
+    expect(isHidden({currentImageUrl: ''})).toBe(true)
+  })
 })

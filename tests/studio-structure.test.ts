@@ -193,3 +193,17 @@ describe('STUDIO-04 Tests group dedup', () => {
     expect(raw(pageCopy)?.id).toBe('site-page-tests-passed')
   })
 })
+
+describe('STUDIO-11 Image library as the single image tool', () => {
+  test('removes the Images in use entry from the Studio root navigation', () => {
+    const nodes = buildTree(aboutMenu)
+    const imagesInUse = nodes.find((n) => n.kind === 'listItem' && n.id === 'images-in-use')
+    expect(imagesInUse).toBeUndefined()
+  })
+
+  test('keeps Website settings entry on the Studio root', () => {
+    const nodes = buildTree(aboutMenu)
+    const settings = nodes.find((n) => n.kind === 'listItem' && n.id === 'websiteSettings')
+    expect(settings).toBeDefined()
+  })
+})

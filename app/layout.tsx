@@ -1,10 +1,9 @@
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import SiteShell from "@/components/SiteShell";
-import ExitVisualPreview from '@/components/ExitVisualPreview';
 import Footer from "@/components/Footer";
+import VisualEditingFrame from "@/components/VisualEditingFrame";
 import Header from "@/components/Header";
-import {VisualEditing} from 'next-sanity/visual-editing';
 import {SanityLive} from '@/sanity/lib/live';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import {previewReadToken} from '@/sanity/lib/preview-token';
@@ -38,7 +37,7 @@ export default async function RootLayout({
         <SiteShell
           header={<Header />}
           footer={<Footer visualEditingAvailable={Boolean(previewReadToken)} />}
-          editing={preview && <><VisualEditing /><ExitVisualPreview /></>}
+          editing={preview && <VisualEditingFrame />}
         >
           {children}
         </SiteShell>

@@ -1,11 +1,10 @@
-import {AddIcon, CogIcon, DocumentIcon, ImageIcon, UploadIcon} from '@sanity/icons'
+import {AddIcon, CogIcon, DocumentIcon, UploadIcon} from '@sanity/icons'
 import {map} from 'rxjs'
 import type {ListItemBuilder, StructureResolver} from 'sanity/structure'
 import {builtInPages} from '@/lib/website-pages'
 import {fieldPaneId} from '@/lib/studio-field-pane'
 import {navigationQuery, resolveNavHref, type NavItem, type NavLink} from '@/lib/website-navigation'
 import {apiVersion} from './env'
-import ImagesInUse from './components/ImagesInUse'
 import AddPagePane from './components/AddPagePane'
 import ImportTestsPassedTool from './tools/importTestsPassed/ImportTestsPassedTool'
 
@@ -224,9 +223,6 @@ export const structure: StructureResolver = (S, {documentStore}) => {
     S.listItem().id('pages').title('Pages').icon(DocumentIcon).child(() =>
       documentStore.listenQuery(query, {}, {apiVersion, perspective: 'published'})
         .pipe(map(pagesPane)),
-    ),
-    S.listItem().id('images-in-use').title('Images in use').icon(ImageIcon).child(
-      S.component(ImagesInUse).title('Images in use'),
     ),
     S.listItem().id('websiteSettings').title('Website settings').icon(CogIcon).child(settings),
   ])

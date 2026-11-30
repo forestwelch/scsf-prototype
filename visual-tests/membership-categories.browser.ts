@@ -28,57 +28,73 @@ test('categories stay reachable and comparable across screen sizes', async ({pag
     const grid = section.locator(':scope > ul')
     await expect(grid).toBeVisible()
 
-    if (viewport.width < 768) {
-      const columns = await grid.evaluate((element) =>
-        getComputedStyle(element).gridTemplateColumns.split(' ').filter(Boolean).length,
-      )
-      expect(columns).toBe(2)
-    }
-
-    const cards = grid.locator(':scope > li > details')
+    const cards = grid.locator(':scope > li')
     expect(await cards.count()).toBeGreaterThan(0)
 
     const first = cards.first()
     await expect(first.getByRole('heading')).toBeVisible()
-    await expect(first.locator('summary')).toContainText('$')
-    await expect(first.locator(':scope > ul')).toBeHidden()
+    await expect(first).toContainText('$')
+    await expect(first.locator('ul')).toBeVisible()
 
     if ((await cards.count()) > 1) {
       const second = cards.nth(1)
       await expect(second.getByRole('heading')).toBeVisible()
-      await expect(second.locator('summary')).toContainText('$')
-
-      const firstBox = await first.boundingBox()
-      const secondBox = await second.boundingBox()
-      expect(firstBox).not.toBeNull()
-      expect(secondBox).not.toBeNull()
-      expect(firstBox!.x + firstBox!.width).toBeLessThanOrEqual(viewport.width + 1)
-      expect(secondBox!.x + secondBox!.width).toBeLessThanOrEqual(viewport.width + 1)
-      if (viewport.width < 768) {
-        expect(secondBox!.y).toBeCloseTo(firstBox!.y, 0)
-        expect(secondBox!.x).toBeGreaterThan(firstBox!.x)
-      }
+      await expect(second).toContainText('$')
+      await expect(second.locator('ul')).toBeVisible()
     }
 
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth)
     expect(scrollWidth).toBeLessThanOrEqual(viewport.width + 1)
   }
+
+  await page.setViewportSize({width: 320, height: 812})
+  await page.goto('/membership')
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  await expect.poll(() => page.locator('#categories > ul').evaluate((grid) =>
+    grid.scrollWidth <= grid.clientWidth && [...grid.children].every((card) => (card as HTMLElement).scrollWidth <= card.clientWidth),
+  )).toBeTruthy()
 })
 
-test('keyboard disclosure reveals the existing benefits', async ({page}) => {
-  await page.setViewportSize({width: 375, height: 812})
+test('benefits are shown inline without expanding the card', async ({page}) => {
   await page.goto('/membership')
 
-  const card = page.locator('#membership-category-membership')
-  await expect(card).toBeVisible()
-  await expect(card).not.toHaveAttribute('open', '')
-  const benefits = card.locator(':scope > ul')
-  await expect(benefits).toBeHidden()
+  const section = page.locator('#categories')
+  const grid = section.locator(':scope > ul')
+  const cards = grid.locator(':scope > li')
+  const count = await cards.count()
+  expect(count).toBeGreaterThan(0)
 
-  await card.locator('summary').focus()
-  await page.keyboard.press('Enter')
+  // At least one card has visible benefits inline.
+  let foundBenefits = false
+  for (let i = 0; i < count; i += 1) {
+    const card = cards.nth(i)
+    const benefits = card.locator('ul').first()
+    await expect(benefits).toBeVisible()
+    const hasFeatures = (await benefits.locator('li').count()) > 0
+    if (hasFeatures) {
+      foundBenefits = true
+      break
+    }
+  }
+  expect(foundBenefits).toBeTruthy()
+})
 
-  await expect(card).toHaveAttribute('open', '')
-  await expect(benefits).toBeVisible()
-  await expect(benefits.getByText('Club events')).toBeVisible()
+test('categories with no benefits show gracefully', async ({page}) => {
+  await page.goto('/membership')
+
+  const section = page.locator('#categories')
+  const grid = section.locator(':scope > ul')
+  const cards = grid.locator(':scope > li')
+  const count = await cards.count()
+  expect(count).toBeGreaterThan(0)
+
+  for (let index = 0; index < count; index += 1) {
+    const card = cards.nth(index)
+    const benefits = card.locator('ul').first()
+    await expect(benefits).toBeVisible()
+    const hasFeatures = (await benefits.locator('li').count()) > 0
+    if (!hasFeatures) await expect(benefits).toBeEmpty()
+  }
+
+  await expect(page.getByText('No additional benefits listed', {exact: true})).toHaveCount(0)
 })

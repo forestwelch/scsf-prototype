@@ -53,6 +53,7 @@ export default function ImportTestsPassedTool() {
   const [importing, setImporting] = useState(false)
   const [result, setResult] = useState<{ imported: number } | null>(null)
   const [importError, setImportError] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState(false)
 
   const includedCount = useMemo(() => rows.filter((r) => r.include).length, [rows])
 
@@ -155,20 +156,44 @@ export default function ImportTestsPassedTool() {
   const monthOptions = getMonthOptions()
   const yearOptions = getYearOptions()
 
+  const containerWidth = expanded ? undefined : 3
+
   return (
     <Card height="fill" overflow="auto">
-      <Container width={3} padding={5} paddingBottom={6}>
+      <Container width={containerWidth} padding={5} paddingBottom={6}>
         <Stack space={5}>
-          <Stack space={3}>
-            <Text size={3} weight="bold">
-              Import Tests Passed
-            </Text>
-            <Text size={1} muted>
-              Upload the &ldquo;Tests Passed&rdquo; spreadsheet exported for a test session. Each row needs
-              a &ldquo;Skater&rdquo; and a &ldquo;Test Name&rdquo; column — a trailing * marks Honors, ** marks
-              Distinction. Review the parsed rows below, set the date for this batch, then import.
-            </Text>
-          </Stack>
+          <Flex align="center" justify="space-between">
+            <Stack space={3}>
+              <Text size={3} weight="bold">
+                Import Tests Passed
+              </Text>
+              <Text size={1} muted>
+                Upload the &ldquo;Tests Passed&rdquo; spreadsheet exported for a test session. Each row needs
+                a &ldquo;Skater&rdquo; and a &ldquo;Test Name&rdquo; column — a trailing * marks Honors, ** marks
+                Distinction. Review the parsed rows below, set the date for this batch, then import.
+              </Text>
+            </Stack>
+            <Flex gap={2} align="center">
+              <Button
+                mode="ghost"
+                onClick={() => setExpanded(!expanded)}
+                disabled={importing}
+                fontSize={1}
+              >
+                {expanded ? 'Standard view' : 'Full workspace'}
+              </Button>
+              <Button
+                mode="ghost"
+                onClick={() => {
+                  const target = window.top ?? window
+                  target.location.href = '/studio/structure/pages;menu-tests'
+                }}
+                fontSize={1}
+              >
+                Back to Tests Passed
+              </Button>
+            </Flex>
+          </Flex>
 
           <Card padding={4} radius={2} shadow={1}>
             <Stack space={4}>

@@ -4,10 +4,11 @@ import Image, {getImageProps} from 'next/image';
 import Link from 'next/link';
 import {stegaClean} from 'next-sanity';
 import {useState} from 'react';
-import type {HeroSlide, SitePage} from '@/lib/sanity.queries';
-import {homePageDefaults} from '@/lib/home-page-defaults';
 import {fieldMarker} from '@/sanity/lib/field-marker';
 import Container from './Container';
+import type {HeroSlide, SitePage} from '@/lib/sanity.queries';
+import {homePageDefaults} from '@/lib/home-page-defaults';
+import {useIsPreviewEmbedded} from './VisualEditingFrame';
 
 type SpotlightSlide = Omit<HeroSlide, 'backgroundImage'> & {mobileImageUrl?: string};
 type SpotlightCopy = Pick<SitePage,
@@ -25,6 +26,7 @@ const controlClass = 'flex size-11 shrink-0 items-center justify-center rounded-
 
 export default function HeroCarousel({slides, page, preview}: HeroCarouselProps) {
   const [selectedId, setSelectedId] = useState<string>();
+  const isEmbedded = useIsPreviewEmbedded();
 
   const activeIndex = Math.max(0, slides.findIndex(({_id}) => _id === selectedId));
   const slide = slides[activeIndex];
@@ -108,7 +110,7 @@ export default function HeroCarousel({slides, page, preview}: HeroCarouselProps)
           </div>
         </Container>
 
-        {preview && (
+        {preview && isEmbedded && (
           <a
             href={`/studio/presentation/heroSlide/${encodeURIComponent(slide._id)}/backgroundImage?preview=%2F`}
             target="_top"
