@@ -20,6 +20,7 @@ export const contentCard = defineType({
       name: 'currentImageUrl', title: 'Existing image address', type: 'url',
       hidden: ({parent}) => !parent?.currentImageUrl || Boolean(parent?.image?.asset),
       readOnly: true,
+      validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https']}),
     }),
     defineField({
       name: 'tone', title: 'Accent color', type: 'string',
