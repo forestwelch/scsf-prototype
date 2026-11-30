@@ -10,6 +10,10 @@ editor workflow/discoverability, then net-new features.
 
 ## Open
 
+- **P0 — Verify publishing with an existing card icon.**
+  STUDIO-09 tracks the disposable built-in page publish and image replacement.
+  Staging validation passed for Programs and Resources. See the
+  [Studio queue](HANDOFF.md#studio-queue).
 - **P0 — Move all hard-coded website content into Sanity before cutover.**
   Sanity owns the text, headings, labels, links, images, alt text, file and
   embed destinations, and default or empty-state copy visitors can see
@@ -39,6 +43,8 @@ editor workflow/discoverability, then net-new features.
   first publish, edit/undo against a published document, custom page duplicate
   and delete, and a page that has a draft or release version. Use only `QA TEST
   ONLY` records and remove those records at the end.
+- **P2 — Review Studio editor workflows and the public site with Impeccable.**
+  Follow STUDIO-12 and AUDIT-05 in the [handoff board](HANDOFF.md).
 - **P2 — Assign ongoing ownership and the go/no-go date.** Name an editor lead,
   code maintainer, and backup; agree how code/content changes are reviewed,
   published, rolled back, and supported if Forest is unavailable.

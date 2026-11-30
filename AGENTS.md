@@ -10,11 +10,22 @@ In each fresh checkout or worktree, restore the pinned shadcn, Impeccable, and p
 
 ## Delegation & Execution Rules
 
-- **Execute End-to-End:** Never stop after claiming a task or updating `HANDOFF.md`. When told to run or execute a claimed `Ready` task, complete every step—claim → implement → test → commit → mark `Done` in `HANDOFF.md`—in a single uninterrupted run. Stop only for a genuine blocker such as missing credentials or a merge conflict you cannot resolve cleanly.
+- **Execute end to end.** Complete each available step in order. Apply the stop-and-resume rule below when the next step depends on an external event. Mark the task `Done` only after its required checks pass.
 - **Codex High = Lightweight Coordinator and Release Approver:** When running as Codex High (`GPT-6.2`), do zero routine feature coding and write no Playwright tests. Limit work to breaking new requests into scoped `Ready` rows for **OpenCode** with explicit **Exact file locks**, unblocking lanes, reviewing and approving releases, and executing **Production Promotion** (`staging` → `main`).
 - **OpenCode = Sole Builder:** OpenCode (`opencode/deepseek-v4.1-flash-free` / `openrouter/free`) owns all implementation, UI polish, and Playwright work. Assign every new UI, route, content, and test task to the OpenCode lane.
 - **No Retired Lanes:** Codex Low is retired. Do not open new Codex Low work, name new branches `codex-low/…`, or assign backlog rows to Codex Low.
 - **Production Priority:** Completed features on `staging` should be promoted to `main` as soon as smoke tests and parity checks pass—do not let finished public features stall behind manual staging chores unless they touch Sanity schemas or destructive migrations.
+
+## Token-saving rules for every agent
+
+These rules apply to every tool, model, coordinator, builder, reviewer, and delegated agent. These rules take precedence over instructions to wait or monitor in `HANDOFF.md`, skills, and project workflows.
+
+- **Stop at external dependencies.** When the next step depends on a staging or production deploy, CI, another agent, approval, or another external event, end the turn. Once the job is queued or pending, stop all task activity. Never sleep, poll, watch logs, retry for status, schedule a check, or delegate the wait. A command you run directly to do the work, such as a local build or test, can run to completion.
+- **Give the user one resume instruction.** In the final reply, state what completed, what must happen next, and where to see the result. Include the branch, commit, run link, or task ID needed to resume. Use a concrete instruction such as "When the staging deployment finishes, reply `Resume release for <commit>`." On resume, verify the result once and continue from that step. If it is still pending, end the turn again.
+- **Read only what the task needs.** Start with the request, its exact file locks, and the relevant handoff entry. Use targeted searches and read the matching lines. Load only applicable skills and referenced sections. Use the context and evidence already available. On resume, inspect only what may have changed.
+- **Keep tool output small.** Batch independent reads. Request only the fields, diff, or log excerpt needed for the next decision. Read full output only when a targeted excerpt is insufficient. Repeat a command only after a relevant change or when diagnosing a specific failure.
+- **Run each required check once per relevant change.** Reuse a passing result for the same code and environment, including checks run by hooks and CI. Use focused checks for diagnosis and run the required release suite once the candidate is ready. Keep every required verification gate.
+- **Keep coordination and replies short.** Use the assigned lane. Delegate only when the task or lane calls for it, and give the worker the exact files and expected result. Report completed work, new findings, and blockers without repeating logs or posting updates for unchanged status.
 
 ## Commands
 

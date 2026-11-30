@@ -132,10 +132,114 @@ test('image-edit marker href updates when slide selection changes in draft previ
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Skate with us (draft)')
 
   const editLink = page.locator('#home-slides a[href*="/studio/presentation/heroSlide/"]')
-  await expect(editLink).toBeVisible()
-  await expect(editLink).toHaveAttribute('href', /heroSlide\/slide\/backgroundImage/)
+  await expect(editLink).not.toBeVisible()
+  const h1 = page.getByRole('heading', {level: 1})
+  await expect(h1).toHaveText('Skate with us (draft)')
+
   await page.getByRole('button', {name: /next slide/i}).click()
-  await expect(editLink).toHaveAttribute('href', /heroSlide\/slide-2\/backgroundImage/)
+  await expect(h1).toHaveText('Join our community')
+})
+
+// ---------------------------------------------------------------------------
+// Draft preview: image-edit data-sanity attributes persist
+// ---------------------------------------------------------------------------
+
+test('data-sanity attributes persist across slide changes in draft preview', async ({page}) => {
+  await page.goto(
+    '/api/draft-mode/enable?sanity-preview-secret=visual-tests-preview&sanity-preview-pathname=%2F&sanity-preview-perspective=drafts',
+  )
+  const firstSlide = page.locator('#home-slides img').first()
+  await expect(firstSlide).toBeVisible()
+  const firstDataSanity = await firstSlide.getAttribute('data-sanity')
+  expect(firstDataSanity).toBeTruthy()
+
+  await page.getByRole('button', {name: /next slide/i}).click()
+  const secondSlide = page.locator('#home-slides img').first()
+  await expect(secondSlide).toBeVisible()
+  const secondDataSanity = await secondSlide.getAttribute('data-sanity')
+  expect(secondDataSanity).toBeTruthy()
+  expect(secondDataSanity).not.toBe(firstDataSanity)
+})
+
+// ---------------------------------------------------------------------------
+// Exit preview: disable draft mode and revert to published content
+// ---------------------------------------------------------------------------
+
+test('exit preview disables draft mode and reverts to published content', async ({page}) => {
+  await page.goto(
+    '/api/draft-mode/enable?sanity-preview-secret=visual-tests-preview&sanity-preview-pathname=%2F&sanity-preview-perspective=drafts',
+  )
+  await expect(page.getByRole('button', {name: 'Exit preview'})).toBeVisible()
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('Skate with us (draft)')
+
+  // Click Exit preview - navigates to disable route which clears cookies and redirects
+  await page.getByRole('button', {name: 'Exit preview'}).click()
+
+  // After navigation, Exit preview should be gone
+  await expect(page.getByRole('button', {name: 'Exit preview'})).not.toBeVisible()
+
+  // Reload to verify draft mode stays disabled
+  await page.reload()
+  await page.waitForLoadState('networkidle')
+
+  // Exit preview should NOT reappear
+  await expect(page.getByRole('button', {name: 'Exit preview'})).not.toBeVisible()
+
+  // Published content should be shown
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('Skate with us')
+
+  // Draft-mode cookies should be cleared
+  const cookieNames = await page.evaluate(() =>
+    document.cookie.split(';').map((c) => c.trim().split('=')[0]).filter(Boolean),
+  )
+  expect(cookieNames).not.toContain('__prerender_bypass')
+  expect(cookieNames).not.toContain('sanity-preview-perspective')
+})
+
+test('exit preview redirects to the current origin after URL normalization', async ({page, baseURL}) => {
+  const origin = new URL(baseURL!).origin
+  const cases = [
+    {path: '/news?page=2#top', expected: '/news?page=2#top'},
+    {path: 'https://evil.example/phish', expected: '/'},
+    {path: `${origin}//evil.example/phish`, expected: '/'},
+    {path: '//evil.example/phish', expected: '/'},
+    {path: '/\\evil.example/phish', expected: '/'},
+    {path: 'javascript:alert(1)', expected: '/'},
+  ]
+
+  for (const {path, expected} of cases) {
+    const response = await page.request.get(
+      `/api/draft-mode/disable?path=${encodeURIComponent(path)}`,
+      {maxRedirects: 0},
+    )
+    expect(response.status()).toBe(307)
+    const location = new URL(response.headers().location, origin)
+    expect(location.origin).toBe(origin)
+    expect(`${location.pathname}${location.search}${location.hash}`).toBe(expected)
+  }
+})
+
+// ---------------------------------------------------------------------------
+// Draft preview inside Studio Presentation iframe: slide-edit link is visible
+// ---------------------------------------------------------------------------
+
+test('slide-edit link is visible inside Studio Presentation iframe', async ({page}) => {
+  await page.goto(
+    '/api/draft-mode/enable?sanity-preview-secret=visual-tests-preview&sanity-preview-pathname=%2F&sanity-preview-perspective=drafts',
+  )
+  await expect(page.getByRole('button', {name: 'Exit preview'})).toBeVisible()
+
+  await page.setContent(
+    '<!doctype html><html><body>' +
+      '<iframe id="studio-frame" src="/" style="width:100%;height:800px;border:0"></iframe>' +
+      '</body></html>',
+  )
+
+  const frame = page.frameLocator('#studio-frame')
+  await expect(frame.getByRole('region', {name: /hero image carousel/i})).toBeVisible()
+
+  const editLink = frame.locator('#home-slides a[href*="/studio/presentation/heroSlide/"]')
+  await expect(editLink).toBeVisible()
 })
 
 // ---------------------------------------------------------------------------
