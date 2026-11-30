@@ -19,7 +19,8 @@ export const contentCard = defineType({
     defineField({
       name: 'currentImageUrl', title: 'Existing image address', type: 'url',
       hidden: ({parent}) => !parent?.currentImageUrl || Boolean(parent?.image?.asset),
-      readOnly: true,
+      description:
+        'A legacy image address kept for older cards. Clear this field to remove the address, or use Image or icon above to attach a new image. Only relative paths and http/https addresses are accepted.',
       validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https']}),
     }),
     defineField({
