@@ -139,8 +139,6 @@ the image field on that slide or card.
 
 Uploading to the **Image library** makes a file available to pick later. It
 appears on the website only after you attach it to a field and publish.
-**Images in use** lists the logo, page images, card images, quick links, and
-slides that are currently attached.
 
 **Q: How do I edit a team card?**
 Open **Programs → Cards on this page → Teams** and choose a card. Its
