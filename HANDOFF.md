@@ -102,13 +102,14 @@ Take the first unclaimed Builder task in this order. A task that needs an owner 
 
 These items cannot be picked up as ordinary builder tasks. The coordinator must arrange the owner/reviewer or split the work into scoped Ready rows.
 
-- **Release baseline · Required before Builder pickup.** The latest `origin/main` is merged into `task/WORKFLOW-01` at `010a9ae`. [PR #4](https://github.com/forestwelch/scsf-prototype/pull/4) carries the baseline and workflow docs to `staging`. Verify its deployment before builders start. Never force-push.
 - **STUDIO-09 · P0.** Finish the publish and image replacement check on a disposable built-in page. The implementation (`de19f80`, `d6606a5`, `9a85207`) and staging validation for Programs and Resources passed. The publish check needs an isolated Sanity workspace; the available datasets are staging and production. Do not write to production.
 - **EDITOR-02 · P1.** Have two nontechnical board members independently complete the read-only [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) in production. Record completion, hesitation, help, time, and screenshots.
 - **P0 cutover work.** Move visible hard-coded site content into Sanity, verify route-by-route parity, check built-in page/settings baselines on staging, and confirm current PDFs, membership details, and external destinations. Split each into scoped tasks before builder pickup. Review `bun run seed:site-pages` against staging, drafts, and releases before any backfill.
 - **P2 ownership.** Name an editor lead, code maintainer, and backup. Agree on content/code review, rollback, support, and go/no-go date.
 
 ## Latest staging evidence
+
+PR #4 merged on 2026-11-30 as `1b33696`. At verification, `origin/main` (`8afcdaa`) was an ancestor of `origin/staging` (`1b33696`). Post-merge [site regression CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46503259019) passed, and [Vercel deployment 8177089778](https://github.com/forestwelch/scsf-prototype/deployments/8177089778) completed successfully. The canonical staging homepage loaded in the signed-in Orca browser with no console errors. No Sanity data was changed.
 
 The 2026-11-30 release candidate `f5fd348` passed staging CI and deployment. See [deployment](https://github.com/forestwelch/scsf-prototype/deployments/8173971211) and [CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46479006760).
 
