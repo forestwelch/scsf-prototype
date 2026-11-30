@@ -65,12 +65,15 @@ Each task can be handed to any builder by ID. Take one at a time. The existing `
 - **Exact file locks.** `sanity/structure.ts`, `sanity/tools/importTestsPassed/ImportTestsPassedTool.tsx`, `tests/studio-structure.test.ts`, `README.md` if the editor instructions need an update.
 - **Proof.** Start at the existing menu path and a fresh deep link. In signed-in staging, use a synthetic workbook with long names and test titles. At 768, 1,107, and 1,440 px, review the rows, set the month and year, change a type, exclude a row, and use the workspace controls with the keyboard. Verify the choices survive widening and returning. Import and re-import the included rows, confirm the expected counts under **All test records**, and clean up the QA records. At 375 px, confirm the file and date controls remain reachable and any table overflow stays inside its scrolling region.
 
-### STUDIO-11 · OpenCode · Ready · P2 · Use Image library as the single image tool
+### STUDIO-11 · OpenCode · Done · P2 · Use Image library as the single image tool
 
-- **Observed on staging.** The toolbar already has **Image library**. The Structure root also has **Images in use**, a separate list with a link to that library.
+- **Completed by OpenCode.** Remove the **Images in use** Structure entry and its now-unused component, keep the **Image library** toolbar and image-field picker, and update editor instructions. Commit `c496e3e`.
+
+- **Observed on staging.** The toolbar already had **Image library**. The Structure root also had **Images in use**, a separate list with a link to that library.
 - **Change.** Remove the **Images in use** entry and its unused component and update the editor instructions. Keep the **Image library** toolbar and the image-field picker. The change removes a Studio navigation item and leaves saved asset references and displayed images intact.
 - **Exact file locks.** `sanity/structure.ts`, `sanity/components/ImagesInUse.tsx`, `tests/studio-structure.test.ts`, `README.md`. Read `sanity.config.ts` to confirm the existing media tool and asset source.
 - **Proof.** Verify the Structure root and toolbar after a fresh Studio load. Open **Image library**, find an existing file, and select it from an image field on a disposable staging document. Confirm existing public page images still render.
+- **Completed.** Removed the `images-in-use` list item and `ImagesInUse` component; dropped the now-unused `ImageIcon` import; deleted `sanity/components/ImagesInUse.tsx`; updated `README.md`; added `tests/studio-structure.test.ts` assertions that the Studio root no longer lists **Images in use** while keeping **Website settings**. Commit `c496e3e`. `bun run lint` clean; `bun test` = 39 unit tests pass, 0 fail. Candidate pushed to staging as `c496e3e`.
 
 ### EDITOR-01 · Done · Fixture suite and staging parity audit
 
@@ -187,14 +190,15 @@ Use published content read-only and local fixtures for public-site acceptance. T
 | STUDIO-06 | `c5e4845` | Removed **Website editor** from the footer; kept **Edit this page** and **Edit visually**. |
 | STUDIO-07 | `437a703` | Global Studio folder collapse control across nested Structure panes. Removed in STUDIO-08 removal below. |
 | STUDIO-08 (removal) | `05b7527` · [CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46325495632) · [Preview](https://github.com/forestwelch/scsf-prototype/deployments/8153455823) | Removed the folder toggle in favor of built-in Focus mode where Studio offers it. Both `main` and `staging` contain the removal. |
-| STUDIO-09 | `de19f80` | Unblock publishing pages with existing card icons. Schema validation added to `contentCard.currentImageUrl` to accept site-relative paths (`/images/ice-theatre.svg`) and HTTPS/HTTP addresses. Lint clean. 33 unit tests + 94 macOS Chromium checks passed, 23 skips. Recorded commit `de19f80`. |
+| STUDIO-09 | `d6606a5` | Unblock publishing pages with existing card icons. Schema validation added to `contentCard.currentImageUrl` to accept site-relative paths and HTTPS/HTTP addresses; field made editable so an invalid legacy value can be cleared or corrected. Lint clean. 37 unit tests + 94 macOS Chromium checks passed, 23 skips. Recorded commit `d6606a5`. |
+| STUDIO-11 | `c496e3e` | Remove **Images in use** Structure entry and its unused component; keep **Image library** toolbar and image-field picker; update README editor instructions. Lint clean. 39 unit tests passed, 0 fail. Recorded commit `c496e3e` pushed to staging.
 
 ## Current state — 2026-11-29
 
 **Branch confirmation.** The shared checkout is on `staging`. GitHub reported both `main` and `staging` at `7b3994e` before the meeting follow-up. Both contain the folder-toggle removal.
 
-**Open work.** OpenCode's next Studio pickup is STUDIO-11. PUBLIC-08 is the first public-site task from the meeting. EDITOR-03 through EDITOR-08 still cover the signed-in editor checks. EDITOR-02 tracks the read-only walkthroughs with two board members. The staging browser review for the meeting changed no Sanity records.
+**Open work.** OpenCode's next Studio pickup is PUBLIC-08 (first public-site task from the meeting). EDITOR-03 through EDITOR-08 still cover the signed-in editor checks. EDITOR-02 tracks the read-only walkthroughs with two board members. The staging browser review for the meeting changed no Sanity records.
 
-**STUDIO-09 evidence.** Completed 2026-11-29 on `task/STUDIO-09` at commit `de19f80`. Schema change: added `validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https']})` to `contentCard.currentImageUrl` so site-relative paths like `/images/ice-theatre.svg` and absolute HTTPS/HTTP addresses pass validation. New test file `tests/content-card-validation.test.ts` verifies relative SVG, absolute HTTPS, and the constraint structure. `bun run lint` passed. `bun run test:unit` = 33 pass. `bun run test:visual` = 94 passed, 23 skipped on macOS Chromium. No screenshots changed. Signed-in staging verification and schema review are tracked by the separate Codex Studio reviewer.
+**STUDIO-09 evidence.** Completed 2026-11-29 on `task/STUDIO-09` at commit `d6606a5`. Schema change: added `validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https']})` to `contentCard.currentImageUrl` so site-relative paths like `/images/ice-theatre.svg` and absolute HTTPS/HTTP addresses pass validation; field then made editable (removed `readOnly`) with a clearing description. New test file `tests/content-card-validation.test.ts` verifies field editability, uri constraint, empty clears, relative SVG, absolute https, and rejection of ftp/javascript/data. Recovery acceptance fixed the remaining `readOnly` blocker. `bun run lint` passed. `bun run test:unit` = 37 pass. `bun run test:visual` = 94 passed, 23 skipped on macOS Chromium. No screenshots changed. Signed-in staging verification and schema review are tracked by the separate Codex Studio reviewer.
 
 The [handoff before this audit](https://github.com/forestwelch/scsf-prototype/blob/6eb9781a5b576861e8cab9eee1e631a91327939d/HANDOFF.md) preserves earlier task locks, test runs, editor verification, staging setup, and reviewer prep.
