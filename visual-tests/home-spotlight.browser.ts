@@ -132,10 +132,33 @@ test('image-edit marker href updates when slide selection changes in draft previ
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Skate with us (draft)')
 
   const editLink = page.locator('#home-slides a[href*="/studio/presentation/heroSlide/"]')
-  await expect(editLink).toBeVisible()
-  await expect(editLink).toHaveAttribute('href', /heroSlide\/slide\/backgroundImage/)
+  await expect(editLink).not.toBeVisible()
+  const h1 = page.getByRole('heading', {level: 1})
+  await expect(h1).toHaveText('Skate with us (draft)')
+
   await page.getByRole('button', {name: /next slide/i}).click()
-  await expect(editLink).toHaveAttribute('href', /heroSlide\/slide-2\/backgroundImage/)
+  await expect(h1).toHaveText('Join our community')
+})
+
+// ---------------------------------------------------------------------------
+// Draft preview: image-edit data-sanity attributes persist
+// ---------------------------------------------------------------------------
+
+test('data-sanity attributes persist across slide changes in draft preview', async ({page}) => {
+  await page.goto(
+    '/api/draft-mode/enable?sanity-preview-secret=visual-tests-preview&sanity-preview-pathname=%2F&sanity-preview-perspective=drafts',
+  )
+  const firstSlide = page.locator('#home-slides img').first()
+  await expect(firstSlide).toBeVisible()
+  const firstDataSanity = await firstSlide.getAttribute('data-sanity')
+  expect(firstDataSanity).toBeTruthy()
+
+  await page.getByRole('button', {name: /next slide/i}).click()
+  const secondSlide = page.locator('#home-slides img').first()
+  await expect(secondSlide).toBeVisible()
+  const secondDataSanity = await secondSlide.getAttribute('data-sanity')
+  expect(secondDataSanity).toBeTruthy()
+  expect(secondDataSanity).not.toBe(firstDataSanity)
 })
 
 // ---------------------------------------------------------------------------

@@ -3,11 +3,11 @@
 import Image, {getImageProps} from 'next/image';
 import Link from 'next/link';
 import {stegaClean} from 'next-sanity';
-import {useState} from 'react';
-import type {HeroSlide, SitePage} from '@/lib/sanity.queries';
-import {homePageDefaults} from '@/lib/home-page-defaults';
+import {useState, useEffect} from 'react';
 import {fieldMarker} from '@/sanity/lib/field-marker';
 import Container from './Container';
+import type {HeroSlide, SitePage} from '@/lib/sanity.queries';
+import {homePageDefaults} from '@/lib/home-page-defaults';
 
 type SpotlightSlide = Omit<HeroSlide, 'backgroundImage'> & {mobileImageUrl?: string};
 type SpotlightCopy = Pick<SitePage,
@@ -25,6 +25,16 @@ const controlClass = 'flex size-11 shrink-0 items-center justify-center rounded-
 
 export default function HeroCarousel({slides, page, preview}: HeroCarouselProps) {
   const [selectedId, setSelectedId] = useState<string>();
+  // Detect whether we are embedded inside Studio Presentation (iframe) or a
+  // standalone page — the iframe check is only available in the browser so we
+  // initialise to false and synchronise after mount, keeping SSR and the
+  // first client render in sync.
+  const [isEmbedded, setIsEmbedded] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsEmbedded(window.self !== window.top);
+  }, []);
 
   const activeIndex = Math.max(0, slides.findIndex(({_id}) => _id === selectedId));
   const slide = slides[activeIndex];
@@ -108,7 +118,7 @@ export default function HeroCarousel({slides, page, preview}: HeroCarouselProps)
           </div>
         </Container>
 
-        {preview && (
+        {preview && isEmbedded && (
           <a
             href={`/studio/presentation/heroSlide/${encodeURIComponent(slide._id)}/backgroundImage?preview=%2F`}
             target="_top"
