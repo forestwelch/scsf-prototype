@@ -42,41 +42,29 @@ On 2026-11-29, GitHub and Vercel confirmed that `6eb9781` contains PUBLIC-01 thr
 
 Each task can be handed to any builder by ID. Take one at a time. The existing `bun run test` uses an isolated fixture server, so run the signed-in staging cases as well.
 
-### STUDIO-09 · Done · P0 · Unblock publishing pages with existing card icons
+### STUDIO-09 · Review · P0 · Publish pages with existing card icons
 
-- **Completed by OpenCode.** Schema validation added to `contentCard.currentImageUrl` (`rule.uri({allowRelative: true, scheme: ['http', 'https']})`) to accept site-relative paths and HTTPS/HTTP addresses. The field was then made editable (removed `readOnly`) and given a clearing description so an invalid legacy value can be cleared or corrected; a replacement can still be attached via **Image or icon**. New test `tests/content-card-validation.test.ts`. Commit `d6606a5`.
-
-- **Observed on staging.** Studio reports three `Not a valid URL` errors under **Existing image address** on Programs and two on Resources. In **Pages → Programs → Page text & links → Validation**, opening the first Teams error reveals `/images/ice-theatre.svg` in a read-only field. The card schema treats this legacy value as an absolute URL. The website can render a site-relative path, which explains why the icon displays even though Studio rejects the field.
-- **Change.** Accept supported site-relative image paths and existing HTTPS/HTTP image addresses. Give editors an actionable way to replace or clear an invalid legacy value and to upload or select a replacement in **Image or icon**. Preserve existing image references, card keys, and content. Use `lib/content-cards.ts`, `lib/site-images.ts`, and `components/ContentCards.tsx` to check the saved values, defaults, and rendering order.
-- **Exact file locks.** `sanity/schemaTypes/contentCard.ts`, `tests/content-card-validation.test.ts` (new).
-- **Proof.** Cover a saved relative SVG, an absolute image address, and a malformed value with the schema's validation. In staging, check the Programs and Resources Validation panels and open the image controls. Use an isolated Sanity test workspace with a disposable built-in page to publish a text change with a legacy icon, then replace the icon through the image field and verify the rendered page. Keep the test page isolated because the website looks up built-in pages by route.
-
-**Recovery acceptance (2026-11-29).** Confirmed the field remained `readOnly`, which could not clear an invalid legacy value and could block publishing even after selecting a replacement. Fixed in the same two files: removed `readOnly` from `currentImageUrl` and added a clearing description; kept `uri({allowRelative: true, scheme: ['http', 'https']})` so only safe relative/http(s) addresses pass and disallowed schemes fail. Tests: field is editable, uri constraint (allowRelative/http/https), empty clears, relative SVG accepted, absolute https accepted, ftp/javascript/data rejected. Commit `d6606a5`.
+- **Change.** Studio accepts site-relative image paths and HTTP or HTTPS addresses. The **Existing image address** field stays editable while it contains a value, including after an editor attaches an image. See `de19f80`, `d6606a5`, and `9a85207`.
+- **Verified on staging.** Opened the legacy image fields in Programs and Resources and opened the Programs card's Image library picker. Sanity's validator reported zero legacy image URL errors for both published documents. It accepted a cleared field, a site-relative icon, and an HTTPS icon, and rejected an FTP address.
+- **Open check.** Publish a text change with a legacy icon, replace the icon through the picker, and verify the rendered result. Use a disposable built-in page in an isolated Sanity workspace because the site looks up built-in pages by route.
+- **Exact file locks.** `sanity/schemaTypes/contentCard.ts`, `tests/content-card-validation.test.ts`.
 
 ### STUDIO-05 · Done · P1 · Keep visual editing inside Studio
 
-- **Completed by OpenCode.** Refactored `VisualEditingFrame.tsx` and `HeroCarousel.tsx` to use the shared hydration-safe `useIsPreviewEmbedded()` hook (`components/VisualEditingFrame.tsx:13`, `components/HeroCarousel.tsx:29`) via `useSyncExternalStore`, matching `ExitVisualPreview.tsx`. This keeps SSR and first client render in sync so the inline edit link's markup doesn't change during iframe hydration.
-- **Observed on staging.** Original commit `57c9a43` pushed as `2381526` to `staging`.
-- **Change.** Export `useIsPreviewEmbedded()`, replace local `useState`+`useEffect` with the shared hook, add `window.top` → `typeof window !== 'undefined' && window.self !== window.top` guard.
-- **Standalone Exit preview fix.** The client-side Server Action (`sanity/lib/preview-actions.ts`) did not clear all draft-mode cookies on reload. Replaced it with a GET Route Handler `app/api/draft-mode/disable/route.ts` that calls `(await draftMode()).disable()`, deletes the `sanity-preview-perspective` cookie, and redirects to the published path. `ExitVisualPreview.tsx` now submits a GET form to that route. Deleted the unused server action.
-- **Exact file locks.** `components/VisualEditingFrame.tsx`, `components/HeroCarousel.tsx`, `components/ExitVisualPreview.tsx`, `app/api/draft-mode/disable/route.ts` (new), `sanity/lib/preview-actions.ts` (deleted), `visual-tests/home-spotlight.browser.ts` (new tests).
-- **Proof.** Lint clean; 39 unit tests pass; full visual suite (100 passed, 23 skipped). Regression `exit preview disables draft mode and reverts to published content` asserts cookies (`__prerender_bypass`, `sanity-preview-perspective`) are cleared and published content returns after reload; iframe framing test at line 203 asserts the slide-edit link inside Presentation. Final commit `c1561ff` pushed to `staging`.
+- **Change.** Visual overlays and the Home slide image editor link appear in Presentation. The standalone **Exit preview** button clears draft mode and returns to the public page. Redirect validation keeps the destination on the current origin after URL normalization.
+- **Proof.** The browser suite covers the Presentation iframe, cookie clearing and reload, and redirect validation. Signed-in staging showed **Edit slide image** in Presentation and returned to the published headline after **Exit preview**, including on reload.
+- **Implementation.** `2381526`, `c1561ff`, `2af7750`, and `4d38ae0`.
 
 ### STUDIO-10 · Done · P1 · Give Tests Passed uploads room to review
 
-- **Completed by OpenCode.** Added a full-workspace toggle ("Full workspace" / "Standard view") and a "Back to Tests Passed" button to `ImportTestsPassedTool.tsx`. When expanded, the Container width becomes `undefined` (fills the workspace); when collapsed, it stays at width 3 (original narrow view). Date selects use flex-wrap so they stay reachable at narrow widths. The table keeps its `overflow="auto"` scrolling region.
-- **Exact file locks.** `sanity/tools/importTestsPassed/ImportTestsPassedTool.tsx`.
-- **Proof.** Lint clean; 29 unit tests pass; full desktop visual suite (94 passed, 23 skipped). Commit `90a16df` pushed to `staging` as `cfc8766`.
+- **Change.** **Full workspace** opens the importer in a wide Studio dialog. The spreadsheet review state is shared with **Standard view**. **Back to Tests Passed** returns to the Tests Passed submenu.
+- **Proof.** In signed-in staging at a 1,600 px viewport, the 320 px Structure pane expanded to a dialog with a 1,512 px review table. A two-row spreadsheet kept its filename, rows, and distinctions across both views. **Back to Tests Passed** opened the Tests Passed submenu. The spreadsheet was parsed in the browser only.
+- **Implementation.** `cfc8766`, `47a8d36`, and `f5fd348`.
 
-### STUDIO-11 · OpenCode · Done · P2 · Use Image library as the single image tool
+### STUDIO-11 · Done · P2 · Use Image library as the single image tool
 
-- **Completed by OpenCode.** Remove the **Images in use** Structure entry and its now-unused component, keep the **Image library** toolbar and image-field picker, and update editor instructions. Commit `c496e3e`.
-
-- **Observed on staging.** The toolbar already had **Image library**. The Structure root also had **Images in use**, a separate list with a link to that library.
-- **Change.** Remove the **Images in use** entry and its unused component and update the editor instructions. Keep the **Image library** toolbar and the image-field picker. The change removes a Studio navigation item and leaves saved asset references and displayed images intact.
-- **Exact file locks.** `sanity/structure.ts`, `sanity/components/ImagesInUse.tsx`, `tests/studio-structure.test.ts`, `README.md`. Read `sanity.config.ts` to confirm the existing media tool and asset source.
-- **Proof.** Verify the Structure root and toolbar after a fresh Studio load. Open **Image library**, find an existing file, and select it from an image field on a disposable staging document. Confirm existing public page images still render.
-- **Completed.** Removed the `images-in-use` list item and `ImagesInUse` component; dropped the now-unused `ImageIcon` import; deleted `sanity/components/ImagesInUse.tsx`; updated `README.md`; added `tests/studio-structure.test.ts` assertions that the Studio root no longer lists **Images in use** while keeping **Website settings**. Commit `c496e3e`. `bun run lint` clean; `bun test` = 39 unit tests pass, 0 fail. Candidate pushed to staging as `c496e3e`.
+- **Change.** Removed **Images in use** from Structure. The image-field picker still opens Image library. Updated the editor instructions. Commit `c496e3e`.
+- **Proof.** The Structure test checks for removal. In signed-in staging, the Programs card's **Select** button opened the image picker and showed its asset search.
 
 ### EDITOR-01 · Done · Fixture suite and staging parity audit
 
@@ -159,13 +147,13 @@ Use published content read-only and local fixtures for public-site acceptance. T
 
 | ID | Role and status | Routes and proposed change | Exact file locks | Browser requirement and pickup approach |
 | --- | --- | --- | --- | --- |
-| PUBLIC-08 | OpenCode · Ready · P1 | Show every Membership category's price, eligibility, and benefits without expanding a card. Staging currently starts all nine categories collapsed. Keep the category jump link, existing card anchors, registration links, and Sanity ordering. | `app/membership/MembershipCategories.tsx`, `visual-tests/membership-categories.browser.ts`, `visual-tests/site.browser.ts-snapshots/membership-desktop-darwin.png`, `visual-tests/site.browser.ts-snapshots/membership-mobile-darwin.png` | **Browser: local Playwright and staging public read-only.** Check benefits before any interaction, including categories with long names and no benefits. Verify the jump link and card anchors, compare phone/tablet/desktop layouts, and check 320 px with 200% text size. Review both intentional Membership screenshot diffs. |
 | EDITOR-02 | Reviewer · Ready · P1 | Collect independent read-only production walkthroughs from two board members using the [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md). | None until review identifies a fix | **Browser: yes, production, human reviewers.** Use the checklist without coaching; record reviewer, task, result, time, hesitation, screenshot, and follow-up. Requires two board members who are not maintaining the code. No writes. |
 | AUDIT-01 | Builder · Ready · P1 | Make announcement dates and year groups consistent across server and browser time zones. Keep keyboard focus in the search box when clearing a query. | `app/announcements/AnnouncementsList.tsx`, `visual-tests/announcement-list.browser.ts` | **Browser: automated local Playwright, no signed-in session.** Start with a boundary-date fixture, reproduce the hydration mismatch, fix date interpretation and focus behavior, then run affected visual checks at 375, 768, and 1440 px plus UTC, Los Angeles, and Tokyo timezone checks. |
 | AUDIT-02 | Builder · Ready · P1 | Restore readable contrast for yellow-on-blue header and footer text, the orange Home news link on off-white, and the Announcements post count. | `components/Header.tsx`, `components/Footer.tsx`, `app/page.tsx`, `app/announcements/page.tsx`, `visual-tests/site.browser.ts` | **Browser: automated local Playwright, no signed-in session.** Measure text contrast in normal, hover, and focus states; adjust within the existing palette; check keyboard focus and all affected routes. Run the full visual suite and get a lock before intentional baseline changes. |
-| AUDIT-03 | Builder · Ready · P1 | Fix text resizing overflow on Announcements, Resources, and Programs. PUBLIC-08 owns the Membership check. | `app/announcements/AnnouncementsList.tsx`, `app/resources/page.tsx`, `app/programs/page.tsx`, `visual-tests/announcement-list.browser.ts`, `visual-tests/resources-jump-links.browser.ts`, `visual-tests/site.browser.ts` | **Browser: automated local Playwright, no signed-in session.** Reproduce at 320 px with 200% root font size, fix the three named routes, and recheck About and Events for minor overflow. Request locks before editing additional files or baselines. |
+| AUDIT-03 | Builder · Ready · P1 | Fix text resizing overflow on Announcements, Resources, and Programs. The Membership button overflow is tracked in AUDIT-06. | `app/announcements/AnnouncementsList.tsx`, `app/resources/page.tsx`, `app/programs/page.tsx`, `visual-tests/announcement-list.browser.ts`, `visual-tests/resources-jump-links.browser.ts`, `visual-tests/site.browser.ts` | **Browser: automated local Playwright, no signed-in session.** Reproduce at 320 px with 200% root font size, fix the three named routes, and recheck About and Events for minor overflow. Request locks before editing additional files or baselines. |
 | AUDIT-04 | Builder · Ready · P2 | Fix the skipped heading level in About’s Programs section. Keep the About Mission prose at a readable desktop line length. | `app/about/page.tsx`, `visual-tests/about-history.browser.ts` | **Browser: automated local Playwright, no signed-in session.** Correct heading order and line length, then review 375, 768, and 1440 px layouts. Request locks for any screenshot baseline updates. |
 | AUDIT-05 | OpenCode · Ready · P2 | Run an Impeccable pass on the public site. Walk the main journeys for joining, finding test information and results, and finding an announcement or event. Review Home, Membership, Programs, Resources, Tests Passed, Announcements, Events, and the shared navigation. | `HANDOFF.md` for findings and follow-up task rows. | **Browser: signed-out staging or local fixtures.** Check at 375, 768, and 1,440 px with keyboard navigation and enlarged text. Use PUBLIC-08 and AUDIT-01 through AUDIT-04 for known issues. Record any new issue with the route, viewport, reproduction, impact, and a scoped OpenCode task with exact file locks. |
+| AUDIT-06 | OpenCode · Ready · P1 | Make the Membership renewal, newsletter, and contact buttons fit at 320 px with 200% text size. The same three buttons overflow on production and the staging candidate. | `app/membership/page.tsx`, `visual-tests/membership-categories.browser.ts` | Verify document width at 320 px and 200% text size. Preserve all three links and check standard phone and desktop layouts. |
 
 ## Verification gate
 
@@ -193,20 +181,24 @@ Use published content read-only and local fixtures for public-site acceptance. T
 | STUDIO-06 | `c5e4845` | Removed **Website editor** from the footer; kept **Edit this page** and **Edit visually**. |
 | STUDIO-07 | `437a703` | Global Studio folder collapse control across nested Structure panes. Removed in STUDIO-08 removal below. |
 | STUDIO-08 (removal) | `05b7527` · [CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46325495632) · [Preview](https://github.com/forestwelch/scsf-prototype/deployments/8153455823) | Removed the folder toggle in favor of built-in Focus mode where Studio offers it. Both `main` and `staging` contain the removal. |
-| STUDIO-09 | `d6606a5` | Unblock publishing pages with existing card icons. Schema validation added to `contentCard.currentImageUrl` to accept site-relative paths and HTTPS/HTTP addresses; field made editable so an invalid legacy value can be cleared or corrected. Lint clean. 37 unit tests + 94 macOS Chromium checks passed, 23 skips. Recorded commit `d6606a5`. |
-<<<<<<< HEAD
-=======
-| STUDIO-11 | `c496e3e` | Remove **Images in use** Structure entry and its unused component; keep **Image library** toolbar and image-field picker; update README editor instructions. Lint clean. 39 unit tests passed, 0 fail. Recorded commit `c496e3e` pushed to staging. |
-| STUDIO-05 | `c1561ff` | Fixed standalone exit preview to actually disable draft mode; added Route Handler + regression test. Lint clean; 39 unit tests pass; desktop visual suite (16 tests incl. new iframe + exit-preview regression) passes. |
-| STUDIO-10 | `90a16df` · pushed as `cfc8766` | Full workspace toggle + Back to Tests Passed in `ImportTestsPassedTool`. Lint clean; 29 unit tests pass; full desktop visual suite (94 passed, 23 skipped). |
->>>>>>> 88fedd140f6a6fb2a6e349b27c18da4591a8abef
+| STUDIO-11 | `c496e3e` | Removed **Images in use** from Structure and kept the Image library picker. |
+| STUDIO-05 | `c1561ff`, `2af7750`, `4d38ae0` | Scoped overlays to Presentation and verified that **Exit preview** returns to published content. |
+| STUDIO-10 | `cfc8766`, `f5fd348` | Opened the Tests Passed spreadsheet review in a wide dialog and verified return navigation. |
+| PUBLIC-08 | `bda191a`, `88fedd1`, `2af7750` | Membership prices, eligibility, and benefits are visible from the start. The categories keep their existing anchors, card styling, and highlighted label. Both Membership screenshots were reviewed. |
 
-## Current state — 2026-11-29
+## Release verification · 2026-11-30
 
-**Branch confirmation.** The shared checkout is on `staging`. GitHub reported both `main` and `staging` at `7b3994e` before the meeting follow-up. Both contain the folder-toggle removal.
+The release includes PUBLIC-08 and STUDIO-05, STUDIO-09, STUDIO-10, and STUDIO-11. Vercel deployed app candidate `f5fd348` to staging. [Staging deployment](https://github.com/forestwelch/scsf-prototype/deployments/8173971211), [staging CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46479006760).
 
-**Open work.** OpenCode's next Studio pickup is PUBLIC-08 (first public-site task from the meeting). EDITOR-03 through EDITOR-08 still cover the signed-in editor checks. EDITOR-02 tracks the read-only walkthroughs with two board members. The staging browser review for the meeting changed no Sanity records.
+- `bun run lint` passed. `bun run test` passed 40 unit tests and 106 macOS Chromium checks with 23 project skips. `bun run test:smoke` passed at 375 × 812, 768 × 1024, and 1440 × 900.
+- `NEXT_PUBLIC_SANITY_DATASET=staging bun run audit:site-parity http://127.0.0.1:3193` checked 359 saved fields and 94 routes. It found zero missing fields, route failures, or broken internal destinations.
+- The authenticated staging preview showed nine Membership categories with unique anchors and visible benefits. The category grid fit at 320 px with 200% text size. AUDIT-06 tracks existing overflow in three buttons outside the grid.
+- The staging review used read-only Studio checks and parsed a local spreadsheet. It made no Sanity changes.
 
-**STUDIO-09 evidence.** Completed 2026-11-29 on `task/STUDIO-09` at commit `d6606a5`. Schema change: added `validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https']})` to `contentCard.currentImageUrl` so site-relative paths like `/images/ice-theatre.svg` and absolute HTTPS/HTTP addresses pass validation; field then made editable (removed `readOnly`) with a clearing description. New test file `tests/content-card-validation.test.ts` verifies field editability, uri constraint, empty clears, relative SVG, absolute https, and rejection of ftp/javascript/data. Recovery acceptance fixed the remaining `readOnly` blocker. Also: changed `hidden` predicate from `!parent?.currentImageUrl || Boolean(parent?.image?.asset)` to `!parent?.currentImageUrl` so populated legacy values remain reachable/editable even after an Image or icon is attached; added test asserting that `currentImageUrl` stays visible when populated alongside `image.asset`, and that it hides only when empty. `bun run lint` passed. `bun run test:unit` = 40 pass (includes hidden predicate test). `bun run test:visual` = 94 passed, 23 skipped on macOS Chromium. No screenshots changed. Signed-in staging verification and schema review are tracked by the separate Codex Studio reviewer.
+## Remaining editor checks
+
+STUDIO-09 tracks the disposable built-in page publish and image replacement. The available Sanity datasets are staging and production, so the release review used signed-in read-only checks and Sanity's validator for the saved Programs and Resources documents.
+
+EDITOR-03 through EDITOR-08 cover the remaining interactive staging checks. EDITOR-02 tracks the read-only production walkthroughs with two board members.
 
 The [handoff before this audit](https://github.com/forestwelch/scsf-prototype/blob/6eb9781a5b576861e8cab9eee1e631a91327939d/HANDOFF.md) preserves earlier task locks, test runs, editor verification, staging setup, and reviewer prep.
