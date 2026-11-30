@@ -6,7 +6,7 @@ trap 'rm -rf "$fixture_dir"' EXIT
 
 export SCSF_VISUAL_CONTENT="$fixture_dir/content.json"
 export SCSF_VISUAL_TEST=1
-export SCSF_PLAYWRIGHT_PORT="${SCSF_PLAYWRIGHT_PORT:-3143}"
+export SCSF_PLAYWRIGHT_PORT="${SCSF_PLAYWRIGHT_PORT:-3142}"
 export NEXT_PUBLIC_SANITY_PROJECT_ID=scsftest
 export NEXT_PUBLIC_SANITY_DATASET=production
 export SANITY_API_READ_TOKEN=visual-tests-read-token
