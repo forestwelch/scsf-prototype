@@ -302,8 +302,8 @@ errors or uncaught exceptions. Exercise the changed route separately if
 it falls outside those flows. Use the human review checklist for signed-in
 Studio and staging write flows.
 
-If another lane is using port 3141, set `SCSF_PLAYWRIGHT_PORT` to a free
-port in your worktree, for example `SCSF_PLAYWRIGHT_PORT=3142 bun run test:smoke`.
+If another lane is using port 3143, set `SCSF_PLAYWRIGHT_PORT` to a free
+port in your worktree, for example `SCSF_PLAYWRIGHT_PORT=3144 bun run test:smoke`.
 
 The GitHub workflow runs on every push and pull request. To run tests
 automatically before local commits in a new checkout, set

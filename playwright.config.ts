@@ -1,7 +1,7 @@
 import {defineConfig, devices} from '@playwright/test'
 
 const smokeOnly = process.env.SCSF_SMOKE_ONLY === '1'
-const port = process.env.SCSF_PLAYWRIGHT_PORT || '3141'
+const port = process.env.SCSF_PLAYWRIGHT_PORT || '3143'
 const baseURL = `http://127.0.0.1:${port}`
 const smokeSpec = '**/smoke.browser.ts'
 const touchChrome = {...devices['Desktop Chrome'], isMobile: true, hasTouch: true}
