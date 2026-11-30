@@ -156,7 +156,7 @@ export default function ImportTestsPassedTool() {
   const monthOptions = getMonthOptions()
   const yearOptions = getYearOptions()
 
-  const containerWidth = expanded ? undefined : 3
+  const containerWidth = expanded ? 'auto' : 3
 
   return (
     <Card height="fill" overflow="auto">
@@ -186,7 +186,7 @@ export default function ImportTestsPassedTool() {
                 mode="ghost"
                 onClick={() => {
                   const target = window.top ?? window
-                  target.location.href = '/studio/structure/pages;menu-tests'
+                  target.location.href = '/studio/structure/pages;menu-tests;link-tests-passed'
                 }}
                 fontSize={1}
               >
