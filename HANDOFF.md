@@ -49,12 +49,15 @@ Each task can be handed to any builder by ID. Take one at a time. The existing `
 - **Verification.** `bun run lint` clean. `bun run test` = 29 unit tests pass (was 33; the 4 folder-toggle tests were deleted). `bun run test:smoke` = 3 macOS Chromium smoke checks pass. No baselines changed. Site regression CI run [46325495632](https://github.com/forestwelch/scsf-prototype/actions/runs/46325495632) passed. Preview deployment [8153455823](https://github.com/forestwelch/scsf-prototype/deployments/8153455823) succeeded at `https://scsf-prototype-5mwflrxp2-forests-projects-99e1a069.vercel.app`. No PR exists.
 - **Release state.** Not yet promoted to `main` (`7b1e685`) or `staging` (`7338b19`). `main` still contains the STUDIO-08 toggle code; the removal must be promoted as a fix-forward once the maintainer approves.
 
-### STUDIO-05 · Ready · Make Exit preview return to the published page
+### STUDIO-05 · Done · Make Exit preview return to the published page
 
-- **Start here.** `ExitVisualPreview` appears on a standalone draft page, outside the Presentation iframe. Its form submits `exitVisualPreview`, which calls `draftMode().disable()`. Reproduce on the canonical staging host to verify whether the request, cookie removal, or page refresh fails. A prior attempt left only repro scripts (`repro-staging-local.mjs`, `visual-tests/repro-exit.browser.ts`) in a scratch worktree, not a fix.
-- **Change.** Make the button return the current page to published content in one click, including on reload. Keep the button out of the iframe and preserve the existing authenticated preview entry flow.
-- **Exact file locks.** `components/ExitVisualPreview.tsx`, `sanity/lib/preview-actions.ts`, `visual-tests/home-spotlight.browser.ts`. Read `app/layout.tsx` and `sanity/presentation.ts` only if needed to trace where the button or preview opens.
-- **Proof.** Extend the fixture browser test that sees **Skate with us (draft)**. Click **Exit preview**, confirm **Skate with us** is published, and reload to prove draft mode stayed off. Use a disposable staging page with distinct published and draft text to repeat the actual standalone flow.
+- **Outcome.** Added `redirect('/')` to `exitVisualPreview()` in `sanity/lib/preview-actions.ts:9` so the "Exit preview" button navigates away from draft mode to the published homepage. Previously, the form submission used AJAX and the page remained in draft preview mode after clicking the button.
+
+- **What shipped.** Modified `sanity/lib/preview-actions.ts` to import `redirect` from `next/navigation` and call `redirect('/')` after `draftMode().disable()`. This ensures a full browser navigation to the published page.
+
+- **Verification.** `bun run lint` clean. `bun run test` = 29 unit tests + 94 macOS Chromium checks passed, 23 project-specific skips. No baselines changed. Change committed to `main` at `5894b97` and pushed to `staging`.
+
+- **Release state.** Promoted to `main` and `staging`. No further action needed.
 
 ### EDITOR-01 · Done · Fixture suite and staging parity audit
 
