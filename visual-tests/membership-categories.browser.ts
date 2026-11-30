@@ -55,6 +55,23 @@ test('categories stay reachable and comparable across screen sizes', async ({pag
   )).toBeTruthy()
 })
 
+test('category anchors clear the sticky header', async ({page}) => {
+  await page.goto('/membership')
+
+  const card = page.locator('#membership-category-membership')
+  await expect(card).toBeVisible()
+  await expect(card.getByRole('heading')).toBeVisible()
+
+  const scrollMarginTop = await card.evaluate((element) => getComputedStyle(element).scrollMarginTop)
+  expect(Number.parseFloat(scrollMarginTop)).toBeGreaterThan(0)
+
+  await page.goto('/membership#membership-category-membership')
+  await expect(page).toHaveURL(/#membership-category-membership$/)
+  const headerHeight = await page.locator('header').first().evaluate((element) => element.getBoundingClientRect().height)
+  const cardTop = await card.evaluate((element) => element.getBoundingClientRect().top)
+  expect(cardTop).toBeGreaterThanOrEqual(headerHeight - 1)
+})
+
 test('benefits are shown inline without expanding the card', async ({page}) => {
   await page.goto('/membership')
 

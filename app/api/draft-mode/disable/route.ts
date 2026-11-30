@@ -1,12 +1,12 @@
 import {cookies, draftMode} from 'next/headers'
 import {perspectiveCookieName} from '@sanity/preview-url-secret/constants'
 import {redirect} from 'next/navigation'
-import {urlSearchParamPreviewPathname} from '@sanity/preview-url-secret'
 
 export async function GET(request: Request) {
   const url = new URL(request.url)
-  const path = url.searchParams.get('path') || '/'
-  const safePath = path.startsWith('/') && !/^\/[\/\\]/.test(path) ? path : '/'
+  const target = new URL(url.searchParams.get('path') || '/', url.origin)
+  const safePath =
+    target.origin === url.origin ? `${target.pathname}${target.search}${target.hash}` : '/'
 
   ;(await draftMode()).disable()
 

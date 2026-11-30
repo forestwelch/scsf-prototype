@@ -196,6 +196,28 @@ test('exit preview disables draft mode and reverts to published content', async 
   expect(cookieNames).not.toContain('sanity-preview-perspective')
 })
 
+test('exit preview redirects to the current origin after URL normalization', async ({page, baseURL}) => {
+  const origin = new URL(baseURL!).origin
+  const cases = [
+    {path: '/news?page=2#top', expected: '/news?page=2#top'},
+    {path: 'https://evil.example/phish', expected: '/'},
+    {path: '//evil.example/phish', expected: '/'},
+    {path: '/\\evil.example/phish', expected: '/'},
+    {path: 'javascript:alert(1)', expected: '/'},
+  ]
+
+  for (const {path, expected} of cases) {
+    const response = await page.request.get(
+      `/api/draft-mode/disable?path=${encodeURIComponent(path)}`,
+      {maxRedirects: 0},
+    )
+    expect(response.status()).toBe(307)
+    const location = new URL(response.headers().location, origin)
+    expect(location.origin).toBe(origin)
+    expect(`${location.pathname}${location.search}${location.hash}`).toBe(expected)
+  }
+})
+
 // ---------------------------------------------------------------------------
 // Draft preview inside Studio Presentation iframe: slide-edit link is visible
 // ---------------------------------------------------------------------------
