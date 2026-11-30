@@ -162,6 +162,41 @@ test('data-sanity attributes persist across slide changes in draft preview', asy
 })
 
 // ---------------------------------------------------------------------------
+// Exit preview: disable draft mode and revert to published content
+// ---------------------------------------------------------------------------
+
+test('exit preview disables draft mode and reverts to published content', async ({page}) => {
+  await page.goto(
+    '/api/draft-mode/enable?sanity-preview-secret=visual-tests-preview&sanity-preview-pathname=%2F&sanity-preview-perspective=drafts',
+  )
+  await expect(page.getByRole('button', {name: 'Exit preview'})).toBeVisible()
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('Skate with us (draft)')
+
+  // Click Exit preview - navigates to disable route which clears cookies and redirects
+  await page.getByRole('button', {name: 'Exit preview'}).click()
+
+  // After navigation, Exit preview should be gone
+  await expect(page.getByRole('button', {name: 'Exit preview'})).not.toBeVisible()
+
+  // Reload to verify draft mode stays disabled
+  await page.reload()
+  await page.waitForLoadState('networkidle')
+
+  // Exit preview should NOT reappear
+  await expect(page.getByRole('button', {name: 'Exit preview'})).not.toBeVisible()
+
+  // Published content should be shown
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('Skate with us')
+
+  // Draft-mode cookies should be cleared
+  const cookieNames = await page.evaluate(() =>
+    document.cookie.split(';').map((c) => c.trim().split('=')[0]).filter(Boolean),
+  )
+  expect(cookieNames).not.toContain('__prerender_bypass')
+  expect(cookieNames).not.toContain('sanity-preview-perspective')
+})
+
+// ---------------------------------------------------------------------------
 // Draft preview inside Studio Presentation iframe: slide-edit link is visible
 // ---------------------------------------------------------------------------
 
