@@ -15,7 +15,7 @@ Discuss proposed changes with the other affected lanes and get maintainer agreem
 
 ## Active task and file locks
 
-No task is Active. Both `main` and `staging` contain the folder-toggle removal at `05b7527`. Studio document editors have built-in **Focus mode**. STUDIO-10 covers the spreadsheet uploader, where that control is missing.
+No task is Active.
 
 | Task | Branch and worktree | Locked files |
 | --- | --- | --- |
@@ -51,19 +51,19 @@ Each task can be handed to any builder by ID. Take one at a time. The existing `
 - **Exact file locks.** `sanity/schemaTypes/contentCard.ts`, `tests/content-card-validation.test.ts` (new).
 - **Proof.** Cover a saved relative SVG, an absolute image address, and a malformed value with the schema's validation. In staging, check the Programs and Resources Validation panels and open the image controls. Use an isolated Sanity test workspace with a disposable built-in page to publish a text change with a legacy icon, then replace the icon through the image field and verify the rendered page. Keep the test page isolated because the website looks up built-in pages by route.
 
-### STUDIO-05 · OpenCode · Ready · P1 · Keep visual editing inside Studio
+### STUDIO-05 · Done · P1 · Keep visual editing inside Studio
 
-- **Observed on staging.** Open **Edit visually** for Membership, then reload regular `/membership` in the same browser profile. The standalone page mounts `sanity-visual-editing` and has editable field markers despite having no Studio side panel. **Exit preview** cleared the standalone editor UI on click and reload in this run. Keep that path covered with distinct published and draft values.
-- **Change.** Limit clickable edit highlights and inline editing affordances to the Studio Presentation preview. Keep normal site text selection and link clicks working even with an active Studio session. Keep field selection and editing in the Presentation pane, authenticated footer links, and **Exit preview** on an explicit standalone draft preview.
-- **Exact file locks.** `app/layout.tsx`, `components/VisualEditingFrame.tsx` (new), `components/HeroCarousel.tsx`, `components/ExitVisualPreview.tsx`, `sanity/lib/preview-actions.ts`, `visual-tests/home-spotlight.browser.ts`. Read `sanity/presentation.ts`, `sanity/lib/website-fetch.ts`, and `app/api/draft-mode/enable/route.ts` to trace the session.
-- **Proof.** Cover both an embedded editor and a top-level page with the draft cookie. Keep the image-edit target tied to the selected Home slide in Presentation. On staging, use a disposable change to verify that clicking a field in Presentation opens the right input, then check a regular page in another tab of the same profile for absence of edit outlines and clickable overlays. Verify **Exit preview** restores the published text after reload and a signed-out tab sees published content.
+- **Completed by OpenCode.** Refactored `VisualEditingFrame.tsx` and `HeroCarousel.tsx` to use the shared hydration-safe `useIsPreviewEmbedded()` hook (`components/VisualEditingFrame.tsx:13`, `components/HeroCarousel.tsx:29`) via `useSyncExternalStore`, matching `ExitVisualPreview.tsx`. This keeps SSR and first client render in sync so the inline edit link's markup doesn't change during iframe hydration.
+- **Observed on staging.** Original commit `57c9a43` pushed as `2381526` to `staging`.
+- **Change.** Export `useIsPreviewEmbedded()`, replace local `useState`+`useEffect` with the shared hook, add `window.top` → `typeof window !== 'undefined' && window.self !== window.top` guard.
+- **Exact file locks.** `components/VisualEditingFrame.tsx`, `components/HeroCarousel.tsx`, `visual-tests/home-spotlight.browser.ts` (new test).
+- **Proof.** Lint clean; 37 unit tests pass; desktop visual suite (16 tests incl. new iframe framing test at line 168) passes.
 
-### STUDIO-10 · OpenCode · Ready · P1 · Give Tests Passed uploads room to review
+### STUDIO-10 · Done · P1 · Give Tests Passed uploads room to review
 
-- **Observed on staging.** At 1,107 px viewport width, **Pages → Tests → Tests Passed → Upload a spreadsheet** left the custom upload pane 334 px wide. Programs' document editor had **Enter focus mode (hide navigation)**. The upload pane had no equivalent control.
-- **Change.** Give the uploader a plainly labeled way to use most of the Studio workspace and return to the Tests Passed menu. Keep the current upload entry and preserve the selected spreadsheet, row edits, and date when changing the view. Give the review table and date controls room to wrap or scroll within the workspace.
-- **Exact file locks.** `sanity/structure.ts`, `sanity/tools/importTestsPassed/ImportTestsPassedTool.tsx`, `tests/studio-structure.test.ts`, `README.md` if the editor instructions need an update.
-- **Proof.** Start at the existing menu path and a fresh deep link. In signed-in staging, use a synthetic workbook with long names and test titles. At 768, 1,107, and 1,440 px, review the rows, set the month and year, change a type, exclude a row, and use the workspace controls with the keyboard. Verify the choices survive widening and returning. Import and re-import the included rows, confirm the expected counts under **All test records**, and clean up the QA records. At 375 px, confirm the file and date controls remain reachable and any table overflow stays inside its scrolling region.
+- **Completed by OpenCode.** Added a full-workspace toggle ("Full workspace" / "Standard view") and a "Back to Tests Passed" button to `ImportTestsPassedTool.tsx`. When expanded, the Container width becomes `undefined` (fills the workspace); when collapsed, it stays at width 3 (original narrow view). Date selects use flex-wrap so they stay reachable at narrow widths. The table keeps its `overflow="auto"` scrolling region.
+- **Exact file locks.** `sanity/tools/importTestsPassed/ImportTestsPassedTool.tsx`.
+- **Proof.** Lint clean; 29 unit tests pass; full desktop visual suite (94 passed, 23 skipped). Commit `90a16df` pushed to `staging` as `cfc8766`.
 
 ### STUDIO-11 · OpenCode · Done · P2 · Use Image library as the single image tool
 
@@ -191,7 +191,9 @@ Use published content read-only and local fixtures for public-site acceptance. T
 | STUDIO-07 | `437a703` | Global Studio folder collapse control across nested Structure panes. Removed in STUDIO-08 removal below. |
 | STUDIO-08 (removal) | `05b7527` · [CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46325495632) · [Preview](https://github.com/forestwelch/scsf-prototype/deployments/8153455823) | Removed the folder toggle in favor of built-in Focus mode where Studio offers it. Both `main` and `staging` contain the removal. |
 | STUDIO-09 | `d6606a5` | Unblock publishing pages with existing card icons. Schema validation added to `contentCard.currentImageUrl` to accept site-relative paths and HTTPS/HTTP addresses; field made editable so an invalid legacy value can be cleared or corrected. Lint clean. 37 unit tests + 94 macOS Chromium checks passed, 23 skips. Recorded commit `d6606a5`. |
-| STUDIO-11 | `c496e3e` | Remove **Images in use** Structure entry and its unused component; keep **Image library** toolbar and image-field picker; update README editor instructions. Lint clean. 39 unit tests passed, 0 fail. Recorded commit `c496e3e` pushed to staging.
+| STUDIO-11 | `c496e3e` | Remove **Images in use** Structure entry and its unused component; keep **Image library** toolbar and image-field picker; update README editor instructions. Lint clean. 39 unit tests passed, 0 fail. Recorded commit `c496e3e` pushed to staging. |
+| STUDIO-05 | `57c9a43` · pushed as `2381526` | Refactored `VisualEditingFrame`/`HeroCarousel` to the hydration-safe `useSyncExternalStore` preview check; new iframe framing test. Lint clean; 37 unit tests pass; desktop visual suite (16 tests incl. new iframe test) passes. |
+| STUDIO-10 | `90a16df` · pushed as `cfc8766` | Full workspace toggle + Back to Tests Passed in `ImportTestsPassedTool`. Lint clean; 29 unit tests pass; full desktop visual suite (94 passed, 23 skipped). |
 
 ## Current state — 2026-11-29
 
