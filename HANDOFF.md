@@ -56,8 +56,9 @@ Each task can be handed to any builder by ID. Take one at a time. The existing `
 - **Completed by OpenCode.** Refactored `VisualEditingFrame.tsx` and `HeroCarousel.tsx` to use the shared hydration-safe `useIsPreviewEmbedded()` hook (`components/VisualEditingFrame.tsx:13`, `components/HeroCarousel.tsx:29`) via `useSyncExternalStore`, matching `ExitVisualPreview.tsx`. This keeps SSR and first client render in sync so the inline edit link's markup doesn't change during iframe hydration.
 - **Observed on staging.** Original commit `57c9a43` pushed as `2381526` to `staging`.
 - **Change.** Export `useIsPreviewEmbedded()`, replace local `useState`+`useEffect` with the shared hook, add `window.top` → `typeof window !== 'undefined' && window.self !== window.top` guard.
-- **Exact file locks.** `components/VisualEditingFrame.tsx`, `components/HeroCarousel.tsx`, `visual-tests/home-spotlight.browser.ts` (new test).
-- **Proof.** Lint clean; 37 unit tests pass; desktop visual suite (16 tests incl. new iframe framing test at line 168) passes.
+- **Standalone Exit preview fix.** The client-side Server Action (`sanity/lib/preview-actions.ts`) did not clear all draft-mode cookies on reload. Replaced it with a GET Route Handler `app/api/draft-mode/disable/route.ts` that calls `(await draftMode()).disable()`, deletes the `sanity-preview-perspective` cookie, and redirects to the published path. `ExitVisualPreview.tsx` now submits a GET form to that route. Deleted the unused server action.
+- **Exact file locks.** `components/VisualEditingFrame.tsx`, `components/HeroCarousel.tsx`, `components/ExitVisualPreview.tsx`, `app/api/draft-mode/disable/route.ts` (new), `sanity/lib/preview-actions.ts` (deleted), `visual-tests/home-spotlight.browser.ts` (new tests).
+- **Proof.** Lint clean; 39 unit tests pass; full visual suite (100 passed, 23 skipped). Regression `exit preview disables draft mode and reverts to published content` asserts cookies (`__prerender_bypass`, `sanity-preview-perspective`) are cleared and published content returns after reload; iframe framing test at line 203 asserts the slide-edit link inside Presentation. Final commit `c1561ff` pushed to `staging`.
 
 ### STUDIO-10 · Done · P1 · Give Tests Passed uploads room to review
 
@@ -192,7 +193,7 @@ Use published content read-only and local fixtures for public-site acceptance. T
 | STUDIO-08 (removal) | `05b7527` · [CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46325495632) · [Preview](https://github.com/forestwelch/scsf-prototype/deployments/8153455823) | Removed the folder toggle in favor of built-in Focus mode where Studio offers it. Both `main` and `staging` contain the removal. |
 | STUDIO-09 | `d6606a5` | Unblock publishing pages with existing card icons. Schema validation added to `contentCard.currentImageUrl` to accept site-relative paths and HTTPS/HTTP addresses; field made editable so an invalid legacy value can be cleared or corrected. Lint clean. 37 unit tests + 94 macOS Chromium checks passed, 23 skips. Recorded commit `d6606a5`. |
 | STUDIO-11 | `c496e3e` | Remove **Images in use** Structure entry and its unused component; keep **Image library** toolbar and image-field picker; update README editor instructions. Lint clean. 39 unit tests passed, 0 fail. Recorded commit `c496e3e` pushed to staging. |
-| STUDIO-05 | `57c9a43` · pushed as `2381526` | Refactored `VisualEditingFrame`/`HeroCarousel` to the hydration-safe `useSyncExternalStore` preview check; new iframe framing test. Lint clean; 37 unit tests pass; desktop visual suite (16 tests incl. new iframe test) passes. |
+| STUDIO-05 | `c1561ff` | Fixed standalone exit preview to actually disable draft mode; added Route Handler + regression test. Lint clean; 39 unit tests pass; desktop visual suite (16 tests incl. new iframe + exit-preview regression) passes. |
 | STUDIO-10 | `90a16df` · pushed as `cfc8766` | Full workspace toggle + Back to Tests Passed in `ImportTestsPassedTool`. Lint clean; 29 unit tests pass; full desktop visual suite (94 passed, 23 skipped). |
 
 ## Current state — 2026-11-29
