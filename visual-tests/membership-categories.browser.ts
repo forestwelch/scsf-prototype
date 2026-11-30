@@ -46,6 +46,13 @@ test('categories stay reachable and comparable across screen sizes', async ({pag
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth)
     expect(scrollWidth).toBeLessThanOrEqual(viewport.width + 1)
   }
+
+  await page.setViewportSize({width: 320, height: 812})
+  await page.goto('/membership')
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  await expect.poll(() => page.locator('#categories > ul').evaluate((grid) =>
+    grid.scrollWidth <= grid.clientWidth && [...grid.children].every((card) => (card as HTMLElement).scrollWidth <= card.clientWidth),
+  )).toBeTruthy()
 })
 
 test('benefits are shown inline without expanding the card', async ({page}) => {
@@ -86,10 +93,8 @@ test('categories with no benefits show gracefully', async ({page}) => {
     const benefits = card.locator('ul').first()
     await expect(benefits).toBeVisible()
     const hasFeatures = (await benefits.locator('li').count()) > 0
-    if (hasFeatures) {
-      await expect(benefits).not.toContainText('No additional benefits listed')
-    } else {
-      await expect(benefits).toContainText('No additional benefits listed')
-    }
+    if (!hasFeatures) await expect(benefits).toBeEmpty()
   }
+
+  await expect(page.getByText('No additional benefits listed', {exact: true})).toHaveCount(0)
 })
