@@ -201,6 +201,7 @@ test('exit preview redirects to the current origin after URL normalization', asy
   const cases = [
     {path: '/news?page=2#top', expected: '/news?page=2#top'},
     {path: 'https://evil.example/phish', expected: '/'},
+    {path: `${origin}//evil.example/phish`, expected: '/'},
     {path: '//evil.example/phish', expected: '/'},
     {path: '/\\evil.example/phish', expected: '/'},
     {path: 'javascript:alert(1)', expected: '/'},
