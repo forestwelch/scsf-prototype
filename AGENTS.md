@@ -2,22 +2,23 @@
 
 Next.js 16, React 19, TypeScript, Tailwind CSS 4, Sanity Studio 4. Use Bun and keep `bun.lock` consistent. Studio is at `/studio`. The primary checkout is `~/Projects/scsf-prototype`; use the assigned task worktree for implementation.
 
-## Default: pick up the next task
+## Default: complete a task through staging
 
-OpenCode is the builder. When asked to pick up the next task, it takes the first eligible `Ready` task in [HANDOFF.md](HANDOFF.md). Use a task ID the user gives you. Work on one task and respect its exact file locks. Codex High coordinates work and reviews releases; it does not implement routine tasks.
+When asked to pick up a task, complete it through `Staged`. If the user names a task ID, take it only when its status is `Ready`, unless this worktree is already recorded as that task's active branch. If a different task is `Active`, report it and do not claim another task. For a `Staged`, `Done`, or `Blocked` task, report its status and do not restart or overwrite it. After a blocker clears, resume only when the coordinator returns the task to `Ready` or records the matching active branch. Without an ID, take the first eligible `Ready` builder task in [HANDOFF.md](HANDOFF.md).
 
-Before pickup, fetch `origin` and confirm `origin/main` is an ancestor of `origin/staging`. If the branches diverge, do not start a builder task. Codex High must reconcile and verify the staging baseline first, then record it in `HANDOFF.md`.
+OpenCode is the builder. Codex High coordinates work and reviews releases. It does not implement routine tasks.
 
-1. Mark the task `Active` and record the branch and exact locks in its row. For code work, create `task/<ID>` from the latest `origin/staging` in an isolated worktree.
-2. Read the task, locked files, and named references only. Add a lock before editing another file. Stop for a real blocker or required owner action.
-3. Fix the root cause. Run the task's focused checks and required repository checks. Verify the result against the actual behavior or artifact.
-4. Record the change, commit, exact check commands and results, and blockers in the task row. Commit the handoff update with the task when practical.
-5. Fetch the latest `origin/staging`, rebase the task branch onto it, rerun affected checks, and push with `git push origin HEAD:staging`. If branch protection blocks the push, open a PR to `staging` and record its link. Record the staging commit or PR and mark the task `Staged`. Do not promote it to `main`.
-6. Clear the active lock and report the result, proof, staging status, and any blocker.
+1. Fetch `origin` and confirm `origin/main` is an ancestor of `origin/staging`. If the branches diverge, stop and ask Codex High to reconcile and verify the staging baseline. Record the verified baseline in `HANDOFF.md`.
+2. For code tasks, check that the current worktree belongs to this task and has no unrelated changes. If it does not, preserve it and create a clean isolated worktree on `task/<ID>` from the latest `origin/staging`. Do not carry unrelated changes or discard them.
+3. Mark the task `Active` and record the branch and exact file locks in its row before editing. Read the task, locked files, and named references only. Add a lock before editing another file. Stop for a real blocker or required owner action.
+4. Fix the root cause. Run the task's focused checks and required repository checks. Verify the result against the actual behavior or artifact.
+5. Record the change, commit, exact check commands and results, and blockers in the task row. Commit the handoff update with the task when practical.
+6. Fetch the latest `origin/staging`, rebase the task branch onto it, and rerun affected checks. Push with `git push origin HEAD:staging`. If branch protection rejects that push, publish the task branch with `git push -u origin HEAD`, then open a non-draft PR to `staging` and record its link. If either push or PR creation is blocked, record the exact blocker and stop.
+7. Record the staging commit or PR and mark the task `Staged` only after the push succeeds or the PR is open and ready for review. Clear the active lock and report the branch, commit or PR, checks, staging status, and any blocker. Do not stop after local checks or a local commit. Do not promote the task to `main`.
 
 `Done` means a release reviewer has verified and promoted the staged commit to `main`. The reviewer records the production commit and deployment in the same task row. A commit or staging push alone does not make a task Done. `HANDOFF.md` status and evidence updates are always allowed even when a task's app file locks do not list that file.
 
-If staging has moved, integrate its latest head and rerun affected checks. Never overwrite staging or force-push. If a conflict, branch protection, credentials, CI, or deployment blocks the next step, record the exact blocker and stop. Do not poll or wait for external events. Resume when the user asks or the event has completed.
+If staging has moved, integrate its latest head and rerun affected checks. Never overwrite staging or force-push. Do not wait for CI or deployments. If a conflict, credentials, CI failure, or deployment issue blocks the next step, record the exact blocker and stop. Resume only when the blocker clears and the task is eligible again.
 
 ## Roles
 
@@ -37,7 +38,7 @@ If staging has moved, integrate its latest head and rerun affected checks. Never
 
 - Read the task, its locked files, and named references only. Keep searches and tool output targeted.
 - Reuse passing checks for the same code and environment. Run each required check once after a relevant change.
-- Stop when CI, deployment, approval, or another external event is pending. Do not poll, sleep, retry for status, or delegate waiting. Resume after the event completes.
+- Stop when CI, deployment, approval, or another external event is pending. Do not poll, sleep, retry for status, or delegate waiting. Resume only after the event completes and the task is eligible under the pickup rules.
 - In the final report, give the branch, commit or PR, check results, blocker, and one concrete resume instruction when needed.
 
 ## Verification

@@ -1,20 +1,29 @@
 # Agent task queue
 
-This is the only task queue and status record. Read [AGENTS.md](AGENTS.md), then take the first eligible `Ready` task below unless the user gives an ID. Do not scan other tasks or files before claiming it.
+This is the only task queue and status record. Follow the pickup workflow in [AGENTS.md](AGENTS.md). A task ID supplied by the user is eligible only when its row is `Ready`, or when the current owner resumes its recorded `Active` task from the matching worktree. If another task is `Active`, do not claim a second task. For any other status, report it and leave the row unchanged. Without an ID, take the first eligible `Ready` task below. Do not scan other tasks or files before claiming it.
 
 Use the [canonical staging preview](https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app) for staging checks. If Vercel auth blocks automated access, use a local app explicitly configured for the staging dataset. Keep production checks read-only.
 
 ## Pickup and release
 
 - Keep one task `Active` at a time. Record its branch and exact file locks in the task row before editing.
-- `Ready` means the goal, locks, and proof are clear. `Active` means a builder owns it. `Staged` means checks passed and the change is pushed to staging or its PR is ready. `Done` means a release reviewer promoted it to `main` and recorded production evidence. `Blocked` means a named external action prevents progress.
-- The builder completes the task through `Staged`, records the commit or PR, checks, results, and any blocker, then clears the active lock. Do not wait for CI or deployments. Resume after the external event completes.
-- On a release sweep, review `Staged` tasks in priority order. Check the diff and CI, merge staging PRs if needed, verify staging behavior, then promote the intended candidate to `main`. Mark each included task `Done` with the production commit and deployment.
-- Never force-push. If staging moved, integrate its latest head and rerun affected checks. If protection, auth, conflicts, CI, or deployment block progress, record the exact blocker.
+- `Ready` means the goal, locks, and proof are clear. `Active` means a builder owns the task and its recorded branch. `Staged` means required task checks passed and the change is either pushed to `staging` or on a pushed task branch with a non-draft PR to `staging` ready for review. `Done` means a release reviewer promoted it to `main` and recorded the production commit and deployment. `Blocked` means a named external action prevents progress; the coordinator returns the task to `Ready` when the blocker clears.
+- The builder completes pickup through `Staged` as described in [AGENTS.md](AGENTS.md). Record the commit or PR, exact checks and results, and any blocker. Clear the active lock after staging. Do not stop after local checks or a local commit. Do not wait for CI or deployment results; record pending work and resume after the external event completes.
+- On a release sweep, Codex High reviews `Staged` tasks in priority order. Check the diff and CI, merge staging PRs if needed, verify staging behavior, then promote the intended candidate to `main`. Mark each included task `Done` with the production commit and deployment.
+- Never force-push. If staging moved, integrate its latest head and rerun affected checks. If protection, authentication, conflicts, CI failure, or deployment blocks progress, record the exact blocker. Resume only after the blocker clears and the task is eligible again.
 
 ## Shared locks and safety
 
 Get coordinator agreement before changing shared design tokens/layout, routes or content contracts, schemas or queries, dependencies, fixtures, screenshot baselines, CI, or deployment configuration. Keep production Sanity read-only. Confirm `staging` before writes, use disposable `QA TEST ONLY <task ID>` records, and remove only records created by the task. Preserve published content, drafts, and stable IDs.
+
+## Active tasks
+
+### WORKFLOW-02 · Active · P1 · Pickup through staging
+
+- **Goal.** Make "pick up a task" mean implement, verify, commit, and push through `Staged`. Keep promotion to `main` with Codex High.
+- **Branch.** `task/WORKFLOW-02`.
+- **Locks.** `AGENTS.md`, `HANDOFF.md`.
+- **Proof.** `git diff --check`; review task eligibility, clean worktree handling, direct staging push and PR fallback, and the distinction between `Staged` and `Done`.
 
 ## Ready queue
 
