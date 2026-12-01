@@ -1,6 +1,19 @@
 import {expect, test} from '@playwright/test'
+import {formatDate, getYear} from '../app/announcements/AnnouncementsList'
 
 test.describe('announcements list', () => {
+  test('formats dates at the UTC year boundary', () => {
+    const boundaryDates = [
+      {date: '2025-01-01T00:30:00Z', formatted: 'Jan 1', year: '2025'},
+      {date: '2024-12-31T23:30:00Z', formatted: 'Dec 31', year: '2024'},
+    ]
+
+    for (const fixture of boundaryDates) {
+      expect(formatDate(fixture.date)).toBe(fixture.formatted)
+      expect(getYear(fixture.date, 'Undated')).toBe(fixture.year)
+    }
+  })
+
   test('keeps long titles, excerpts, and search controls within the viewport', async ({page}) => {
     for (const viewport of [
       {width: 375, height: 812},

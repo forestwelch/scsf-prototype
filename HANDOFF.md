@@ -36,9 +36,11 @@ Take the first unclaimed Builder task in this order. A task that needs an owner 
 - **Goal.** Reproduce and fix timezone-dependent announcement dates/year groups and keep focus in search after clearing it.
 - **Branch.** `task/AUDIT-01`.
 - **Locks.** `app/announcements/AnnouncementsList.tsx`, `visual-tests/announcement-list.browser.ts`.
-- **Proof.** Boundary-date fixture; affected layouts at 375, 768, and 1440 px; UTC, Los Angeles, and Tokyo.
+- **Proof.** UTC year-boundary date fixtures; compare rendered dates and year groups across UTC, Los Angeles, and Tokyo at 375, 768, and 1440 px; verify search focus after clearing.
 - **Change.** Format announcement dates and year groups in UTC; return focus to search after clearing it.
-- **Checks.** `bun run test` passed (40 unit tests, 108 browser checks, 23 skipped); `bun run lint` passed.
+- **Checks.** `bun run test` passed (40 unit tests, 110 browser checks, 23 skipped); `bun run lint` and `git diff --check` passed.
+- **Commit.** `6a1c5d0`.
+- **Staging.** `6a1c5d0` pushed; boundary-fixture follow-up is in progress.
 
 ### AUDIT-02 · Ready · P1 · Text contrast
 

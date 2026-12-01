@@ -12,7 +12,7 @@ type Announcement = {
   excerpt?: string;
 };
 
-function formatDate(dateStr?: string) {
+export function formatDate(dateStr?: string) {
   if (!dateStr) return '';
   return new Date(dateStr).toLocaleDateString('en-US', {
     month: 'short', day: 'numeric',
@@ -20,7 +20,7 @@ function formatDate(dateStr?: string) {
   });
 }
 
-function getYear(dateStr: string | undefined, undatedLabel: string) {
+export function getYear(dateStr: string | undefined, undatedLabel: string) {
   if (!dateStr) return undatedLabel;
   return String(new Date(dateStr).getUTCFullYear());
 }
