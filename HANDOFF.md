@@ -16,14 +16,16 @@ Use the [canonical staging preview](https://scsf-prototype-git-staging-forests-p
 
 Get coordinator agreement before changing shared design tokens/layout, routes or content contracts, schemas or queries, dependencies, fixtures, screenshot baselines, CI, or deployment configuration. Keep production Sanity read-only. Confirm `staging` before writes, use disposable `QA TEST ONLY <task ID>` records, and remove only records created by the task. Preserve published content, drafts, and stable IDs.
 
-## Active tasks
+## Staged tasks
 
-### WORKFLOW-02 · Active · P1 · Pickup through staging
+### WORKFLOW-02 · Staged · P1 · Pickup through staging
 
 - **Goal.** Make "pick up a task" mean implement, verify, commit, and push through `Staged`. Keep promotion to `main` with Codex High.
 - **Branch.** `task/WORKFLOW-02`.
 - **Locks.** `AGENTS.md`, `HANDOFF.md`.
-- **Proof.** `git diff --check`; review task eligibility, clean worktree handling, direct staging push and PR fallback, and the distinction between `Staged` and `Done`.
+- **Change.** Updated the pickup rules, clean worktree handling, staging push and PR fallback, and the distinction between `Staged` and `Done`.
+- **Checks.** `git diff --check`; commit hook `bun run test:unit && bun run test:visual` passed (40 unit tests, 106 visual tests, 23 skipped).
+- **Staging.** Pushed commit `555e32d` to `origin/staging`.
 
 ## Ready queue
 
