@@ -34,7 +34,7 @@ export default async function MembershipPage() {
   return (
     <div className="min-h-screen bg-brand-off-white">
       <SitePageHeader route="/membership">
-          <div className="flex flex-wrap gap-4 mt-6">
+          <div className="flex flex-wrap items-center gap-4 mt-6">
             <a href={copy.categoriesButtonUrl}
               className="border-2 border-white/60 text-white px-6 py-3 rounded-md font-semibold hover:bg-white/10 transition-colors">
               {pageCopy?.membershipCategoriesButtonLabel}
