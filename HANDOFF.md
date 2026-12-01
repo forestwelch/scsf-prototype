@@ -20,6 +20,12 @@ Get coordinator agreement before changing shared design tokens/layout, routes or
 
 Source: [Update requests in SCSF Website Notes](https://docs.google.com/document/d/1oFtRanlSvEycUnCBKVjo0E5U6jnGE8yKwVyMytbTekQ/edit?tab=t.on515yf2k82q). Ready rows here take priority over the Ready queue below.
 
+### WORKFLOW-03 · Ready · P2 · Skip full pre-commit tests for Markdown-only changes
+
+- **Goal.** Update `.githooks/pre-commit` to skip `bun run test` when every staged path has a `.md` extension, while running the existing hook for any staged non-Markdown path. Add an `AGENTS.md` rule that Markdown-only handoff/documentation changes may be pushed without the code and browser checks; mixed or code changes still follow the normal verification requirements. Keep the hook enabled and preserve normal test behavior for mixed commits.
+- **Locks.** `.githooks/pre-commit`, `AGENTS.md`. `HANDOFF.md` status and evidence updates are always allowed.
+- **Proof.** Verify staged Markdown-only changes skip the test command and a mixed Markdown/code staged set invokes it. Run `git diff --check`; no app checks are required for this workflow-only change. Record exact results.
+
 ### NOTES-02 · Ready · P1 · Membership header button alignment
 
 - **Goal.** On `/membership`, investigate the reported uneven vertical space in the yellow **Join / Renew on EntryEeze** button shown in the source document's screenshot. Reproduce and fix the underlying alignment, including any mismatch caused by the neighboring outlined button's border. Preserve both destinations and labels; do not assume padding is the cause before measuring.
@@ -143,6 +149,8 @@ The coordinator must split this work into scoped Ready rows before builder picku
 - **P0 cutover work.** Move visible hard-coded site content into Sanity, verify route-by-route parity, check built-in page/settings baselines on staging, and confirm current PDFs, membership details, and external destinations. Split each into scoped tasks before builder pickup. Review `bun run seed:site-pages` against staging, drafts, and releases before any backfill.
 
 ## Latest staging evidence
+
+Verified on 2026-12-01 after fetching `origin`: `origin/main` (`54b7d26`) is an ancestor of `origin/staging` (`54b7d26`).
 
 PR #4 merged on 2026-11-30 as `1b33696`. At verification, `origin/main` (`8afcdaa`) was an ancestor of `origin/staging` (`1b33696`). Post-merge [site regression CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46503259019) passed, and [Vercel deployment 8177089778](https://github.com/forestwelch/scsf-prototype/deployments/8177089778) completed successfully. The canonical staging homepage loaded in the signed-in Orca browser with no console errors. No Sanity data was changed.
 
