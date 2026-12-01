@@ -31,11 +31,14 @@ Get coordinator agreement before changing shared design tokens/layout, routes or
 
 Take the first unclaimed Builder task in this order. A task that needs an owner action is listed below under **Owner actions**, not here.
 
-### AUDIT-01 · Ready · P1 · Announcement dates and search focus
+### AUDIT-01 · Active · P1 · Announcement dates and search focus
 
 - **Goal.** Reproduce and fix timezone-dependent announcement dates/year groups and keep focus in search after clearing it.
+- **Branch.** `task/AUDIT-01`.
 - **Locks.** `app/announcements/AnnouncementsList.tsx`, `visual-tests/announcement-list.browser.ts`.
 - **Proof.** Boundary-date fixture; affected layouts at 375, 768, and 1440 px; UTC, Los Angeles, and Tokyo.
+- **Change.** Format announcement dates and year groups in UTC; return focus to search after clearing it.
+- **Checks.** `bun run test` passed (40 unit tests, 108 browser checks, 23 skipped); `bun run lint` passed.
 
 ### AUDIT-02 · Ready · P1 · Text contrast
 

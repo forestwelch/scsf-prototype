@@ -51,6 +51,37 @@ test.describe('announcements list', () => {
       await expect(clear).toBeFocused()
       await clear.click()
       await expect(search).toHaveValue('')
+      await expect(search).toBeFocused()
+    }
+  })
+
+  test('keeps published dates and year groups consistent across timezones', async ({browser}) => {
+    let expected: {years: string[]; dates: string[]} | undefined
+
+    for (const timezoneId of ['UTC', 'America/Los_Angeles', 'Asia/Tokyo']) {
+      const context = await browser.newContext({timezoneId})
+      const page = await context.newPage()
+
+      await page.goto('/announcements')
+      for (const viewport of [
+        {width: 375, height: 812},
+        {width: 768, height: 1024},
+        {width: 1440, height: 900},
+      ]) {
+        await page.setViewportSize(viewport)
+        const rendered = {
+          years: await page.locator('main h2').allTextContents(),
+          dates: await page.locator('main a > span').allTextContents(),
+        }
+
+        if (expected) {
+          expect(rendered, `timezone ${timezoneId} at ${viewport.width}px`).toEqual(expected)
+        } else {
+          expected = rendered
+        }
+      }
+
+      await context.close()
     }
   })
 })

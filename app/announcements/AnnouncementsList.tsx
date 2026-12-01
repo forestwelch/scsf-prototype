@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import {stegaClean} from 'next-sanity';
 
@@ -16,12 +16,13 @@ function formatDate(dateStr?: string) {
   if (!dateStr) return '';
   return new Date(dateStr).toLocaleDateString('en-US', {
     month: 'short', day: 'numeric',
+    timeZone: 'UTC',
   });
 }
 
 function getYear(dateStr: string | undefined, undatedLabel: string) {
   if (!dateStr) return undatedLabel;
-  return String(new Date(dateStr).getFullYear());
+  return String(new Date(dateStr).getUTCFullYear());
 }
 
 function groupByYear(items: Announcement[], undatedLabel: string) {
@@ -58,6 +59,12 @@ function PostRow({ a }: { a: Announcement }) {
 
 export default function AnnouncementsList({ announcements, copy }: { announcements: Announcement[]; copy: Record<string, string> }) {
   const [query, setQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  function clearSearch() {
+    setQuery('');
+    searchInputRef.current?.focus();
+  }
 
   const q = query.trim().toLowerCase();
   const filtered = q
@@ -83,6 +90,7 @@ export default function AnnouncementsList({ announcements, copy }: { announcemen
               d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
           </svg>
           <input
+            ref={searchInputRef}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -92,7 +100,7 @@ export default function AnnouncementsList({ announcements, copy }: { announcemen
           />
           {query && (
             <button
-              onClick={() => setQuery('')}
+              onClick={clearSearch}
               type="button"
               className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-gray-600 hover:text-brand-charcoal focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-royal-blue focus-visible:ring-offset-1"
               aria-label={copy.clearSearch}
@@ -121,7 +129,7 @@ export default function AnnouncementsList({ announcements, copy }: { announcemen
       ) : filtered.length === 0 ? (
         <div className="bg-white rounded-lg p-12 text-center">
           <p className="text-gray-500">{copy.noMatches.replace('{query}', query)}</p>
-          <button onClick={() => setQuery('')} className="mt-3 text-sm text-brand-royal-blue hover:underline">
+          <button onClick={clearSearch} className="mt-3 text-sm text-brand-royal-blue hover:underline">
             {copy.clearSearch}
           </button>
         </div>
