@@ -128,6 +128,10 @@ The 2026-11-30 release candidate `f5fd348` passed staging CI and deployment. See
 
 ## Shipped
 
+Production verification for `25ab9c2` on 2026-12-01. `bun run lint` and `bun run test` passed on `main` with 40 unit tests, 110 browser checks, and 23 skips. Vercel marked the production deployment ready and assigned `scsf-prototype.vercel.app` to it. [Site regression](https://github.com/forestwelch/scsf-prototype/actions/runs/46732673725), [Vercel deployment](https://github.com/forestwelch/scsf-prototype/deployments/8207049519).
+
+The production homepage and `/announcements` returned HTTP 200. Both Clear search controls restored focus to the search field, and the year groups reappeared. No Sanity data was changed. [Production site](https://scsf-prototype.vercel.app/).
+
 ### WORKFLOW-02 · Done · Pickup through staging
 
 - **Change.** Updated the pickup rules, task worktrees, staging push and PR fallback, and the criteria for `Staged` and `Done` in `AGENTS.md` and `HANDOFF.md`.
