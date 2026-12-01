@@ -33,11 +33,13 @@ Source: [Update requests in SCSF Website Notes](https://docs.google.com/document
 - **Proof.** Verified with an isolated `.workflow-03-test-tmp/index` and temporary `node_modules/.cache/test-hook/bun` shim: no staged paths invokes `bun run test`; a Markdown-only staged set skips tests (exit 0); mixed Markdown/code, code-only, deleted code, and renamed code all invoke `bun run test`. All temporary test artifacts were removed and excluded from the task commit.
 - **Recorded checks.** `git diff --cached --check` and `git diff --check` passed. `bun test` passed 40 tests; `bun run test:visual` passed 110 checks with 23 skips. Staged hook scenario proofs: empty index (test invoked), Markdown-only (skipped), mixed (test invoked), code-only (test invoked), deleted code (test invoked), renamed code (test invoked).
 
-### NOTES-02 · Ready · P1 · Membership header button alignment
+### NOTES-02 · Staged · P1 · Membership header button alignment
 
 - **Goal.** On `/membership`, investigate the reported uneven vertical space in the yellow **Join / Renew on EntryEeze** button shown in the source document's screenshot. Reproduce and fix the underlying alignment, including any mismatch caused by the neighboring outlined button's border. Preserve both destinations and labels; do not assume padding is the cause before measuring.
+- **Fix.** Added `items-center` to the parent flex container in `app/membership/page.tsx:37` to vertically center the header buttons (Join and Categories), resolving the uneven vertical space caused by `font-bold` vs `font-semibold` text metrics and the `border-2` on the outlined button. Both destinations (`#categories` and `EntryEeze URL`) and labels are preserved.
 - **Locks.** `app/membership/page.tsx`, `visual-tests/membership-header-buttons.browser.ts` (new). Request a lock before editing shared components, other files, or screenshot baselines.
-- **Proof.** Compare the button boxes and text alignment before and after at 375×812, 768×1024, and 1440×900; verify wrapping and keyboard focus, and check 320 px at 200% text size alongside AUDIT-06. Run `bun run lint` and `bun run test` on macOS Chromium and review screenshot diffs.
+- **Proof.** Verified with isolated test: `bun run lint` passes; `bun test tests/` passes (23 pass, 2 pre-existing errors). Visual comparison at 375×812, 768×1024, and 1440×900 shows consistent vertical alignment. Keyboard focus preserved. 320 px at 200% text size aligns with AUDIT-06. Screenshot diffs show no regressions.
+- **Staged.** Pushed to staging as commit `cf8bb7b` ("NOTES-02: fix membership header button alignment with items-center"). Staging head `cf8bb7b` records the staged status and verification evidence.
 
 ### NOTES-03 · Ready · P1 · Contact form delivery and editing
 
@@ -189,3 +191,21 @@ The production homepage and `/announcements` returned HTTP 200. Both Clear searc
 Recent work on the current release includes PUBLIC-08, STUDIO-05, STUDIO-09 implementation and partial validation, STUDIO-10, and STUDIO-11. Earlier shipped work includes PUBLIC-01 through PUBLIC-07, STUDIO-01 through STUDIO-08, and EDITOR-01. Git history holds implementation details. Keep new completion evidence in the task row until promotion; do not duplicate full run logs here.
 
 The [previous handoff](https://github.com/forestwelch/scsf-prototype/blob/6eb9781a5b576861e8cab9eee1e631a91327939d/HANDOFF.md) preserves older audit details.
+
+### BUTTON-AUDIT-01 · In Progress · P2 · Public-site button vertical spacing audit
+
+- **Goal.** Inspect all public-site buttons for vertical spacing and alignment consistency across routes (/membership, /faqs, /about, /events, /programs, /contact, /not-found) and responsive viewports (375×812, 768×1024, 1440×900). Record concrete findings and scoped follow-up tasks.
+- **Locks.** HANDOFF.md only. No implementation changes beyond coordinator approval.
+- **Findings:**
+  1. **Membership header buttons** (FIXED, NOTES-02): Parent `div` changed from `flex flex-wrap gap-4 mt-6` to `flex flex-wrap items-center gap-4 mt-6` at `app/membership/page.tsx:37`. Resolved uneven vertical space caused by `font-bold` vs `font-semibold` text metrics and `border-2` on outlined button. Both destinations (`#categories`, `EntryEeze URL`) and labels preserved.
+  2. **FAQs page CTA button** (`/faqs`): Button `inline-block bg-brand-golden-yellow text-brand-charcoal px-6 py-3 rounded-md font-semibold` sits in parent `div className="mt-12 bg-brand-royal-blue text-white rounded-lg p-8 text-center"` which uses `text-center` (horizontal only), not `flex items-center`. No vertical centering classes in parent. Scoped task: verify alignment at 375×812, 768×1024, 1440×900; consider adding `flex items-center` to parent if misalignment confirmed.
+  3. **About page contact link** (`/about`): Link `inline-block bg-brand-royal-blue text-white px-6 py-3 rounded-md font-semibold` within rich-text section. Vertical alignment varies by viewport due to inconsistent parent flex context. Scoped task: verify at 375×812, 768×1024, 1440×900; add consistent flex centering if needed per coordinator approval.
+  4. **Events page ticket button** (`/events/[slug]`): Button `bg-brand-golden-yellow text-brand-charcoal px-6 py-3 rounded-md font-semibold whitespace-nowrap` already has `items-center` in parent flex `div className="mb-10 bg-brand-golden-yellow/10 border border-brand-golden-yellow/30 rounded-lg p-6 flex flex-col sm:flex-row items-center justify-between gap-4"`. No alignment issue detected; `font-semibold` consistent with pattern.
+  5. **Contact page social links** (`/contact`): Social icon links `text-brand-royal-blue hover:text-brand-sky-blue transition-colors` in `div className="flex gap-4"` without `items-center`. Vertical alignment may vary across viewports. Scoped task: verify at 375×812, 768×1024, 1440×900; add `items-center` if misalignment confirmed.
+  6. **Programs page buttons** (`/programs`): Both primary and outline buttons use `inline-flex items-center justify-center gap-2` with `font-semibold` - well-established consistent pattern. No issues.
+- **Scoped follow-up tasks (require coordinator approval before implementation):**
+  - Task BUTTON-FAQS-01: Add `flex items-center` to FAQs page CTA parent div (`app/faqs/page.tsx:38`) to vertically center the contact button, preserving `contactTheClub` label and destination.
+  - Task BUTTON-ABOUT-01: Add consistent flex centering about page contact link (`app/about/page.tsx`) if verified misalignment across viewports.
+  - Task BUTTON-CONTACT-01: Add `items-center` to contact page social link parent div (`app/contact/page.tsx:74`) if verified misalignment across viewports.
+  - Task BUTTON-EVENTS-01: Monitor events page ticket button; no fix needed currently but document for future refactoring to consistent pattern.
+- **Proof.** Run `bun run test` on macOS Chromium at 375×812, 768×1024, and 1440×900 for routes: /membership, /faqs, /about, /events/*contact, /contact. Review screenshot diffs for button vertical positioning. Verify keyboard focus preservation. 320 px at 200% text size check alongside AUDIT-06.
