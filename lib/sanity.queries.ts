@@ -45,8 +45,6 @@ export interface SiteSettings extends Partial<typeof siteSettingsDefaults> {
   eventsPageIntro?: string;
   announcementsPageTitle?: string;
   announcementsPageIntro?: string;
-  announcementsShowNewsletterSignup?: boolean;
-  announcementsShowInstagram?: boolean;
   testsPassedPhotos?: Array<{
     _key: string;
     alt?: string;
@@ -267,11 +265,9 @@ export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQui
   membershipQuestionButtonLabel?: string;
   membershipQuestionButtonUrl?: string;
   membershipInfoSections?: Array<{_key: string; title: string; text?: string; linkLabel?: string; linkUrl?: string}>;
-  announcementsShowNewsletterSignup?: boolean;
   announcementsNewsletterUrl?: string;
   announcementsNewsletterFrameTitle?: string;
   announcementsNewsletterFrameHeight?: number;
-  announcementsShowInstagram?: boolean;
   announcementsInstagramUrl?: string;
   announcementsInstagramHeading?: string;
   announcementsInstagramIntro?: string;

@@ -28,9 +28,11 @@ Source: [Update requests in SCSF Website Notes](https://docs.google.com/document
 
 - The document asks whether a button's lower half is larger than its upper half, alongside an image. Identify the page, button, viewport and expected appearance from the original image or reporter; reproduce before assigning a fix. Record evidence and scope a builder task only if the imbalance persists.
 
-### NOTES-03 · Owner action · Contact email and footer
+### NOTES-03 · Needs task breakdown · Contact form and email
 
-- Set the requested `webmaster@scsf.org` contact address where appropriate, verify the footer mail link, and inspect the Contact page and other existing `info@scsf.org` references separately; changing one field may not change all of them.
+- The owner's Studio screenshot shows Website Contact Email set to `webmaster@scsf.org`; this setting controls the footer and is not the Contact form's recipient.
+- The `/contact` form currently prevents submission and immediately displays success without sending or storing the message (`app/contact/ContactForm.tsx`). Confirm whether the form should be removed in favor of the footer email, or delivered to an approved recipient; then scope a builder task and verification. Do not imply messages are sent before delivery is implemented.
+- The FAQ contact button has a separate `mailto:info@scsf.org` default in `lib/page-editorial-copy-data.json`; check the published value and have an editor update it if needed. This is distinct from the contact form.
 
 ### NOTES-04 · Owner action · Rename the home rink
 

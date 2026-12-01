@@ -77,8 +77,6 @@ export function getSitePageDefaults(route: string, title: string, settings: Site
         announcementsNewsletterFrameHeight: settings.embeds?.find((embed) => embed.key === 'newsletter-signup')?.height || 280,
         announcementsInstagramHeading: 'Follow us on Instagram',
         announcementsInstagramIntro: 'See club photos, updates, and community news on Instagram.',
-        announcementsShowNewsletterSignup: settings.announcementsShowNewsletterSignup === true,
-        announcementsShowInstagram: settings.announcementsShowInstagram === true,
         ...(newsletterUrl ? {announcementsNewsletterUrl: newsletterUrl} : {}),
         ...(settings.instagramUrl ? {announcementsInstagramUrl: settings.instagramUrl} : {}),
       }

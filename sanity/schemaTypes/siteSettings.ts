@@ -19,7 +19,7 @@ const competitions = {label: "Programs · Competitions", href: "/programs#compet
 const calendar = {label: "CCIA Calendar", href: "/ccia-calendar"};
 const customPage = {label: "Club Bylaws", href: "/club-bylaws"};
 const missingPage = {label: "Missing page preview", href: "/preview/page-not-found"};
-const collapsed = {collapsible: true, collapsed: true};
+const collapsed = {collapsible: true, collapsed: false};
 
 export default defineType({
   name: "siteSettings",
@@ -205,23 +205,6 @@ export default defineType({
 
     defineField({name: "announcementsPageTitle", title: "Page Heading", type: "string", hidden: true,description: "Leave blank to use the current site copy."}),
     defineField({name: "announcementsPageIntro", title: "Intro Text", type: "text", rows: 3, hidden: true,description: "Leave blank to use the current site copy."}),
-    defineField({
-      name: "announcementsShowNewsletterSignup",
-      title: "Show Newsletter Signup",
-      type: "boolean",
-      hidden: true,
-      initialValue: false,
-      description: "Show the Zeffy newsletter signup form on the Announcements page. Set its URL under Zeffy Newsletter Signup Embed URL below.",
-    }),
-    defineField({
-      name: "announcementsShowInstagram",
-      title: "Show Instagram Link",
-      type: "boolean",
-      hidden: true,
-      initialValue: false,
-      description: "Show the Instagram URL above. Use the club's official profile URL in Social Media; the old setting points to a hashtag page.",
-    }),
-
     defineField({
       name: "testsPassedPhotos",
       title: "Photos above the test records",

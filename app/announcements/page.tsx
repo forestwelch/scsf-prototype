@@ -13,8 +13,6 @@ export const metadata = {
 export default async function AnnouncementsPage() {
   const [announcements, pageCopy] = await Promise.all([getAllAnnouncements(), getSitePage('/announcements')]);
   const newsletterUrl = pageCopy?.announcementsNewsletterUrl;
-  const showNewsletter = pageCopy?.announcementsShowNewsletterSignup;
-  const showInstagram = pageCopy?.announcementsShowInstagram;
   const instagramUrl = pageCopy?.announcementsInstagramUrl;
 
   const copy = getPageEditorialCopy('/announcements', pageCopy?.editorialCopy);
@@ -29,9 +27,9 @@ export default async function AnnouncementsPage() {
 
       <Container className="py-12 md:py-16">
         <AnnouncementsList announcements={announcements} copy={copy} />
-        {(showNewsletter && newsletterUrl || showInstagram && instagramUrl) && (
+        {(newsletterUrl || instagramUrl) && (
           <section className="mt-12 grid gap-6 md:grid-cols-2" aria-label={copy.newsSignupLabel}>
-            {showNewsletter && newsletterUrl && (
+            {newsletterUrl && (
               <div className="bg-white rounded-lg shadow-sm p-6">
                 <h2 className="text-xl font-bold text-brand-charcoal mb-3">{copy.getClubUpdatesByEmail}</h2>
                 <iframe
@@ -43,7 +41,7 @@ export default async function AnnouncementsPage() {
                 />
               </div>
             )}
-            {showInstagram && instagramUrl && (
+            {instagramUrl && (
               <div className="bg-white rounded-lg shadow-sm p-6 flex flex-col justify-center">
                 <h2 className="text-xl font-bold text-brand-charcoal mb-3">{pageCopy?.announcementsInstagramHeading}</h2>
                 <p className="text-gray-600 mb-5">{pageCopy?.announcementsInstagramIntro}</p>
