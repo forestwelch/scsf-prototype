@@ -16,31 +16,9 @@ Use the [canonical staging preview](https://scsf-prototype-git-staging-forests-p
 
 Get coordinator agreement before changing shared design tokens/layout, routes or content contracts, schemas or queries, dependencies, fixtures, screenshot baselines, CI, or deployment configuration. Keep production Sanity read-only. Confirm `staging` before writes, use disposable `QA TEST ONLY <task ID>` records, and remove only records created by the task. Preserve published content, drafts, and stable IDs.
 
-## Staged tasks
-
-### WORKFLOW-02 · Staged · P1 · Pickup through staging
-
-- **Goal.** Make "pick up a task" mean implement, verify, commit, and push through `Staged`. Keep promotion to `main` with Codex High.
-- **Branch.** `task/WORKFLOW-02`.
-- **Locks.** `AGENTS.md`, `HANDOFF.md`.
-- **Change.** Updated the pickup rules, clean worktree handling, staging push and PR fallback, and the distinction between `Staged` and `Done`.
-- **Checks.** `git diff --check`; commit hook `bun run test:unit && bun run test:visual` passed (40 unit tests, 106 visual tests, 23 skipped).
-- **Staging.** Pushed commit `555e32d` to `origin/staging`.
-
 ## Ready queue
 
 Take the first unclaimed Builder task in this order. A task that needs an owner action is listed below under **Owner actions**, not here.
-
-### AUDIT-01 · Staged · P1 · Announcement dates and search focus
-
-- **Goal.** Reproduce and fix timezone-dependent announcement dates/year groups and keep focus in search after clearing it.
-- **Branch.** `task/AUDIT-01`.
-- **Locks.** `app/announcements/AnnouncementsList.tsx`, `visual-tests/announcement-list.browser.ts`.
-- **Proof.** UTC year-boundary date fixtures; compare rendered dates and year groups across UTC, Los Angeles, and Tokyo at 375, 768, and 1440 px; verify search focus after clearing.
-- **Change.** Format announcement dates and year groups in UTC; return focus to search after clearing it.
-- **Checks.** `bun run test` passed (40 unit tests, 110 browser checks, 23 skipped); `bun run lint` and `git diff --check` passed.
-- **Commits.** `6a1c5d0`, `7d41cb3`.
-- **Staging.** Pushed to `origin/staging` at `7d41cb3`.
 
 ### AUDIT-02 · Ready · P1 · Text contrast
 
@@ -60,6 +38,18 @@ Take the first unclaimed Builder task in this order. A task that needs an owner 
 - **Locks.** `app/membership/page.tsx`, `visual-tests/membership-categories.browser.ts`.
 - **Proof.** Check document width at 320 px and 200% text size, plus phone and desktop layouts.
 
+### AUDIT-07 · Ready · P1 · Keep Studio code off signed-out pages
+
+- **Goal.** Keep the Studio runtime out of signed-out public page loads. In local production fixtures, a clean `/events` load downloaded about 1.33 MB gzip of Studio code and called Sanity `users/me`. Trace the dynamic `sanity` import in the footer.
+- **Locks.** `components/FooterEditorLinks.tsx`, `visual-tests/public-editor-links.browser.ts` (new). Get a lock before changing session ownership or a shared contract.
+- **Proof.** Check network requests and browser errors in a clean profile. Verify the footer hides editor shortcuts when signed out and both shortcuts open Studio when signed in on staging.
+
+### AUDIT-08 · Ready · P1 · Tests Passed contrast and filter state
+
+- **Goal.** Improve Tests Passed metadata contrast and expose the active year and discipline filters to assistive technology. Local production fixtures measured 3.4:1 for the discipline count, 2.5:1 for the month separator, and 2.6:1 for the month value.
+- **Locks.** `app/tests-passed/TestsPassedClient.tsx`, `visual-tests/tests-passed.browser.ts` (new), `visual-tests/site.browser.ts-snapshots/tests-passed-desktop-darwin.png`, `visual-tests/site.browser.ts-snapshots/tests-passed-mobile-darwin.png`.
+- **Proof.** Verify 4.5:1 contrast for normal-size text, programmatic selected state, and keyboard filtering at 375, 768, and 1440 px. Verify the filter strip fits at 320 px and 200% text size.
+
 ### AUDIT-04 · Ready · P2 · About headings and line length
 
 - **Goal.** Fix the skipped heading level in About's Programs section and keep Mission prose readable on desktop.
@@ -71,6 +61,7 @@ Take the first unclaimed Builder task in this order. A task that needs an owner 
 - **Goal.** Use Impeccable to review joining, test information/results, announcements, events, and shared navigation on Home, Membership, Programs, Resources, Tests Passed, Announcements, and Events.
 - **Locks.** `HANDOFF.md` for findings and follow-up rows.
 - **Proof.** Signed-out staging or local fixtures at 375, 768, and 1440 px, with keyboard navigation and enlarged text. Record each issue with route, viewport, reproduction, impact, and a scoped follow-up task.
+- **Earlier review.** The November 30 local fixture review passed three smoke checks and produced the findings in AUDIT-07 and AUDIT-08. Vercel login blocked independent signed-out staging access.
 
 ### EDITOR-03 · Ready · Editor shortcut and field map
 
@@ -113,6 +104,7 @@ Take the first unclaimed Builder task in this order. A task that needs an owner 
 - **Goal.** Use Impeccable on signed-in staging as a board editor. Follow an editor shortcut, find a field, recover from validation, preview a change, choose an image, and reach Tests Passed upload review. Check laptop/tablet widths, keyboard navigation, and focus. Reuse EDITOR-03 through EDITOR-08 findings.
 - **Locks.** `HANDOFF.md` for findings and scoped follow-up rows.
 - **Proof.** For each new issue, record path, viewport, reproduction or screenshot, expected result, and acceptance check. Use disposable staging content for writes.
+- **Earlier review.** The reviewer selected an existing library image, verified it on a disposable published staging page, checked draft preview, and confirmed a 404 after removing all page versions. The upload walkthrough and consolidated findings remain open.
 
 ## Owner actions and work needing task breakdown
 
@@ -135,6 +127,18 @@ The 2026-11-30 release candidate `f5fd348` passed staging CI and deployment. See
 - Membership categories fit at 320 px with 200% text size. AUDIT-06 tracks the three remaining button overflows.
 
 ## Shipped
+
+### WORKFLOW-02 · Done · Pickup through staging
+
+- **Change.** Updated the pickup rules, task worktrees, staging push and PR fallback, and the criteria for `Staged` and `Done` in `AGENTS.md` and `HANDOFF.md`.
+- **Checks.** `git diff --check` and the commit hook passed on `555e32d` with 40 unit tests, 106 browser checks, and 23 skips. Browser acceptance did not apply to the workflow docs.
+- **Production.** Included in `3969310`. [Site regression](https://github.com/forestwelch/scsf-prototype/actions/runs/46701539505), [Vercel deployment](https://github.com/forestwelch/scsf-prototype/deployments/8203070993).
+
+### AUDIT-01 · Done · Announcement dates and search focus
+
+- **Change.** `6a1c5d0` and `7d41cb3` format announcement dates and year groups in UTC and return focus to search after clearing it.
+- **Checks.** `bun run test` passed with 40 unit tests, 110 browser checks, and 23 skips. `bun run lint` and `git diff --check` passed. [Staging regression](https://github.com/forestwelch/scsf-prototype/actions/runs/46699330842).
+- **Production.** Chromium verified `/announcements` at 375×812, 768×1024, and 1440×900 in UTC, Los Angeles, and Tokyo on `3969310`. Dates and year groups matched. Both clear controls restored search focus. [Site regression](https://github.com/forestwelch/scsf-prototype/actions/runs/46701539505), [Vercel deployment](https://github.com/forestwelch/scsf-prototype/deployments/8203070993).
 
 Recent work on the current release includes PUBLIC-08, STUDIO-05, STUDIO-09 implementation and partial validation, STUDIO-10, and STUDIO-11. Earlier shipped work includes PUBLIC-01 through PUBLIC-07, STUDIO-01 through STUDIO-08, and EDITOR-01. Git history holds implementation details. Keep new completion evidence in the task row until promotion; do not duplicate full run logs here.
 
