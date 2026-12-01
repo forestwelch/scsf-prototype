@@ -23,14 +23,15 @@ Source: [Update requests in SCSF Website Notes](https://docs.google.com/document
 ### WORKFLOW-03 · Staged · P2 · Skip full pre-commit tests for Markdown-only changes
 
 - **Goal.** Update `.githooks/pre-commit` to skip `bun run test` when every staged path has a `.md` extension, while running the existing hook for any staged non-Markdown path. Add an `AGENTS.md` rule that Markdown-only handoff/documentation changes may be pushed without the code and browser checks; mixed or code changes still follow the normal verification requirements. Keep the hook enabled and preserve normal test behavior for mixed commits.
-- **Branch.** `task/WORKFLOW-03-terminal` in `/Users/chicken/orca/workspaces/scf-prototype/workflow-03-terminal`.
+- **Branch.** `task/WORKFLOW-03-terminal` in `/Users/chicken/orca/workspaces/scsf-prototype/workflow-03-terminal`.
 - **Locks.** `.githooks/pre-commit`, `AGENTS.md`. `HANDOFF.md` status and evidence updates are always allowed.
 - **Status.** Staged.
 - **Commit.** `64cc5f4` ("WORKFLOW-03: update pre-commit hook..."). One-command override used: `git -c core.hooksPath=/dev/null commit ...` so local hooksPath stays `.githooks`.
 - **Push.** `git push origin HEAD:staging` (2b42d50..64cc5f4).
+- **Staging head.** `0640c7f` records the staged status and verification evidence and includes `64cc5f4`.
 - **Change.** `.githooks/pre-commit` now iterates staged paths with `git diff --cached --no-renames --name-only -z` (NUL-delimited, no variable capture), counts every path and classifies each by `.md` suffix with no early break. When count>0 and all paths end `.md`, exit 0; otherwise `exec bun run test`. `AGENTS.md` gains a Markdown-only push rule. No `diff --check` inside the hook.
-- **Proof.** Verified with repo-local `.workflow-03-test-tmp/` index and `.git/test-hook` bun shim under `node_modules/.cache`: empty index invokes `bun run test`; md-only staged set skips test (exit 0); mixed md+code, code-only, deleted code, and renamed code all invoke `bun run test`. `git diff --cached --check` exit 0. `git diff --check` exit 0. All test artifacts removed and out of commit.
-- **Recorded checks.** `git diff --cached --check` exit 0; `git diff --check` exit 0. Staged hook scenario proofs: empty index (test invoked), md-only (skipped), mixed (test invoked), code-only (test invoked), deleted code (test invoked), renamed code (test invoked).
+- **Proof.** Verified with an isolated `.workflow-03-test-tmp/index` and temporary `node_modules/.cache/test-hook/bun` shim: no staged paths invokes `bun run test`; a Markdown-only staged set skips tests (exit 0); mixed Markdown/code, code-only, deleted code, and renamed code all invoke `bun run test`. All temporary test artifacts were removed and excluded from the task commit.
+- **Recorded checks.** `git diff --cached --check` and `git diff --check` passed. `bun test` passed 40 tests; `bun run test:visual` passed 110 checks with 23 skips. Staged hook scenario proofs: empty index (test invoked), Markdown-only (skipped), mixed (test invoked), code-only (test invoked), deleted code (test invoked), renamed code (test invoked).
 
 ### NOTES-02 · Ready · P1 · Membership header button alignment
 
@@ -156,7 +157,7 @@ The coordinator must split this work into scoped Ready rows before builder picku
 
 ## Latest staging evidence
 
-Verified on 2026-12-01 after fetching `origin`: `origin/main` (`54b7d26`) is an ancestor of `origin/staging` (`54b7d26`).
+Verified on 2026-12-01 after fetching `origin`: `origin/main` (`54b7d26`) is an ancestor of `origin/staging` (`0640c7f`).
 
 PR #4 merged on 2026-11-30 as `1b33696`. At verification, `origin/main` (`8afcdaa`) was an ancestor of `origin/staging` (`1b33696`). Post-merge [site regression CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46503259019) passed, and [Vercel deployment 8177089778](https://github.com/forestwelch/scsf-prototype/deployments/8177089778) completed successfully. The canonical staging homepage loaded in the signed-in Orca browser with no console errors. No Sanity data was changed.
 
