@@ -18,56 +18,37 @@ Get coordinator agreement before changing shared design tokens/layout, routes or
 
 ## Priority backlog · website notes triage
 
-Source: [Update requests in SCSF Website Notes](https://docs.google.com/document/d/1oFtRanlSvEycUnCBKVjo0E5U6jnGE8yKwVyMytbTekQ/edit?tab=t.on515yf2k82q). These items are at the top of the backlog for owner review. Owner actions and unresolved requests are not builder-ready; do not change production content on their behalf.
+Source: [Update requests in SCSF Website Notes](https://docs.google.com/document/d/1oFtRanlSvEycUnCBKVjo0E5U6jnGE8yKwVyMytbTekQ/edit?tab=t.on515yf2k82q). Ready rows here take priority over the Ready queue below.
 
-### NOTES-01 · Owner action · Membership season on Home
+### NOTES-02 · Ready · P1 · Membership header button alignment
 
-- Check the Join or renew slide on both the current site and the new site. The document's comment says the current site already showed the 2026–27 season; that is not independent verification, and the correct season depends on the publication date.
+- **Goal.** On `/membership`, investigate the reported uneven vertical space in the yellow **Join / Renew on EntryEeze** button shown in the source document's screenshot. Reproduce and fix the underlying alignment, including any mismatch caused by the neighboring outlined button's border. Preserve both destinations and labels; do not assume padding is the cause before measuring.
+- **Locks.** `app/membership/page.tsx`, `visual-tests/membership-header-buttons.browser.ts` (new). Request a lock before editing shared components, other files, or screenshot baselines.
+- **Proof.** Compare the button boxes and text alignment before and after at 375×812, 768×1024, and 1440×900; verify wrapping and keyboard focus, and check 320 px at 200% text size alongside AUDIT-06. Run `bun run lint` and `bun run test` on macOS Chromium and review screenshot diffs.
 
-### NOTES-02 · Needs clarification · Social media post button proportions
-
-- The document asks whether a button's lower half is larger than its upper half, alongside an image. Identify the page, button, viewport and expected appearance from the original image or reporter; reproduce before assigning a fix. Record evidence and scope a builder task only if the imbalance persists.
-
-### NOTES-03 · Needs task breakdown · Contact form and email
+### NOTES-03 · Ready · P1 · Contact form delivery and editing
 
 - The owner's Studio screenshot shows Website Contact Email set to `webmaster@scsf.org`; this setting controls the footer and is not the Contact form's recipient.
-- The `/contact` form currently prevents submission and immediately displays success without sending or storing the message (`app/contact/ContactForm.tsx`). Confirm whether the form should be removed in favor of the footer email, or delivered to an approved recipient; then scope a builder task and verification. Do not imply messages are sent before delivery is implemented.
-- The FAQ contact button has a separate `mailto:info@scsf.org` default in `lib/page-editorial-copy-data.json`; check the published value and have an editor update it if needed. This is distinct from the contact form.
+- **Goal.** Replace the false success on `/contact` with server-side Resend delivery to the published Website Contact Email. Make form wording and the recipient's shared setting discoverable from the Contact page editor. The shared address is the sole recipient; no separate override is required. Use a server-only API key and configured verified sender, and never accept the destination from a visitor. Preserve entered values on failure; show success only after Resend accepts the message. Treat the visitor's email as reply-to, not the authenticated sender. The current handler only changes local state and sends nothing.
+- **Locks.** `app/contact/ContactForm.tsx`, `app/contact/page.tsx`, `app/api/contact/route.ts` (new), `lib/contact-email.ts` (new), `lib/page-editorial-copy-data.json`, `sanity/structure.ts`, `sanity/schemaTypes/siteSettings.ts`, `tests/contact-email.test.ts` (new), `visual-tests/contact-form.browser.ts` (new), `README.md`. Use Resend's HTTP API without adding a dependency; request a lock before editing another file or screenshot baseline.
+- **Proof.** Exercise the real handler with a local fake Resend endpoint: valid submission uses the published configured recipient, verified sender and reply-to; rejection, missing configuration, and invalid input never report success or lose the user's text. Check the Contact editor's form wording and link to the shared address without writing production data. Run `bun run lint`, `bun test`, `bun run test` on macOS Chromium with screenshot review, `bun run audit:site-parity <target>`, and `bun run build`; exercise `/contact` at 375×812, 768×1024, and 1440×900. Record exact commands and results.
+- Missing delivery credentials must produce a failure state, not false success.
 
-### NOTES-04 · Owner action · Rename the home rink
+### NOTES-05 · Ready · P1 · Programs competition registration destination
 
-- Change the home rink name to **Yerba Buena Ice Skating Arena**, then review other page copy for old names.
+- **Goal.** On `/programs#competitions`, use the existing shared EMS Registration URL for the competition registration link instead of the shared EntryEeze URL. Preserve other EntryEeze links and the editable label.
+- **Locks.** `app/programs/page.tsx`, `visual-tests/programs-registration.browser.ts` (new). Get a lock before changing other files or baselines.
+- **Proof.** In fixtures with different EMS and EntryEeze addresses, verify the Programs link uses EMS and representative footer and Resources EntryEeze links remain unchanged. Run `bun run lint`, `bun run test` on macOS Chromium with screenshot review, and `bun run audit:site-parity <target>`; exercise the affected route at 375×812, 768×1024, and 1440×900. NOTES-11 adds editor guidance for the shared setting.
 
-### NOTES-05 · Needs task breakdown · Programs competition registration destination
+### NOTES-11 · Ready · P1 · Find shared link settings from each page
 
-- The reported competition registration link should lead to `https://m.usfigureskating.org/ems`. On `/programs#competitions`, the link currently uses the shared EntryEeze URL even though the link text is separately editable. Changing that shared setting would also change other EntryEeze links.
-- Coordinator: scope a builder task to give this specific link the correct independently editable destination or use an appropriate existing EMS setting, preserving other links. Confirm the intended content contract and exact locks; prove the Programs destination and unaffected shared EntryEeze links. Owner can edit the label in Programs page wording, but cannot safely change this destination alone with the current wiring.
-
-### NOTES-06 · Owner action · Move WordPress-hosted PDFs
-
-- Inventory the WordPress-hosted PDFs, beginning with `/ccia-calendar`; replace them with approved copies hosted in Sanity, preserving captions and ordering. Verify every replacement opens and displays before retiring any old hosting.
-
-### NOTES-07 · Owner action · Website analytics answer
-
-- Confirm the desired GA4 setup and verify tracking after the owner configures it.
-- The supplied `GTM-NN5LH648` is a Google Tag Manager container ID, not a GA4 measurement ID, and cannot be entered in that field. If the owner specifically needs that existing GTM container, first confirm its configuration and whether GTM or direct GA4 is desired; scope implementation separately to avoid duplicate tracking. Do not paste the supplied script into unrelated content fields.
-
-### NOTES-08 · Owner decision · Newsletter and Instagram on Announcements
-
-- Confirm whether to add the Zeffy signup and Instagram card; the document presents this as a suggestion, not a final decision.
-
-### NOTES-09 · Owner action · Editing and PDF questions
-
-- Answer the Events wording, page-finding and PDF embed questions in the source document. EDITOR-03 already tracks testing editor shortcuts and field discovery; NOTES-06 tracks the PDF migration.
-- **Unknown field warning:** the source says this is no longer relevant. If it recurs, record the document, field name and screenshot before creating a scoped investigation; do not delete unknown data blindly.
-
-### NOTES-10 · Needs clarification · Unidentified document comment
-
-- The source contains an unanchored `error?` comment and a bare PDF-embedder link. Check the original document's image/comment anchor and ask the reporter for the affected page and error if it is not apparent. Do not assume it is the same as the retired unknown-field warning.
+- **Goal.** Inventory destinations controlled by shared Website settings and their actual uses, including EntryEeze, EMS, Facebook, Instagram and shared page-template links. In each applicable page editing context, display the current shared value read-only or with an equivalent clear control, link to the corresponding setting, and explain that changing it affects other places. Keep the existing setting as the source of truth. Include shared header and footer links in the relevant settings editing context. Account for NOTES-05's Programs change and NOTES-03's Contact recipient; do not edit unrelated content contracts.
+- **Locks.** `sanity/components/PageEditorInput.tsx`, `sanity/components/SharedLinkSettings.tsx` (new), `sanity/structure.ts`, `sanity/schemaTypes/siteSettings.ts`, `lib/shared-link-settings.ts` (new), `tests/shared-link-settings.test.ts` (new), `visual-tests/shared-link-settings.browser.ts` (new). Get a lock before editing another file or baselines.
+- **Proof.** Record the inventory with actual consumers. Verify current and empty values, keyboard access, setting navigation, and shared-effect wording from every affected editor context, including Programs EntryEeze/EMS and Contact social links. Use local fixtures or disposable staging records; never change the live singleton for testing. Prove fixture changes flow through to all intended consumers. Run `bun run lint`, `bun test`, `bun run test` on macOS Chromium with screenshot review, `bun run audit:site-parity <target>`, and `bun run build`; check Studio at 375×812, 768×1024, and 1440×900.
 
 ## Ready queue
 
-Take the first unclaimed Builder task in this order. A task that needs an owner action is listed below under **Owner actions**, not here.
+Take the first unclaimed Builder task in this order. The Ready NOTES rows above take priority over this queue.
 
 ### AUDIT-02 · Ready · P1 · Text contrast
 
@@ -155,14 +136,11 @@ Take the first unclaimed Builder task in this order. A task that needs an owner 
 - **Proof.** For each new issue, record path, viewport, reproduction or screenshot, expected result, and acceptance check. Use disposable staging content for writes.
 - **Earlier review.** The reviewer selected an existing library image, verified it on a disposable published staging page, checked draft preview, and confirmed a 404 after removing all page versions. The upload walkthrough and consolidated findings remain open.
 
-## Owner actions and work needing task breakdown
+## Work needing task breakdown
 
-These items cannot be picked up as ordinary builder tasks. The coordinator must arrange the owner/reviewer or split the work into scoped Ready rows.
+The coordinator must split this work into scoped Ready rows before builder pickup.
 
-- **STUDIO-09 · P0.** Finish the publish and image replacement check on a disposable built-in page. The implementation (`de19f80`, `d6606a5`, `9a85207`) and staging validation for Programs and Resources passed. The publish check needs an isolated Sanity workspace; the available datasets are staging and production. Do not write to production.
-- **EDITOR-02 · P1.** Have two nontechnical board members independently complete the read-only [human review checklist](docs/HUMAN_REVIEW_CHECKLIST.md) in production. Record completion, hesitation, help, time, and screenshots.
 - **P0 cutover work.** Move visible hard-coded site content into Sanity, verify route-by-route parity, check built-in page/settings baselines on staging, and confirm current PDFs, membership details, and external destinations. Split each into scoped tasks before builder pickup. Review `bun run seed:site-pages` against staging, drafts, and releases before any backfill.
-- **P2 ownership.** Name an editor lead, code maintainer, and backup. Agree on content/code review, rollback, support, and go/no-go date.
 
 ## Latest staging evidence
 
