@@ -16,6 +16,53 @@ Use the [canonical staging preview](https://scsf-prototype-git-staging-forests-p
 
 Get coordinator agreement before changing shared design tokens/layout, routes or content contracts, schemas or queries, dependencies, fixtures, screenshot baselines, CI, or deployment configuration. Keep production Sanity read-only. Confirm `staging` before writes, use disposable `QA TEST ONLY <task ID>` records, and remove only records created by the task. Preserve published content, drafts, and stable IDs.
 
+## Priority backlog · website notes triage
+
+Source: [Update requests in SCSF Website Notes](https://docs.google.com/document/d/1oFtRanlSvEycUnCBKVjo0E5U6jnGE8yKwVyMytbTekQ/edit?tab=t.on515yf2k82q). These items are at the top of the backlog for owner review. Owner actions and unresolved requests are not builder-ready; do not change production content on their behalf.
+
+### NOTES-01 · Owner action · Membership season on Home
+
+- Check the Join or renew slide on both the current site and the new site. The document's comment says the current site already showed the 2026–27 season; that is not independent verification, and the correct season depends on the publication date.
+
+### NOTES-02 · Needs clarification · Social media post button proportions
+
+- The document asks whether a button's lower half is larger than its upper half, alongside an image. Identify the page, button, viewport and expected appearance from the original image or reporter; reproduce before assigning a fix. Record evidence and scope a builder task only if the imbalance persists.
+
+### NOTES-03 · Owner action · Contact email and footer
+
+- Set the requested `webmaster@scsf.org` contact address where appropriate, verify the footer mail link, and inspect the Contact page and other existing `info@scsf.org` references separately; changing one field may not change all of them.
+
+### NOTES-04 · Owner action · Rename the home rink
+
+- Change the home rink name to **Yerba Buena Ice Skating Arena**, then review other page copy for old names.
+
+### NOTES-05 · Needs task breakdown · Programs competition registration destination
+
+- The reported competition registration link should lead to `https://m.usfigureskating.org/ems`. On `/programs#competitions`, the link currently uses the shared EntryEeze URL even though the link text is separately editable. Changing that shared setting would also change other EntryEeze links.
+- Coordinator: scope a builder task to give this specific link the correct independently editable destination or use an appropriate existing EMS setting, preserving other links. Confirm the intended content contract and exact locks; prove the Programs destination and unaffected shared EntryEeze links. Owner can edit the label in Programs page wording, but cannot safely change this destination alone with the current wiring.
+
+### NOTES-06 · Owner action · Move WordPress-hosted PDFs
+
+- Inventory the WordPress-hosted PDFs, beginning with `/ccia-calendar`; replace them with approved copies hosted in Sanity, preserving captions and ordering. Verify every replacement opens and displays before retiring any old hosting.
+
+### NOTES-07 · Owner action · Website analytics answer
+
+- Confirm the desired GA4 setup and verify tracking after the owner configures it.
+- The supplied `GTM-NN5LH648` is a Google Tag Manager container ID, not a GA4 measurement ID, and cannot be entered in that field. If the owner specifically needs that existing GTM container, first confirm its configuration and whether GTM or direct GA4 is desired; scope implementation separately to avoid duplicate tracking. Do not paste the supplied script into unrelated content fields.
+
+### NOTES-08 · Owner decision · Newsletter and Instagram on Announcements
+
+- Confirm whether to add the Zeffy signup and Instagram card; the document presents this as a suggestion, not a final decision.
+
+### NOTES-09 · Owner action · Editing and PDF questions
+
+- Answer the Events wording, page-finding and PDF embed questions in the source document. EDITOR-03 already tracks testing editor shortcuts and field discovery; NOTES-06 tracks the PDF migration.
+- **Unknown field warning:** the source says this is no longer relevant. If it recurs, record the document, field name and screenshot before creating a scoped investigation; do not delete unknown data blindly.
+
+### NOTES-10 · Needs clarification · Unidentified document comment
+
+- The source contains an unanchored `error?` comment and a bare PDF-embedder link. Check the original document's image/comment anchor and ask the reporter for the affected page and error if it is not apparent. Do not assume it is the same as the retired unknown-field warning.
+
 ## Ready queue
 
 Take the first unclaimed Builder task in this order. A task that needs an owner action is listed below under **Owner actions**, not here.
