@@ -51,6 +51,7 @@ Run checks that match the task. Do not run the full suite by habit when focused 
 - For Sanity or route changes, run `bun run audit:site-parity <target>` and verify the affected editor flow when applicable. Use staging for writes.
 - For UI changes, exercise the affected route and interaction at 375×812, 768×1024, and 1440×900.
 - Run `bun run build` when the task affects build-time behavior or requires it.
+- Markdown-only handoff or documentation changes may be pushed without the code and browser checks; the pre-commit hook skips `bun run test` when every staged path ends in `.md`. Mixed or code changes still follow the normal verification requirements.
 
 Record exact commands and results. Do not claim checks you did not run. Reuse a passing result for the same code and environment, including checks run by hooks or CI.
 

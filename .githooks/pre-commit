@@ -2,4 +2,19 @@
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
+
+total=0
+all_markdown=1
+while IFS= read -r -d "" path; do
+  total=$((total + 1))
+  case "$path" in
+    *.md) ;;
+    *) all_markdown=0 ;;
+  esac
+done < <(git diff --cached --no-renames --name-only -z)
+
+if [[ $total -gt 0 && $all_markdown -eq 1 ]]; then
+  exit 0
+fi
+
 exec bun run test
