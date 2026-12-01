@@ -28,8 +28,9 @@ export default async function AnnouncementsPage() {
       </SitePageHeader>
 
       <Container className="py-12 md:py-16">
+        <AnnouncementsList announcements={announcements} copy={copy} />
         {(showNewsletter && newsletterUrl || showInstagram && instagramUrl) && (
-          <section className="mb-12 grid gap-6 md:grid-cols-2" aria-label={copy.newsSignupLabel}>
+          <section className="mt-12 grid gap-6 md:grid-cols-2" aria-label={copy.newsSignupLabel}>
             {showNewsletter && newsletterUrl && (
               <div className="bg-white rounded-lg shadow-sm p-6">
                 <h2 className="text-xl font-bold text-brand-charcoal mb-3">{copy.getClubUpdatesByEmail}</h2>
@@ -51,7 +52,6 @@ export default async function AnnouncementsPage() {
             )}
           </section>
         )}
-        <AnnouncementsList announcements={announcements} copy={copy} />
       </Container>
       <SitePageContent route="/announcements" />
     </div>
