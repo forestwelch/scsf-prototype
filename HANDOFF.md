@@ -31,7 +31,7 @@ Get coordinator agreement before changing shared design tokens/layout, routes or
 
 Take the first unclaimed Builder task in this order. A task that needs an owner action is listed below under **Owner actions**, not here.
 
-### AUDIT-01 · Active · P1 · Announcement dates and search focus
+### AUDIT-01 · Staged · P1 · Announcement dates and search focus
 
 - **Goal.** Reproduce and fix timezone-dependent announcement dates/year groups and keep focus in search after clearing it.
 - **Branch.** `task/AUDIT-01`.
@@ -39,8 +39,8 @@ Take the first unclaimed Builder task in this order. A task that needs an owner 
 - **Proof.** UTC year-boundary date fixtures; compare rendered dates and year groups across UTC, Los Angeles, and Tokyo at 375, 768, and 1440 px; verify search focus after clearing.
 - **Change.** Format announcement dates and year groups in UTC; return focus to search after clearing it.
 - **Checks.** `bun run test` passed (40 unit tests, 110 browser checks, 23 skipped); `bun run lint` and `git diff --check` passed.
-- **Commit.** `6a1c5d0`.
-- **Staging.** `6a1c5d0` pushed; boundary-fixture follow-up is in progress.
+- **Commits.** `6a1c5d0`, `7d41cb3`.
+- **Staging.** Pushed to `origin/staging` at `7d41cb3`.
 
 ### AUDIT-02 · Ready · P1 · Text contrast
 
