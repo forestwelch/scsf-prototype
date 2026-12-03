@@ -43,7 +43,7 @@ export default async function AboutPage() {
   };
   const existingSections: Record<AboutSectionId, React.ReactNode> = {
     mission: (
-      <section id="mission">
+      <section id="mission" className="max-w-[75ch]">
         <h2 className="text-3xl font-bold text-brand-charcoal mb-6">{pageCopy?.aboutMissionHeading}</h2>
         <div className="bg-white rounded-lg shadow-sm p-8">
           <p className="text-xl font-semibold text-brand-royal-blue mb-4">
@@ -79,7 +79,7 @@ export default async function AboutPage() {
             {(pageCopy?.aboutProgramLinks ?? []).map((program) => (
               <Link key={program._key} href={program.href}
                 className="block p-4 rounded-lg border border-gray-200 hover:border-brand-royal-blue hover:shadow-sm transition-all group">
-                <h4 className="font-semibold text-brand-charcoal group-hover:text-brand-royal-blue mb-1">{program.label}</h4>
+                <h3 className="font-semibold text-brand-charcoal group-hover:text-brand-royal-blue mb-1">{program.label}</h3>
                 <p className="text-sm text-gray-600">{program.description}</p>
               </Link>
             ))}
