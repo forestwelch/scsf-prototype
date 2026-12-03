@@ -6,6 +6,8 @@ Use the [canonical staging preview](https://scsf-prototype-git-staging-forests-p
 
 ## Pickup and release
 
+Owner-approved pilot for NOTES-05 and AUDIT-06. Both may run concurrently with the exact paths below. Builders open PRs to staging and the coordinator integrates them. The normal pickup rules apply to other tasks. The verified baseline is origin/staging `4a0f7e5` with origin/main `0e53deb` as an ancestor.
+
 - Keep one task `Active` at a time. Publish the branch and exact file locks in a handoff-only commit before editing task files. If staging moves during a claim, fetch and reread the queue before retrying.
 - `Ready` means the goal, locks, and proof are clear. `Active` means a builder owns the recorded branch. `Blocked` means a named external action is required before the coordinator can return the task to `Ready`.
 - Builder completion means pushing the verified work to `staging`. If branch protection prevents a direct push, push the task branch and open a non-draft PR to `staging`. Publish the `Staged` row with the commit or PR, exact checks and results, and any pending CI or deployment. Clear the active locks.
@@ -36,7 +38,9 @@ Source: [Update requests in SCSF Website Notes](https://docs.google.com/document
 - **Proof.** Exercise the real handler with a local fake Resend endpoint: valid submission uses the published configured recipient, verified sender and reply-to; rejection, missing configuration, and invalid input never report success or lose the user's text. Check the Contact editor's form wording and link to the shared address without writing production data. Run `bun run lint`, `bun test`, `bun run test` on macOS Chromium with screenshot review, `bun run audit:site-parity <target>`, and `bun run build`; exercise `/contact` at 375×812, 768×1024, and 1440×900. Record exact commands and results.
 - Missing delivery credentials must produce a failure state, not false success.
 
-### NOTES-05 · Ready · P1 · Programs competition registration destination
+### NOTES-05 · Active · P1 · Programs competition registration destination
+
+- **Claim.** `task/NOTES-05` with GPT-6 Luna Low. Track PR and evidence on [issue #7](https://github.com/forestwelch/scsf-prototype/issues/7).
 
 - **Goal.** On `/programs#competitions`, use the existing shared EMS Registration URL for the competition registration link instead of the shared EntryEeze URL. Preserve other EntryEeze links and the editable label.
 - **Locks.** `app/programs/page.tsx`, `visual-tests/programs-registration.browser.ts` (new). Get a lock before changing other files or baselines.
@@ -66,7 +70,9 @@ Take the first unclaimed Builder task in this order. The Ready NOTES rows above 
 - **Locks.** `app/announcements/AnnouncementsList.tsx`, `app/resources/page.tsx`, `app/programs/page.tsx`, `visual-tests/announcement-list.browser.ts`, `visual-tests/resources-jump-links.browser.ts`, `visual-tests/site.browser.ts`.
 - **Proof.** Reproduce at the stated size and verify the three routes and rechecks. Get a lock before editing other files or baselines.
 
-### AUDIT-06 · Ready · P1 · Membership buttons at large text size
+### AUDIT-06 · Active · P1 · Membership buttons at large text size
+
+- **Claim.** `task/AUDIT-06` with GPT-6.1 Terra Medium. Track PR and evidence on [issue #6](https://github.com/forestwelch/scsf-prototype/issues/6).
 
 - **Goal.** Fit the renewal, newsletter, and contact buttons at 320 px and 200% text size. Preserve all links.
 - **Locks.** `app/membership/page.tsx`, `visual-tests/membership-categories.browser.ts`.
