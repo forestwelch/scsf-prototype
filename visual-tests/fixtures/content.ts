@@ -97,6 +97,9 @@ const documents = [
   {_id: 'board', _type: 'boardMember', name: 'Board Member', role: 'President', order: 1},
   {_id: 'coach', _type: 'coach', name: 'Club Coach', specialties: ['Skating skills']},
   {_id: 'test', _type: 'testPassed', skaterName: 'Club Skater', testType: 'moves', testLevel: 'Pre-Preliminary', passedDate: '2025-01'},
+  {_id: 'test-singles', _type: 'testPassed', skaterName: 'Singles Skater', testType: 'freeskate', testLevel: 'Preliminary', passedDate: '2025-02'},
+  {_id: 'test-dance', _type: 'testPassed', skaterName: 'Dance Skater', testType: 'dance', testLevel: 'Preliminary', passedDate: '2025-03'},
+  {_id: 'test-previous', _type: 'testPassed', skaterName: 'Previous Skater', testType: 'moves', testLevel: 'Preliminary', passedDate: '2024-01'},
   {_id: 'custom', _type: 'page', title: 'Club Bylaws', slug: {current: 'club-bylaws'}, content: [block('The club bylaws are available here.')]},
 ]
 

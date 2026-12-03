@@ -49,47 +49,51 @@ export default function TestsPassedClient({tests, copy}: Props) {
 
   return (
     <div>
-      {/* Year Tabs */}
-      <div className="bg-white border-b border-gray-200 sticky top-16 z-40">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex gap-1 overflow-x-auto py-2">
-            {years.map(year => (
-              <button
-                key={year}
-                onClick={() => setSelectedYear(year)}
-                className={`px-6 py-2.5 rounded-md font-semibold text-sm whitespace-nowrap transition-colors ${
-                  selectedYear === year
-                    ? 'bg-brand-royal-blue text-white'
-                    : 'text-gray-500 hover:text-brand-charcoal hover:bg-gray-100'
-                }`}
-              >
-                {year}
-              </button>
-            ))}
+      {/* Filter strips */}
+      <div className="sticky top-16 z-40">
+        <div className="bg-white border-b border-gray-200">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex gap-1 overflow-x-auto py-2">
+              {years.map(year => (
+                <button
+                  key={year}
+                  onClick={() => setSelectedYear(year)}
+                  aria-pressed={selectedYear === year}
+                  className={`px-6 py-2.5 rounded-md font-semibold text-sm whitespace-nowrap transition-colors ${
+                    selectedYear === year
+                      ? 'bg-brand-royal-blue text-white'
+                      : 'text-gray-500 hover:text-brand-charcoal hover:bg-gray-100'
+                  }`}
+                >
+                  {year}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Type Tabs */}
-      <div className="bg-gray-50 border-b border-gray-200 sticky top-[calc(4rem+44px)] z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex gap-1 overflow-x-auto py-2">
-            {[ALL_TYPES, ...TEST_TYPE_ORDER].map(type => (
-              <button
-                key={type}
-                onClick={() => setSelectedType(type)}
-                className={`px-5 py-2 rounded-md font-medium text-sm whitespace-nowrap transition-colors ${
-                  selectedType === type
-                    ? 'bg-brand-charcoal text-white'
-                    : 'text-gray-500 hover:text-brand-charcoal hover:bg-gray-200/60'
-                }`}
-              >
-                {type === ALL_TYPES ? copy.allTypes : typeLabels[type]}
-                <span className="ml-1.5 opacity-70">
-                  {type === ALL_TYPES ? filtered.length : (byType[type]?.length ?? 0)}
-                </span>
-              </button>
-            ))}
+        {/* Type Tabs */}
+        <div className="bg-gray-50 border-b border-gray-200">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex gap-1 overflow-x-auto py-2">
+              {[ALL_TYPES, ...TEST_TYPE_ORDER].map(type => (
+                <button
+                  key={type}
+                  onClick={() => setSelectedType(type)}
+                  aria-pressed={selectedType === type}
+                  className={`px-5 py-2 rounded-md font-medium text-sm whitespace-nowrap transition-colors ${
+                    selectedType === type
+                      ? 'bg-brand-charcoal text-white'
+                      : 'text-gray-500 hover:text-brand-charcoal hover:bg-gray-200/60'
+                  }`}
+                >
+                  {type === ALL_TYPES ? copy.allTypes : typeLabels[type]}
+                  <span className="ml-1.5">
+                    {type === ALL_TYPES ? filtered.length : (byType[type]?.length ?? 0)}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -129,7 +133,7 @@ export default function TestsPassedClient({tests, copy}: Props) {
               <section key={type}>
                 <div className={`inline-flex items-center gap-3 px-5 py-2 rounded-t-lg border-t border-x ${TEST_TYPE_COLORS[type]}`}>
                   <h2 className="text-lg font-bold">{typeLabels[type]}</h2>
-                  <span className="text-sm opacity-70">{entries.length} {copy.countWord}</span>
+                  <span className="text-sm text-gray-700">{entries.length} {copy.countWord}</span>
                 </div>
 
                 <div className="bg-white rounded-b-lg rounded-tr-lg border border-gray-200 overflow-hidden">
@@ -150,7 +154,7 @@ export default function TestsPassedClient({tests, copy}: Props) {
                           <Fragment key={monthKey}>
                             {/* Month separator row */}
                             <tr className="bg-gray-50/60 border-y border-gray-100">
-                              <td colSpan={3} className="px-5 py-1.5 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                              <td colSpan={3} className="px-5 py-1.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                 {monthLabel} — {monthEntries.length} {monthEntries.length === 1 ? copy.testWord : copy.countWord}
                               </td>
                             </tr>
@@ -169,7 +173,7 @@ export default function TestsPassedClient({tests, copy}: Props) {
                                     <span className="ml-1 text-brand-bridge-orange font-semibold" title={copy.distinction}>**</span>
                                   )}
                                 </td>
-                                <td className="px-5 py-2.5 text-gray-400 text-right text-xs">{formatDate(t.passedDate)}</td>
+                                <td className="px-5 py-2.5 text-gray-600 text-right text-xs">{formatDate(t.passedDate)}</td>
                               </tr>
                             ))}
                           </Fragment>
