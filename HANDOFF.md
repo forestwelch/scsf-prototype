@@ -20,7 +20,7 @@ Get coordinator agreement before changing shared design tokens/layout, routes or
 
 Source: [Update requests in SCSF Website Notes](https://docs.google.com/document/d/1oFtRanlSvEycUnCBKVjo0E5U6jnGE8yKwVyMytbTekQ/edit?tab=t.on515yf2k82q). Ready rows here take priority over the Ready queue below.
 
-### WORKFLOW-03 · Staged · P2 · Skip full pre-commit tests for Markdown-only changes
+### WORKFLOW-03 · Done · P2 · Skip full pre-commit tests for Markdown-only changes
 
 - **Goal.** Update `.githooks/pre-commit` to skip `bun run test` when every staged path has a `.md` extension, while running the existing hook for any staged non-Markdown path. Add an `AGENTS.md` rule that Markdown-only handoff/documentation changes may be pushed without the code and browser checks; mixed or code changes still follow the normal verification requirements. Keep the hook enabled and preserve normal test behavior for mixed commits.
 - **Branch.** `task/WORKFLOW-03-terminal` in `/Users/chicken/orca/workspaces/scsf-prototype/workflow-03-terminal`.
@@ -32,6 +32,7 @@ Source: [Update requests in SCSF Website Notes](https://docs.google.com/document
 - **Change.** `.githooks/pre-commit` now iterates staged paths with `git diff --cached --no-renames --name-only -z` (NUL-delimited, no variable capture), counts every path and classifies each by `.md` suffix with no early break. When count>0 and all paths end `.md`, exit 0; otherwise `exec bun run test`. `AGENTS.md` gains a Markdown-only push rule. No `diff --check` inside the hook.
 - **Proof.** Verified with an isolated `.workflow-03-test-tmp/index` and temporary `node_modules/.cache/test-hook/bun` shim: no staged paths invokes `bun run test`; a Markdown-only staged set skips tests (exit 0); mixed Markdown/code, code-only, deleted code, and renamed code all invoke `bun run test`. All temporary test artifacts were removed and excluded from the task commit.
 - **Recorded checks.** `git diff --cached --check` and `git diff --check` passed. `bun test` passed 40 tests; `bun run test:visual` passed 110 checks with 23 skips. Staged hook scenario proofs: empty index (test invoked), Markdown-only (skipped), mixed (test invoked), code-only (test invoked), deleted code (test invoked), renamed code (test invoked).
+- **Production.** Promoted as `491e9a0` (`491e9a04e8a18e1b1000a163b6cd651de4882cd2`). [Production regression](https://github.com/forestwelch/scsf-prototype/actions/runs/46770469372) passed; [Vercel Production deployment](https://github.com/forestwelch/scsf-prototype/deployments/8211724092) succeeded at `https://scsf-prototype-8sqcaco7g-forests-projects-99e1a069.vercel.app`. Verified the canonical URL https://scsf-prototype.vercel.app/ serves the site (title: “Skating Club of San Francisco”).
 
 ### NOTES-02 · Staged · P1 · Membership header button alignment
 
