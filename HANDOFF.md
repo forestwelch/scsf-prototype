@@ -38,12 +38,12 @@ Source: [Update requests in SCSF Website Notes](https://docs.google.com/document
 - **Proof.** Exercise the real handler with a local fake Resend endpoint: valid submission uses the published configured recipient, verified sender and reply-to; rejection, missing configuration, and invalid input never report success or lose the user's text. Check the Contact editor's form wording and link to the shared address without writing production data. Run `bun run lint`, `bun test`, `bun run test` on macOS Chromium with screenshot review, `bun run audit:site-parity <target>`, and `bun run build`; exercise `/contact` at 375×812, 768×1024, and 1440×900. Record exact commands and results.
 - Missing delivery credentials must produce a failure state, not false success.
 
-### NOTES-05 · Active · P1 · Programs competition registration destination
+### NOTES-05 · Staged · P1 · Programs competition registration destination
 
-- **Claim.** `task/NOTES-05` with GPT-6 Luna Low. Track PR and evidence on [issue #7](https://github.com/forestwelch/scsf-prototype/issues/7).
+- **Staging.** [PR #8](https://github.com/forestwelch/scsf-prototype/pull/8) merged to staging as `fc93c553c3255afafbb3fb790acd15c1419d5dc7` from `92af3ce014e2303d45d2c6d62cc4518a4166c3c4`. Active locks cleared. See [issue #7](https://github.com/forestwelch/scsf-prototype/issues/7).
+- **Checks.** The PR reports `bun run lint` and `CI=1 SCSF_PLAYWRIGHT_PORT=3163 bun run test` passed (40 unit tests, 118 browser checks, 23 skips, and passing screenshot comparisons). `CI=1 SCSF_PLAYWRIGHT_PORT=3162 bunx playwright test visual-tests/programs-registration.browser.ts` passed on desktop and mobile. Both GitHub regression runs and the Vercel PR preview passed. Staging dataset parity passed per the pilot report. Combined staging regression, deployment, and acceptance are pending.
 
 - **Goal.** On `/programs#competitions`, use the existing shared EMS Registration URL for the competition registration link instead of the shared EntryEeze URL. Preserve other EntryEeze links and the editable label.
-- **Locks.** `app/programs/page.tsx`, `visual-tests/programs-registration.browser.ts` (new). Get a lock before changing other files or baselines.
 - **Proof.** In fixtures with different EMS and EntryEeze addresses, verify the Programs link uses EMS and representative footer and Resources EntryEeze links remain unchanged. Run `bun run lint`, `bun run test` on macOS Chromium with screenshot review, and `bun run audit:site-parity <target>`; exercise the affected route at 375×812, 768×1024, and 1440×900. NOTES-11 adds editor guidance for the shared setting.
 
 ### NOTES-11 · Blocked · P1 · Find shared link settings from each page
