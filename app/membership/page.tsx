@@ -49,7 +49,7 @@ export default async function MembershipPage() {
       <Container className="py-12 md:py-16 space-y-14">
 
         {/* Renewal notice */}
-        <section id="join" className="bg-white rounded-lg shadow-sm p-8">
+        <section id="join" className="bg-white rounded-lg shadow-sm p-[clamp(16px,calc(48px-1rem),32px)]">
           <h2 className="text-2xl font-bold text-brand-charcoal mb-4">{pageCopy?.membershipRenewalTitle}</h2>
           <div className="text-gray-700 space-y-4">
             {renewalParagraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
@@ -67,11 +67,11 @@ export default async function MembershipPage() {
           </div>
           <div className="mt-6 flex flex-wrap gap-4">
             <a href={entryEezeUrl} target="_blank" rel="noopener noreferrer"
-              className="inline-block bg-brand-royal-blue text-white px-6 py-3 rounded-md font-semibold hover:bg-brand-sky-blue transition-colors">
+              className="inline-block min-w-0 max-w-full [overflow-wrap:anywhere] text-center bg-brand-royal-blue text-white px-[clamp(8px,calc(40px-1rem),24px)] py-3 rounded-md font-semibold hover:bg-brand-sky-blue transition-colors">
               {pageCopy?.membershipRenewalButtonLabel}
             </a>
             <Link href={newsletterArchiveUrl}
-              className="inline-block border-2 border-brand-royal-blue text-brand-royal-blue px-6 py-3 rounded-md font-semibold hover:bg-brand-royal-blue hover:text-white transition-colors">
+              className="inline-block min-w-0 max-w-full [overflow-wrap:anywhere] text-center border-2 border-brand-royal-blue text-brand-royal-blue px-[clamp(8px,calc(40px-1rem),24px)] py-3 rounded-md font-semibold hover:bg-brand-royal-blue hover:text-white transition-colors">
               {pageCopy?.membershipNewsletterButtonLabel}
             </Link>
           </div>
@@ -112,11 +112,11 @@ export default async function MembershipPage() {
           ))}
         </section>
 
-        <section className="bg-brand-royal-blue text-white rounded-lg p-8 text-center">
+        <section className="bg-brand-royal-blue text-white rounded-lg p-[clamp(16px,calc(48px-1rem),32px)] text-center">
           <h2 className="text-2xl font-bold mb-3">{pageCopy?.membershipQuestionHeading}</h2>
           <p className="text-white/80 mb-6">{pageCopy?.membershipQuestionText}</p>
           <Link href={questionButtonUrl}
-            className="inline-block bg-brand-golden-yellow text-brand-charcoal px-8 py-3 rounded-md font-bold hover:bg-yellow-400 transition-colors">
+            className="inline-block max-w-full [overflow-wrap:anywhere] bg-brand-golden-yellow text-brand-charcoal px-[clamp(16px,calc(48px-1rem),32px)] py-3 rounded-md font-bold hover:bg-yellow-400 transition-colors">
             {pageCopy?.membershipQuestionButtonLabel}
           </Link>
         </section>
