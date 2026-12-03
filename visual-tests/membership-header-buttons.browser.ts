@@ -14,71 +14,32 @@ test.beforeEach(async ({page, baseURL}) => {
   })
 })
 
-test('membership header buttons have consistent vertical alignment across screen sizes', async ({page}) => {
-  for (const viewport of viewports) {
+for (const viewport of viewports) {
+  test(`membership header buttons remain aligned and accessible at ${viewport.name}`, async ({page}) => {
     await page.setViewportSize({width: viewport.width, height: viewport.height})
     await page.goto('/membership')
 
-    const header = page.getByRole('banner')
-    await expect(header).toBeVisible()
+    const main = page.getByRole('main')
+    const categories = main.getByRole('link', {name: 'View Membership Categories', exact: true})
+    const join = main.getByRole('link', {name: 'Join / Renew on EntryEeze →', exact: true})
+    await expect(categories).toHaveAttribute('href', '#categories')
+    await expect(join).toHaveAttribute('href', /entryeeze/i)
 
-    const buttons = header.getByRole('link').or(header.getByRole('a'))
-    const buttonCount = await buttons.count()
-    expect(buttonCount).toBe(2)
-
-    for (let i = 0; i < buttonCount; i += 1) {
-      const button = buttons.nth(i)
-      const box = await button.boundingBox()
-      expect(box).toBeTruthy()
-
-      const computed = await page.evaluate(
-        (el: HTMLElement) => getComputedStyle(el),
-        button as HTMLElement,
-      )
-      const lineHeight = computed.lineHeight
-      const paddingTop = computed.paddingTop
-      const paddingBottom = computed.paddingBottom
-
-      // Both buttons should have the same py-3 padding (0.75rem = 12px)
-      // and consistent line height for vertical alignment
-      expect(lineHeight).not.toBeNull()
-      expect(paddingTop).toBe('0.75rem')
-      expect(paddingBottom).toBe('0.75rem')
+    for (const button of [categories, join]) {
+      await expect(button).toBeVisible()
+      const spacing = await button.evaluate((element) => {
+        const box = element.getBoundingClientRect()
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        const text = range.getBoundingClientRect()
+        return {top: text.top - box.top, bottom: box.bottom - text.bottom}
+      })
+      expect(Math.abs(spacing.top - spacing.bottom)).toBeLessThanOrEqual(1)
     }
 
-    // Verify the yellow Join button is the second one (after Categories)
-    const joinButton = buttons.nth(1)
-    const joinText = await joinButton.textContent()
-    expect(joinText?.trim()).toContain('Join')
-
-    // Verify the Categories button is the first one
-    const categoriesButton = buttons.nth(0)
-    const categoriesText = await categoriesButton.textContent()
-    expect(categoriesText?.trim()).toContain('View Membership Categories')
-
-    // Verify vertical center: text top + text height should be approximately centered
-    // within the button box (py-3 = 12px padding on each side = 24px total)
-    const joinBox = await joinButton.boundingBox()
-    const categoriesBox = await categoriesButton.boundingBox()
-    expect(joinBox).toBeTruthy()
-    expect(categoriesBox).toBeTruthy()
-  }
-})
-
-test('membership header buttons preserve destinations and labels', async ({page}) => {
-  await page.goto('/membership')
-
-  const header = page.getByRole('banner')
-  await expect(header).toBeVisible()
-
-  const links = header.getByRole('link').or(header.getByRole('a'))
-  expect(await links.count()).toBe(2)
-
-  const firstLink = links.nth(0)
-  const firstHref = await firstLink.getAttribute('href')
-  expect(firstHref).toBe('#categories')
-
-  const secondLink = links.nth(1)
-  const secondHref = await secondLink.getAttribute('href')
-  expect(secondHref).toContain('entryeeze') || expect(secondHref).toMatch(/^https?:\/\//)
-})
+    await categories.focus()
+    await expect(categories).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(join).toBeFocused()
+  })
+}

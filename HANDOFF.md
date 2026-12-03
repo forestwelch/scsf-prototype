@@ -26,6 +26,7 @@ Source: [Update requests in SCSF Website Notes](https://docs.google.com/document
 - **Locks.** `app/membership/page.tsx`, `visual-tests/membership-header-buttons.browser.ts`.
 - **Staging.** `cf8bb7b` centered the Join / Renew and Categories buttons while preserving their labels and destinations. Staging CI and deployment failed because the test used `getByRole("a")`, an invalid Playwright role. [Failed regression](https://github.com/forestwelch/scsf-prototype/actions/runs/46811255644), [failed preview deployment](https://github.com/forestwelch/scsf-prototype/deployments/8216783521).
 - **Proof.** Integrate current staging into the recorded branch. Verify the test uses the link role, run `bun run lint` and `bun run test` on macOS Chromium, and verify alignment, links, and keyboard focus at 375×812, 768×1024, and 1440×900. Record exact results and push the fix to staging. AUDIT-06 covers the large-text layout.
+- **Repair and checks.** Replaced the invalid Playwright role and targeted the two Membership links in `main`. The test measures text centering and verifies destinations and keyboard focus at 375×812, 768×1024, and 1440×900. Based on staging `dd8fc72`; `origin/main` `0e53deb` is its ancestor. `bun run lint` passed. `bun run test` passed 40 unit tests and 116 macOS Chromium checks, with 23 skips. Screenshot comparisons passed without diffs.
 
 ### NOTES-03 · Ready · P1 · Contact form delivery and editing
 
