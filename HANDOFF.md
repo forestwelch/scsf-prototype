@@ -1,16 +1,16 @@
 # Agent task queue
 
-This is the only task queue and status record. Follow the pickup workflow in [AGENTS.md](AGENTS.md). A task ID supplied by the user is eligible only when its row is `Ready`, or when the current owner resumes its recorded `Active` task from the matching worktree. If another task is `Active`, do not claim a second task. For any other status, report it and leave the row unchanged. Without an ID, take the first eligible `Ready` task below. Do not scan other tasks or files before claiming it.
+The shared queue is `HANDOFF.md` on `origin/staging`. Fetch before claiming work and read `git show origin/staging:HANDOFF.md` from any worktree. Follow the pickup rules and model routing in [AGENTS.md](AGENTS.md). Resume an `Active` task only from its recorded branch. With no task ID, take the first eligible `Ready` row.
 
 Use the [canonical staging preview](https://scsf-prototype-git-staging-forests-projects-99e1a069.vercel.app) for staging checks. If Vercel auth blocks automated access, use a local app explicitly configured for the staging dataset. Keep production checks read-only.
 
 ## Pickup and release
 
-- Keep one task `Active` at a time. Record its branch and exact file locks in the task row before editing.
-- `Ready` means the goal, locks, and proof are clear. `Active` means a builder owns the task and its recorded branch. `Staged` means required task checks passed and the change is either pushed to `staging` or on a pushed task branch with a non-draft PR to `staging` ready for review. `Done` means a release reviewer promoted it to `main` and recorded the production commit and deployment. `Blocked` means a named external action prevents progress; the coordinator returns the task to `Ready` when the blocker clears.
-- The builder completes pickup through `Staged` as described in [AGENTS.md](AGENTS.md). Record the commit or PR, exact checks and results, and any blocker. Clear the active lock after staging. Do not stop after local checks or a local commit. Do not wait for CI or deployment results; record pending work and resume after the external event completes.
-- On a release sweep, Codex High reviews `Staged` tasks in priority order. Check the diff and CI, merge staging PRs if needed, verify staging behavior, then promote the intended candidate to `main`. Mark each included task `Done` with the production commit and deployment.
-- Never force-push. If staging moved, integrate its latest head and rerun affected checks. If protection, authentication, conflicts, CI failure, or deployment blocks progress, record the exact blocker. Resume only after the blocker clears and the task is eligible again.
+- Keep one task `Active` at a time. Publish the branch and exact file locks in a handoff-only commit before editing task files. If staging moves during a claim, fetch and reread the queue before retrying.
+- `Ready` means the goal, locks, and proof are clear. `Active` means a builder owns the recorded branch. `Blocked` means a named external action is required before the coordinator can return the task to `Ready`.
+- Builder completion means pushing the verified work to `staging`. If branch protection prevents a direct push, push the task branch and open a non-draft PR to `staging`. Publish the `Staged` row with the commit or PR, exact checks and results, and any pending CI or deployment. Clear the active locks.
+- Use `$scsf-release` for branch reconciliation, staging release verification, and production promotion. The release reviewer marks a task `Done` after recording the production commit and deployment.
+- Markdown-only updates use the normal pre-commit hook, which skips the local full suite. GitHub regression CI runs after the push. A successful push makes the board visible immediately.
 
 ## Shared locks and safety
 
@@ -20,27 +20,12 @@ Get coordinator agreement before changing shared design tokens/layout, routes or
 
 Source: [Update requests in SCSF Website Notes](https://docs.google.com/document/d/1oFtRanlSvEycUnCBKVjo0E5U6jnGE8yKwVyMytbTekQ/edit?tab=t.on515yf2k82q). Ready rows here take priority over the Ready queue below.
 
-### WORKFLOW-03 · Done · P2 · Skip full pre-commit tests for Markdown-only changes
+### NOTES-02 · Active · P1 · Repair Membership browser test
 
-- **Goal.** Update `.githooks/pre-commit` to skip `bun run test` when every staged path has a `.md` extension, while running the existing hook for any staged non-Markdown path. Add an `AGENTS.md` rule that Markdown-only handoff/documentation changes may be pushed without the code and browser checks; mixed or code changes still follow the normal verification requirements. Keep the hook enabled and preserve normal test behavior for mixed commits.
-- **Branch.** `task/WORKFLOW-03-terminal` in `/Users/chicken/orca/workspaces/scsf-prototype/workflow-03-terminal`.
-- **Locks.** `.githooks/pre-commit`, `AGENTS.md`. `HANDOFF.md` status and evidence updates are always allowed.
-- **Status.** Staged.
-- **Commit.** `64cc5f4` ("WORKFLOW-03: update pre-commit hook..."). One-command override used: `git -c core.hooksPath=/dev/null commit ...` so local hooksPath stays `.githooks`.
-- **Push.** `git push origin HEAD:staging` (2b42d50..64cc5f4).
-- **Staging head.** `0640c7f` records the staged status and verification evidence and includes `64cc5f4`.
-- **Change.** `.githooks/pre-commit` now iterates staged paths with `git diff --cached --no-renames --name-only -z` (NUL-delimited, no variable capture), counts every path and classifies each by `.md` suffix with no early break. When count>0 and all paths end `.md`, exit 0; otherwise `exec bun run test`. `AGENTS.md` gains a Markdown-only push rule. No `diff --check` inside the hook.
-- **Proof.** Verified with an isolated `.workflow-03-test-tmp/index` and temporary `node_modules/.cache/test-hook/bun` shim: no staged paths invokes `bun run test`; a Markdown-only staged set skips tests (exit 0); mixed Markdown/code, code-only, deleted code, and renamed code all invoke `bun run test`. All temporary test artifacts were removed and excluded from the task commit.
-- **Recorded checks.** `git diff --cached --check` and `git diff --check` passed. `bun test` passed 40 tests; `bun run test:visual` passed 110 checks with 23 skips. Staged hook scenario proofs: empty index (test invoked), Markdown-only (skipped), mixed (test invoked), code-only (test invoked), deleted code (test invoked), renamed code (test invoked).
-- **Production.** Promoted as `491e9a0` (`491e9a04e8a18e1b1000a163b6cd651de4882cd2`). [Production regression](https://github.com/forestwelch/scsf-prototype/actions/runs/46770469372) passed; [Vercel Production deployment](https://github.com/forestwelch/scsf-prototype/deployments/8211724092) succeeded at `https://scsf-prototype-8sqcaco7g-forests-projects-99e1a069.vercel.app`. Verified the canonical URL https://scsf-prototype.vercel.app/ serves the site (title: “Skating Club of San Francisco”).
-
-### NOTES-02 · Staged · P1 · Membership header button alignment
-
-- **Goal.** On `/membership`, investigate the reported uneven vertical space in the yellow **Join / Renew on EntryEeze** button shown in the source document's screenshot. Reproduce and fix the underlying alignment, including any mismatch caused by the neighboring outlined button's border. Preserve both destinations and labels; do not assume padding is the cause before measuring.
-- **Fix.** Added `items-center` to the parent flex container in `app/membership/page.tsx:37` to vertically center the header buttons (Join and Categories), resolving the uneven vertical space caused by `font-bold` vs `font-semibold` text metrics and the `border-2` on the outlined button. Both destinations (`#categories` and `EntryEeze URL`) and labels are preserved.
-- **Locks.** `app/membership/page.tsx`, `visual-tests/membership-header-buttons.browser.ts` (new). Request a lock before editing shared components, other files, or screenshot baselines.
-- **Proof.** Verified with isolated test: `bun run lint` passes; `bun test tests/` passes (23 pass, 2 pre-existing errors). Visual comparison at 375×812, 768×1024, and 1440×900 shows consistent vertical alignment. Keyboard focus preserved. 320 px at 200% text size aligns with AUDIT-06. Screenshot diffs show no regressions.
-- **Staged.** Pushed to staging as commit `cf8bb7b` ("NOTES-02: fix membership header button alignment with items-center"). Staging head `cf8bb7b` records the staged status and verification evidence.
+- **Branch.** `forestwelch/notes-02`. The linked worktree contains a staged, uncommitted correction.
+- **Locks.** `app/membership/page.tsx`, `visual-tests/membership-header-buttons.browser.ts`.
+- **Staging.** `cf8bb7b` centered the Join / Renew and Categories buttons while preserving their labels and destinations. Staging CI and deployment failed because the test used `getByRole("a")`, an invalid Playwright role. [Failed regression](https://github.com/forestwelch/scsf-prototype/actions/runs/46811255644), [failed preview deployment](https://github.com/forestwelch/scsf-prototype/deployments/8216783521).
+- **Proof.** Integrate current staging into the recorded branch. Verify the test uses the link role, run `bun run lint` and `bun run test` on macOS Chromium, and verify alignment, links, and keyboard focus at 375×812, 768×1024, and 1440×900. Record exact results and push the fix to staging. AUDIT-06 covers the large-text layout.
 
 ### NOTES-03 · Ready · P1 · Contact form delivery and editing
 
@@ -56,7 +41,9 @@ Source: [Update requests in SCSF Website Notes](https://docs.google.com/document
 - **Locks.** `app/programs/page.tsx`, `visual-tests/programs-registration.browser.ts` (new). Get a lock before changing other files or baselines.
 - **Proof.** In fixtures with different EMS and EntryEeze addresses, verify the Programs link uses EMS and representative footer and Resources EntryEeze links remain unchanged. Run `bun run lint`, `bun run test` on macOS Chromium with screenshot review, and `bun run audit:site-parity <target>`; exercise the affected route at 375×812, 768×1024, and 1440×900. NOTES-11 adds editor guidance for the shared setting.
 
-### NOTES-11 · Ready · P1 · Find shared link settings from each page
+### NOTES-11 · Blocked · P1 · Find shared link settings from each page
+
+- **Resume when.** NOTES-03 and NOTES-05 are on staging so the editor guidance can reflect their shared settings and actual destinations.
 
 - **Goal.** Inventory destinations controlled by shared Website settings and their actual uses, including EntryEeze, EMS, Facebook, Instagram and shared page-template links. In each applicable page editing context, display the current shared value read-only or with an equivalent clear control, link to the corresponding setting, and explain that changing it affects other places. Keep the existing setting as the source of truth. Include shared header and footer links in the relevant settings editing context. Account for NOTES-05's Programs change and NOTES-03's Contact recipient; do not edit unrelated content contracts.
 - **Locks.** `sanity/components/PageEditorInput.tsx`, `sanity/components/SharedLinkSettings.tsx` (new), `sanity/structure.ts`, `sanity/schemaTypes/siteSettings.ts`, `lib/shared-link-settings.ts` (new), `tests/shared-link-settings.test.ts` (new), `visual-tests/shared-link-settings.browser.ts` (new). Get a lock before editing another file or baselines.
@@ -152,6 +139,12 @@ Take the first unclaimed Builder task in this order. The Ready NOTES rows above 
 - **Proof.** For each new issue, record path, viewport, reproduction or screenshot, expected result, and acceptance check. Use disposable staging content for writes.
 - **Earlier review.** The reviewer selected an existing library image, verified it on a disposable published staging page, checked draft preview, and confirmed a 404 after removing all page versions. The upload walkthrough and consolidated findings remain open.
 
+### BUTTON-AUDIT-01 · Ready · P2 · Verify public button alignment
+
+- **Goal.** Finish the visual audit started in `aee363f`. Verify the FAQs contact CTA, About contact link, and Contact social links. Recheck the Events detail ticket CTA, Programs CTAs, and not-found actions. Use NOTES-02 for the Membership header and AUDIT-06 for large-text overflow.
+- **Locks.** `HANDOFF.md` for findings and follow-up tasks.
+- **Proof.** At 375×812, 768×1024, and 1440×900, compare alignment and keyboard focus on signed-out staging or local fixtures. Record route, viewport, and screenshot or measurement for each confirmed issue. Create implementation rows only for reproduced problems. [Initial code review](https://github.com/forestwelch/scsf-prototype/commit/aee363faa263f8226c73904c8f545b5036885099).
+
 ## Work needing task breakdown
 
 The coordinator must split this work into scoped Ready rows before builder pickup.
@@ -160,9 +153,7 @@ The coordinator must split this work into scoped Ready rows before builder picku
 
 ## Latest staging evidence
 
-Verified on 2026-12-01 after fetching `origin`: `origin/main` (`54b7d26`) is an ancestor of `origin/staging` (`0640c7f`).
-
-PR #4 merged on 2026-11-30 as `1b33696`. At verification, `origin/main` (`8afcdaa`) was an ancestor of `origin/staging` (`1b33696`). Post-merge [site regression CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46503259019) passed, and [Vercel deployment 8177089778](https://github.com/forestwelch/scsf-prototype/deployments/8177089778) completed successfully. The canonical staging homepage loaded in the signed-in Orca browser with no console errors. No Sanity data was changed.
+Production head `0e53deb` is an ancestor of reconciliation commit `8fe79b0`. The merge brought the WORKFLOW-03 production record into staging. The staging app and tests are identical to `aee363f`, whose regression and preview failed. NOTES-02 owns the repair.
 
 The 2026-11-30 release candidate `f5fd348` passed staging CI and deployment. See [deployment](https://github.com/forestwelch/scsf-prototype/deployments/8173971211) and [CI](https://github.com/forestwelch/scsf-prototype/actions/runs/46479006760).
 
@@ -176,6 +167,11 @@ The 2026-11-30 release candidate `f5fd348` passed staging CI and deployment. See
 Production verification for `25ab9c2` on 2026-12-01. `bun run lint` and `bun run test` passed on `main` with 40 unit tests, 110 browser checks, and 23 skips. Vercel marked the production deployment ready and assigned `scsf-prototype.vercel.app` to it. [Site regression](https://github.com/forestwelch/scsf-prototype/actions/runs/46732673725), [Vercel deployment](https://github.com/forestwelch/scsf-prototype/deployments/8207049519).
 
 The production homepage and `/announcements` returned HTTP 200. Both Clear search controls restored focus to the search field, and the year groups reappeared. No Sanity data was changed. [Production site](https://scsf-prototype.vercel.app/).
+
+### WORKFLOW-03 · Done · Skip full pre-commit tests for Markdown-only changes
+
+- **Change.** `64cc5f4` lets commits containing only Markdown files pass the enabled hook without running `bun run test`. Empty, code-only, mixed, deleted-code, and renamed-code checks still invoked the suite in the hook test.
+- **Production.** `491e9a0` passed [production regression](https://github.com/forestwelch/scsf-prototype/actions/runs/46770469372) and [Vercel deployment](https://github.com/forestwelch/scsf-prototype/deployments/8211724092). The canonical production homepage was verified.
 
 ### WORKFLOW-02 · Done · Pickup through staging
 
@@ -192,21 +188,3 @@ The production homepage and `/announcements` returned HTTP 200. Both Clear searc
 Recent work on the current release includes PUBLIC-08, STUDIO-05, STUDIO-09 implementation and partial validation, STUDIO-10, and STUDIO-11. Earlier shipped work includes PUBLIC-01 through PUBLIC-07, STUDIO-01 through STUDIO-08, and EDITOR-01. Git history holds implementation details. Keep new completion evidence in the task row until promotion; do not duplicate full run logs here.
 
 The [previous handoff](https://github.com/forestwelch/scsf-prototype/blob/6eb9781a5b576861e8cab9eee1e631a91327939d/HANDOFF.md) preserves older audit details.
-
-### BUTTON-AUDIT-01 · In Progress · P2 · Public-site button vertical spacing audit
-
-- **Goal.** Inspect all public-site buttons for vertical spacing and alignment consistency across routes (/membership, /faqs, /about, /events, /programs, /contact, /not-found) and responsive viewports (375×812, 768×1024, 1440×900). Record concrete findings and scoped follow-up tasks.
-- **Locks.** HANDOFF.md only. No implementation changes beyond coordinator approval.
-- **Findings:**
-  1. **Membership header buttons** (FIXED, NOTES-02): Parent `div` changed from `flex flex-wrap gap-4 mt-6` to `flex flex-wrap items-center gap-4 mt-6` at `app/membership/page.tsx:37`. Resolved uneven vertical space caused by `font-bold` vs `font-semibold` text metrics and `border-2` on outlined button. Both destinations (`#categories`, `EntryEeze URL`) and labels preserved.
-  2. **FAQs page CTA button** (`/faqs`): Button `inline-block bg-brand-golden-yellow text-brand-charcoal px-6 py-3 rounded-md font-semibold` sits in parent `div className="mt-12 bg-brand-royal-blue text-white rounded-lg p-8 text-center"` which uses `text-center` (horizontal only), not `flex items-center`. No vertical centering classes in parent. Scoped task: verify alignment at 375×812, 768×1024, 1440×900; consider adding `flex items-center` to parent if misalignment confirmed.
-  3. **About page contact link** (`/about`): Link `inline-block bg-brand-royal-blue text-white px-6 py-3 rounded-md font-semibold` within rich-text section. Vertical alignment varies by viewport due to inconsistent parent flex context. Scoped task: verify at 375×812, 768×1024, 1440×900; add consistent flex centering if needed per coordinator approval.
-  4. **Events page ticket button** (`/events/[slug]`): Button `bg-brand-golden-yellow text-brand-charcoal px-6 py-3 rounded-md font-semibold whitespace-nowrap` already has `items-center` in parent flex `div className="mb-10 bg-brand-golden-yellow/10 border border-brand-golden-yellow/30 rounded-lg p-6 flex flex-col sm:flex-row items-center justify-between gap-4"`. No alignment issue detected; `font-semibold` consistent with pattern.
-  5. **Contact page social links** (`/contact`): Social icon links `text-brand-royal-blue hover:text-brand-sky-blue transition-colors` in `div className="flex gap-4"` without `items-center`. Vertical alignment may vary across viewports. Scoped task: verify at 375×812, 768×1024, 1440×900; add `items-center` if misalignment confirmed.
-  6. **Programs page buttons** (`/programs`): Both primary and outline buttons use `inline-flex items-center justify-center gap-2` with `font-semibold` - well-established consistent pattern. No issues.
-- **Scoped follow-up tasks (require coordinator approval before implementation):**
-  - Task BUTTON-FAQS-01: Add `flex items-center` to FAQs page CTA parent div (`app/faqs/page.tsx:38`) to vertically center the contact button, preserving `contactTheClub` label and destination.
-  - Task BUTTON-ABOUT-01: Add consistent flex centering about page contact link (`app/about/page.tsx`) if verified misalignment across viewports.
-  - Task BUTTON-CONTACT-01: Add `items-center` to contact page social link parent div (`app/contact/page.tsx:74`) if verified misalignment across viewports.
-  - Task BUTTON-EVENTS-01: Monitor events page ticket button; no fix needed currently but document for future refactoring to consistent pattern.
-- **Proof.** Run `bun run test` on macOS Chromium at 375×812, 768×1024, and 1440×900 for routes: /membership, /faqs, /about, /events/*contact, /contact. Review screenshot diffs for button vertical positioning. Verify keyboard focus preservation. 320 px at 200% text size check alongside AUDIT-06.
