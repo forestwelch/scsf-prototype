@@ -57,7 +57,7 @@ export default async function Home() {
             <Link
               href={page?.homeNewsLinkUrl}
               data-sanity={pageField?.('homeNewsLinkLabel')}
-              className="text-brand-bridge-orange hover:underline font-medium"
+              className="text-brand-royal-blue hover:underline font-medium"
             >
               {page?.homeNewsLinkLabel}
             </Link>
