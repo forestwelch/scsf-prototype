@@ -55,6 +55,29 @@ test('categories stay reachable and comparable across screen sizes', async ({pag
   )).toBeTruthy()
 })
 
+test('membership actions fit and retain their destinations at large text size', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 812})
+  await page.goto('/membership')
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+
+  const actions = [
+    {name: 'Renew on EntryEeze', href: 'http://comp.entryeeze.com/Membership/Welcome.aspx?cid=189'},
+    {name: 'Newsletter Archive', href: '/the-inside-edge-newsletter-archive'},
+    {name: 'Contact Us', href: '/contact'},
+  ]
+  for (const action of actions) {
+    const link = page.getByRole('main').getByRole('link', {name: action.name, exact: true})
+    await expect(link).toHaveAttribute('href', action.href)
+    const bounds = await link.evaluate((element) => {
+      const rect = element.getBoundingClientRect()
+      return {left: rect.left, right: rect.right, scrollWidth: element.scrollWidth, clientWidth: element.clientWidth}
+    })
+    expect(bounds.left).toBeGreaterThanOrEqual(0)
+    expect(bounds.right).toBeLessThanOrEqual(320)
+    expect(bounds.scrollWidth).toBeLessThanOrEqual(bounds.clientWidth)
+  }
+})
+
 test('category anchors clear the sticky header', async ({page}) => {
   await page.goto('/membership')
 
