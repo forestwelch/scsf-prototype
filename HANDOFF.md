@@ -70,9 +70,10 @@ Take the first unclaimed Builder task in this order. The Ready NOTES rows above 
 - **Locks.** `app/announcements/AnnouncementsList.tsx`, `app/resources/page.tsx`, `app/programs/page.tsx`, `visual-tests/announcement-list.browser.ts`, `visual-tests/resources-jump-links.browser.ts`, `visual-tests/site.browser.ts`.
 - **Proof.** Reproduce at the stated size and verify the three routes and rechecks. Get a lock before editing other files or baselines.
 
-### AUDIT-06 · Active · P1 · Membership buttons at large text size
+### AUDIT-06 · Staged · P1 · Membership buttons at large text size
 
-- **Claim.** `task/AUDIT-06` with GPT-6.1 Terra Medium. Track PR and evidence on [issue #6](https://github.com/forestwelch/scsf-prototype/issues/6).
+- **Staging.** `task/AUDIT-06` at `a2b7731` merged as `70577d7` in [PR #9](https://github.com/forestwelch/scsf-prototype/pull/9). Active locks cleared.
+- **Checks.** `bun run lint` passed. `SCSF_PLAYWRIGHT_PORT=3156 bun run test` passed 40 unit tests and 118 macOS Chromium checks with 23 skips. Verified the actions at 320 px and reviewed 375, 768, and 1440 px layouts. No screenshot baseline changed. Both PR regression runs and Vercel preview passed. Combined staging verification and production promotion are pending.
 
 - **Goal.** Fit the renewal, newsletter, and contact buttons at 320 px and 200% text size. Preserve all links.
 - **Locks.** `app/membership/page.tsx`, `visual-tests/membership-categories.browser.ts`, `visual-tests/site.browser.ts-snapshots/membership-mobile-darwin.png` (only for the intentional mobile button layout change).
