@@ -15,7 +15,6 @@ export const metadata = {
 
 export default async function ProgramsPage() {
   const [settings, pageCopy] = await Promise.all([getSiteSettings(), getSitePage('/programs')]);
-  const entryEezeUrl = settings.entryEezeUrl;
   const emsUrl = settings.emsUrl;
   const copy = getPageEditorialCopy('/programs', pageCopy?.editorialCopy);
   const preview = await isVisualPreview();
@@ -103,7 +102,7 @@ export default async function ProgramsPage() {
             <p className="text-gray-600 mb-4">{copy.competitionsScsfMembersCompeteAtRegional} </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <a
-                href={entryEezeUrl}
+                href={emsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 text-brand-bridge-orange hover:underline"
