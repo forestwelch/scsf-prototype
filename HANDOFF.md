@@ -1,3 +1,5 @@
+> **Archive.** Use [GitHub Issues](https://github.com/forestwelch/scsf-prototype/issues) for new work and status after cutover. See the [agent workflow](docs/AGENT_WORKFLOW.md). The historical pilot claims below are retained for release evidence.
+
 # Agent task queue
 
 The shared queue is `HANDOFF.md` on `origin/staging`. Fetch before claiming work and read `git show origin/staging:HANDOFF.md` from any worktree. Follow the pickup rules and model routing in [AGENTS.md](AGENTS.md). Resume an `Active` task only from its recorded branch. With no task ID, take the first eligible `Ready` row.
