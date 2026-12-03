@@ -75,8 +75,8 @@ Take the first unclaimed Builder task in this order. The Ready NOTES rows above 
 - **Claim.** `task/AUDIT-06` with GPT-6.1 Terra Medium. Track PR and evidence on [issue #6](https://github.com/forestwelch/scsf-prototype/issues/6).
 
 - **Goal.** Fit the renewal, newsletter, and contact buttons at 320 px and 200% text size. Preserve all links.
-- **Locks.** `app/membership/page.tsx`, `visual-tests/membership-categories.browser.ts`.
-- **Proof.** Check document width at 320 px and 200% text size, plus phone and desktop layouts.
+- **Locks.** `app/membership/page.tsx`, `visual-tests/membership-categories.browser.ts`, `visual-tests/site.browser.ts-snapshots/membership-mobile-darwin.png` (only for the intentional mobile button layout change).
+- **Proof.** At 320 px and 200% text size, verify the three actions fit within the viewport and preserve their destinations. Check phone and desktop layouts and review the mobile screenshot diff. Report document width separately because other page elements still overflow.
 
 ### AUDIT-07 · Ready · P1 · Keep Studio code off signed-out pages
 
@@ -155,6 +155,8 @@ Take the first unclaimed Builder task in this order. The Ready NOTES rows above 
 ## Work needing task breakdown
 
 The coordinator must split this work into scoped Ready rows before builder pickup.
+
+- **Membership text resizing.** AUDIT-06 reproduced 470 px document width at a 320 px viewport and 200% root font size after the three actions fit. Scope the shared page heading, footer email, and remaining Membership text overflow. Verify the shared components on representative routes before changing baselines.
 
 - **P0 cutover work.** Move visible hard-coded site content into Sanity, verify route-by-route parity, check built-in page/settings baselines on staging, and confirm current PDFs, membership details, and external destinations. Split each into scoped tasks before builder pickup. Review `bun run seed:site-pages` against staging, drafts, and releases before any backfill.
 
