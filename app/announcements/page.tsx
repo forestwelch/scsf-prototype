@@ -21,7 +21,7 @@ export default async function AnnouncementsPage() {
     <div className="min-h-screen bg-brand-off-white">
       <SitePageHeader route="/announcements">
           {announcements.length > 0 && (
-            <p className="text-white/60 text-sm mt-3">{announcements.length} {copy.postCountLabel}</p>
+            <p className="text-white text-sm mt-3">{announcements.length} {copy.postCountLabel}</p>
           )}
       </SitePageHeader>
 

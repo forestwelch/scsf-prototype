@@ -34,7 +34,7 @@ export default async function Header() {
             </div>
             <span className="font-bold text-lg hidden sm:block leading-tight">
               {settings.headerTitle}<br />
-              <span className="text-brand-golden-yellow">{settings.headerSubtitle}</span>
+              <span className="text-white">{settings.headerSubtitle}</span>
             </span>
           </Link>
 
