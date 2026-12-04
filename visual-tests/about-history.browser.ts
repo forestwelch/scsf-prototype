@@ -17,6 +17,22 @@ for (const viewport of viewports) {
     page.on('pageerror', (error) => errors.push(error.message))
 
     await page.goto('/about#history')
+    const mission = page.locator('#mission')
+    const programs = page.locator('#programs')
+    await expect(programs.getByRole('heading', {level: 2})).toHaveText(aboutPageDefaults.aboutProgramsHeading)
+    await expect(programs.getByRole('heading', {level: 3})).toHaveText(
+      aboutPageDefaults.aboutProgramLinks.map(({label}) => label),
+    )
+    await expect(programs.locator('h4, h5, h6')).toHaveCount(0)
+    const missionMeasure = await mission.evaluate((element) => {
+      const ruler = document.createElement('span')
+      ruler.style.cssText = 'position:absolute;visibility:hidden;width:75ch'
+      element.append(ruler)
+      const measure = ruler.getBoundingClientRect().width
+      ruler.remove()
+      return {width: element.getBoundingClientRect().width, measure}
+    })
+    expect(missionMeasure.width).toBeLessThanOrEqual(missionMeasure.measure + 1)
     const history = page.locator('#history')
     const heading = history.getByRole('heading', {level: 2})
     await expect(heading).toHaveText(aboutPageDefaults.aboutHistoryHeading)
