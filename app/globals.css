@@ -21,6 +21,7 @@
 }
 
 html {
+  scrollbar-gutter: stable;
   scroll-padding-top: 7rem; /* offset: 4rem header + 3rem jump-nav on pages with double sticky bars */
 }
 
@@ -85,7 +86,7 @@ body:has(.sanity-studio-shell) {
   padding-inline-start: 0.75em;
 }
 
-.club-site main :is(h1, h2) {
+.club-site main :is(h1, h2, .slide-title) {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 500;
   line-height: 1.12;

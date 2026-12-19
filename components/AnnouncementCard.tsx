@@ -29,7 +29,7 @@ export default async function AnnouncementCard({ announcement, linkText }: Annou
       href={`/announcements/${announcement.slug.current}`}
       className="group block h-full"
     >
-      <article className="bg-white rounded-lg shadow-sm group-hover:shadow-md transition-shadow overflow-hidden h-full flex flex-col">
+      <article className="border-t-2 border-brand-royal-blue/30 group-hover:border-brand-royal-blue transition-colors h-full flex flex-col">
         {imageUrl && (
           <div className="relative w-full h-48 shrink-0">
             <Image
@@ -41,11 +41,11 @@ export default async function AnnouncementCard({ announcement, linkText }: Annou
             />
           </div>
         )}
-        <div className="p-6 flex flex-col flex-1">
+        <div className="pt-4 pb-2 flex flex-col flex-1">
           {formattedDate && (
-            <time data-sanity={field?.('publishedAt')} className="text-sm text-gray-600 mb-2 block">{formattedDate}</time>
+            <time data-sanity={field?.('publishedAt')} className="text-sm font-medium text-brand-royal-blue mb-2 block">{formattedDate}</time>
           )}
-          <h3 className="text-xl font-semibold text-brand-charcoal mb-2 group-hover:text-brand-royal-blue transition-colors">
+          <h3 className="text-2xl leading-tight font-semibold text-brand-charcoal mb-2 group-hover:text-brand-royal-blue transition-colors">
             {announcement.title}
           </h3>
           {announcement.excerpt && (

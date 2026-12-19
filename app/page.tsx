@@ -114,7 +114,7 @@ export default async function Home() {
                   <Link key={link._key} href={link.href}
                     className="group grid grid-cols-[auto_1fr] items-center gap-x-3 border-t border-brand-royal-blue/25 py-4 hover:bg-white/60">
                     {src && <div aria-hidden="true" className="row-span-2">
-                      <Image src={src} alt="" width={32} height={32} className="object-contain"
+                      <Image src={src} alt="" width={32} height={32} className="size-8 object-contain"
                         data-sanity={quickLinkField?.([{_key: link._key}, link.image?.asset ? 'image' : 'label'])} />
                     </div>}
                     <h3 data-sanity={quickLinkField?.([{_key: link._key}, 'label'])}

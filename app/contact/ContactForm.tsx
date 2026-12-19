@@ -45,22 +45,11 @@ export default function ContactForm({copy, recipientEmail}: {
     <div className="bg-white rounded-lg shadow-sm p-8">
       <h2 className="text-2xl font-bold text-brand-charcoal mb-6">{copy.formHeading}</h2>
 
-      {state === 'sent' ? (
-        <div role="status" aria-live="polite" className="bg-green-50 border border-green-200 rounded-lg p-8 text-center">
-          <div className="text-green-600 text-5xl mb-4">✓</div>
-          <h3 className="text-xl font-semibold text-green-800 mb-2">{copy.sentHeading}</h3>
-          <p className="text-green-700">
-            {copy.sentMessage}
-          </p>
-        </div>
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void submitForm(e.currentTarget);
-          }}
-          className="space-y-5"
-        >
+      <form onSubmit={(event) => {
+        event.preventDefault();
+        if (!sending && state !== 'sent') void submitForm(event.currentTarget);
+      }}>
+        <fieldset disabled={sending || state === 'sent'} className="min-w-0 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div><ContactField name="firstName" label={copy.firstName} limit={100} /></div>
             <div><ContactField name="lastName" label={copy.lastName} limit={100} /></div>
@@ -79,19 +68,25 @@ export default function ContactForm({copy, recipientEmail}: {
           </div>
 
           <div><ContactField name="message" label={copy.message} limit={8000} type="textarea" /></div>
+        </fieldset>
 
-          {state === 'failed' && (
-            <p role="alert" className="text-red-700">
+        {/* Reserve the response area before the request, including translated or longer copy. */}
+        <div className="mt-5 grid items-start">
+          <div className={`col-start-1 row-start-1 flex flex-wrap items-center gap-3 ${state === 'sent' ? 'invisible' : ''}`}>
+            <button type="submit" disabled={sending || state === 'sent'} aria-busy={sending}
+              className="bg-brand-royal-blue text-white px-8 py-3 rounded-md font-semibold hover:bg-brand-charcoal transition-colors disabled:cursor-wait disabled:opacity-70">
+              {copy.sendMessage}
+            </button>
+            <p role="alert" className={`flex-1 basis-64 text-red-700 ${state === 'failed' ? '' : 'invisible'}`}>
               We couldn&apos;t send your message. Your entries are still here. Please try again later.
             </p>
-          )}
-
-          <button type="submit" disabled={sending} aria-busy={sending}
-            className="bg-brand-royal-blue text-white px-8 py-3 rounded-md font-semibold hover:bg-brand-sky-blue transition-colors disabled:cursor-wait disabled:opacity-70">
-            {copy.sendMessage}
-          </button>
-        </form>
-      )}
+          </div>
+          <div role="status" className={`col-start-1 row-start-1 rounded-md bg-green-50 p-3 text-green-900 ${state === 'sent' ? '' : 'invisible'}`}>
+            <h3 className="font-semibold">{copy.sentHeading}</h3>
+            <p>{copy.sentMessage}</p>
+          </div>
+        </div>
+      </form>
     </div>
   );
 }

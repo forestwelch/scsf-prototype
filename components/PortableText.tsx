@@ -3,7 +3,7 @@ import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import { PortableText as SanityPortableText } from '@portabletext/react';
 import type { ReactNode } from 'react';
 import {getSiteSettings, type SiteSettings} from '@/lib/sanity.queries';
-import { urlFor } from '@/sanity/lib/image';
+import { photoDimensions, urlFor } from '@/sanity/lib/image';
 
 interface PortableTextProps {
   value: any[];
@@ -44,7 +44,8 @@ return {
             data-sanity={blockMarker(value._key)}
             src={src}
             alt={value.alt || ''}
-            className="w-full h-auto rounded-lg shadow-sm"
+            {...photoDimensions(src, 1400)}
+            className="w-full h-auto rounded-lg object-contain shadow-sm"
             loading="lazy"
           />
           {value.caption && (

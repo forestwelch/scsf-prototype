@@ -90,7 +90,7 @@ export default async function Footer({visualEditingAvailable}: {visualEditingAva
 
         {/* Copyright */}
         <div className="border-t border-brand-sky-blue pt-6 pb-4 text-center text-sm text-gray-300">
-          <p>&copy; {currentYear} {orgName}. {s.footerCopyrightText}</p>
+          <p>&copy; {currentYear} {orgName}{orgName?.trimEnd().endsWith('.') ? '' : '.'} {s.footerCopyrightText}</p>
           <FooterEditorLinks visualEditingAvailable={visualEditingAvailable} />
         </div>
       </Container>

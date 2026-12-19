@@ -46,8 +46,11 @@ export default function HeroCarousel({slides, page, preview}: HeroCarouselProps)
     fill: true,
     unoptimized: preview,
   }).props;
-  const category = stegaClean(slide.category ?? '').trim().toLowerCase();
-  const showCategory = category && !stegaClean(slide.headline).toLowerCase().includes(category);
+  const hasPhoto = slides.some(item => item.imageUrl);
+  const hasAction = slides.some(item => item.ctaLabel && item.ctaHref);
+  const sharedAction = page?.homeSlideFallbackUrl && page.homeSlideFallbackLabel;
+  const titleStyle = 'col-start-1 row-start-1 text-balance wrap-anywhere text-[clamp(2rem,9.6vw,2.5rem)] md:text-5xl lg:text-6xl xl:text-[4rem]';
+  const buttonStyle = 'col-start-1 row-start-1 px-4 py-3 text-center wrap-anywhere font-semibold';
 
   return (
     <section
@@ -55,56 +58,79 @@ export default function HeroCarousel({slides, page, preview}: HeroCarouselProps)
       className="bg-brand-royal-blue text-white"
       aria-label={stegaClean(page?.homeSlidesLabel ?? homePageDefaults.homeSlidesLabel)}
     >
-      <div className="skating-trace grid items-stretch md:grid-cols-2 border-b-2 border-brand-golden-yellow">
-        {slide.imageUrl && (
-          <picture className="relative block bg-black aspect-[16/9] md:aspect-auto md:min-h-[26rem] md:order-last">
-            {mobileImage && (
-              <source media="(max-width: 767px)" srcSet={mobileImage.srcSet ?? mobileImage.src} sizes={mobileImage.sizes} />
-            )}
-            <Image
-              key={`${slide.imageUrl}:${slide.mobileImageUrl ?? ''}`}
-              data-sanity={slideField?.('backgroundImage')}
-              src={slide.imageUrl}
-              unoptimized={preview}
-              onError={({currentTarget}) => { currentTarget.hidden = true; }}
-              alt={imageAlt}
-              fill
-              className="object-cover"
-              loading="eager"
-              fetchPriority={activeIndex === 0 ? 'high' : undefined}
-              sizes="(min-width: 768px) 50vw, 100vw"
-            />
-          </picture>
+      <div className={`skating-trace grid items-stretch border-b-2 border-brand-golden-yellow ${hasPhoto ? "md:grid-cols-2" : ""}`}>
+        {hasPhoto && (
+          <div className="relative aspect-[16/9] md:aspect-auto md:min-h-[26rem] md:order-last">
+            {slide.imageUrl && <picture className="absolute inset-0 block bg-black">
+              {mobileImage && (
+                <source media="(max-width: 767px)" srcSet={mobileImage.srcSet ?? mobileImage.src} sizes={mobileImage.sizes} />
+              )}
+              <Image
+                key={`${slide.imageUrl}:${slide.mobileImageUrl ?? ''}`}
+                data-sanity={slideField?.('backgroundImage')}
+                src={slide.imageUrl}
+                unoptimized={preview}
+                onError={({currentTarget}) => { currentTarget.hidden = true; }}
+                alt={imageAlt}
+                fill
+                className="object-cover"
+                loading="eager"
+                fetchPriority={activeIndex === 0 ? 'high' : undefined}
+                sizes="(min-width: 768px) 50vw, 100vw"
+              />
+            </picture>}
+          </div>
         )}
 
         <Container className="relative w-full self-center py-7 md:py-12 lg:pl-[max(2rem,calc(50vw-38rem))]">
+          {/* Stack alternatives in each grid cell so the browser reserves the
+              largest row before first paint, even when editors change the copy. */}
           <div aria-live="polite" aria-atomic="true">
-            <h1 className="max-w-3xl text-balance wrap-anywhere text-[2.5rem] md:text-5xl lg:text-6xl xl:text-7xl">
-              {slide.headline}
-            </h1>
-            {showCategory && <p className="mt-3 wrap-anywhere font-semibold">{slide.category}</p>}
-            {slide.subtitle && (
-              <p className="mt-3 max-w-xl wrap-anywhere text-lg md:text-xl">{slide.subtitle}</p>
-            )}
+            <div className="grid">
+              <h1 className={titleStyle}>{slide.headline}</h1>
+              {slides.map(item => item !== slide && (
+                <span key={item._id} aria-hidden="true" className={`slide-title invisible ${titleStyle}`}>
+                  {stegaClean(item.headline)}
+                </span>
+              ))}
+            </div>
+            <div className="grid max-w-xl">
+              {slides.map(item => {
+                const category = stegaClean(item.category ?? '').trim().toLowerCase();
+                const showCategory = category && !stegaClean(item.headline).toLowerCase().includes(category);
+                if (!showCategory && !item.subtitle) return null;
+                return (
+                  <p key={item._id} aria-hidden={item !== slide}
+                    className={`col-start-1 row-start-1 mt-3 text-lg md:text-xl ${item === slide ? '' : 'invisible'}`}>
+                    {showCategory && <strong className="font-semibold text-brand-golden-yellow">{item.category}{item.subtitle && ' · '}</strong>}
+                    {item.subtitle}
+                  </p>
+                );
+              })}
+            </div>
           </div>
-          <div className="mt-5 flex flex-wrap gap-3">
-            {slide.ctaLabel && slide.ctaHref && (
-              <Link
-                href={slide.ctaHref}
-                className="max-w-full rounded-md bg-brand-golden-yellow px-4 py-3 wrap-anywhere font-semibold text-brand-charcoal hover:bg-yellow-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                {slide.ctaLabel}
-              </Link>
-            )}
-            {page?.homeSlideFallbackUrl && page.homeSlideFallbackLabel && (
-              <Link
-                href={page.homeSlideFallbackUrl}
-                className="max-w-full rounded-md border-2 border-white px-4 py-3 wrap-anywhere font-semibold hover:bg-white hover:text-brand-royal-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                {page.homeSlideFallbackLabel}
-              </Link>
-            )}
-          </div>
+          {(hasAction || sharedAction) && (
+            <div className="mt-5 flex flex-wrap gap-3">
+              {hasAction && (
+                <div className="grid max-w-full">
+                  {slides.map(item => item.ctaLabel && item.ctaHref && (
+                    item === slide
+                      ? <Link key={item._id} href={item.ctaHref}
+                          className={`${buttonStyle} grid place-items-center rounded-md bg-brand-golden-yellow text-brand-charcoal hover:bg-yellow-400`}>
+                          {item.ctaLabel}
+                        </Link>
+                      : <span key={item._id} aria-hidden="true" className={`${buttonStyle} invisible`}>{stegaClean(item.ctaLabel)}</span>
+                  ))}
+                </div>
+              )}
+              {page?.homeSlideFallbackUrl && sharedAction && (
+                <Link href={page.homeSlideFallbackUrl}
+                  className="grid max-w-full place-items-center rounded-md border-2 border-white px-4 py-3 text-center wrap-anywhere font-semibold hover:bg-white hover:text-brand-royal-blue">
+                  {page.homeSlideFallbackLabel}
+                </Link>
+              )}
+            </div>
+          )}
         </Container>
 
         {preview && isEmbedded && (

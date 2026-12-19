@@ -9,6 +9,19 @@ const routes = [
 
 for (const route of routes) {
   test(`public layout ${route}`, async ({page}) => {
+    const shifts: string[] = []
+    page.on('console', message => {
+      if (message.text().startsWith('Layout shift:')) shifts.push(message.text())
+    })
+    await page.addInitScript(() => {
+      new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) {
+          if ('hadRecentInput' in entry && !entry.hadRecentInput && 'value' in entry) {
+            console.warn('Layout shift:', entry.value)
+          }
+        }
+      }).observe({type: 'layout-shift', buffered: true})
+    })
     const response = await page.goto(route)
     expect(response?.status()).toBe(route === '/missing-page' ? 404 : 200)
     const main = page.getByRole('main')
@@ -19,6 +32,7 @@ for (const route of routes) {
       await expect(main.frameLocator('iframe[src="/api/newsletter-issue"]').getByRole('heading', {name: 'Inside Edge issue'})).toBeVisible()
     }
     await expect(main).toHaveScreenshot(`${route.split('/').filter(Boolean).join('-') || 'home'}.png`)
+    expect(shifts, route).toEqual([])
   })
 }
 

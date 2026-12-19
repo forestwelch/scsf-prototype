@@ -29,7 +29,7 @@ export default async function Header() {
                 alt={settings.headerLogoAlt}
                 width={40}
                 height={40}
-                className="object-contain"
+                className="size-10 object-contain"
               />}
             </div>
             <span className="hidden @min-[18rem]:block font-semibold text-sm sm:text-base xl:text-lg leading-tight">

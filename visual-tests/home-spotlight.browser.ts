@@ -259,3 +259,35 @@ test('home spotlight screenshot – mobile', async ({page}, {project}) => {
   const carousel = page.getByRole('region', {name: /hero image carousel/i})
   await expect(carousel).toHaveScreenshot('home-spotlight-mobile-darwin.png')
 })
+
+// Recent input hides shifts from CLS, so check the actual coordinates as well.
+test('slide changes keep the copy, actions, controls and news in place', async ({page}, {project}) => {
+  test.skip(project.name !== 'desktop')
+  await gotoHome(page)
+  for (const [width, height] of [[375, 812], [768, 1024], [1440, 900], [320, 812]]) {
+    await page.setViewportSize({width, height})
+    await page.evaluate((zoom) => {
+      document.documentElement.style.fontSize = zoom ? '200%' : '100%'
+    }, width === 320)
+    const positions = () => page.evaluate(() => {
+      const box = (selector: string) => {
+        const element = document.querySelector(selector)
+        if (!element) throw new Error(selector)
+        const rect = element.getBoundingClientRect()
+        return [rect.left + scrollX, rect.top + scrollY].map(Math.round)
+      }
+      return ['#home-slides h1', '#home-slides p:not([aria-hidden=true])',
+        '#home-slides a', '#home-slides .flex > a[href="/membership"]',
+        '#home-slides button', 'main h2'].map(box)
+    })
+    const initial = await positions()
+    for (const direction of ['Next slide', 'Previous slide']) {
+      await page.getByRole('button', {name: direction}).click()
+      await expect(page.getByRole('heading', {level: 1})).toHaveText(
+        direction === 'Next slide' ? 'Join our community' : 'Skate with us',
+      )
+      expect(await positions(), `${width}px, ${direction}`).toEqual(initial)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    }
+  }
+})

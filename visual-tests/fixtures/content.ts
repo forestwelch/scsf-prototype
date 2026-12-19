@@ -64,7 +64,7 @@ const documents = [
   },
   {
     _id: 'slide-2', _type: 'heroSlide', active: process.env.SCSF_SMOKE_ONLY !== '1', order: 2,
-    headline: 'Join our community', subtitle: 'Skaters of all levels welcome',
+    headline: 'Join our community', category: 'Membership', subtitle: 'Skaters of all levels welcome at our San Francisco rink throughout the season.',
     imageUrl: '/images/logo.png', imageAlt: 'Skating club logo', ctaLabel: 'View membership', ctaHref: '/membership',
   },
   // Draft replacement for the first slide in Visual Editing.

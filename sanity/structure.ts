@@ -55,7 +55,11 @@ export const structure: StructureResolver = (S, {documentStore}) => {
     ),
   ]
   const pageTools: Record<string, ListItemBuilder[]> = {
-    '/': [collection('heroSlide', 'Home page slides')],
+    '/': [
+      S.listItem().id('heroSlide').title('Home page slides').child(
+        S.documentTypeList('heroSlide').title('Home page slides').apiVersion(apiVersion).defaultOrdering([{field: 'order', direction: 'asc'}]),
+      ),
+    ],
     '/announcements': [collection('announcement', 'News posts')],
     '/events': [collection('event', 'Event listings')],
     '/membership': [collection('membershipCategory', 'Categories & fees')],

@@ -118,7 +118,7 @@ export default function HeaderNav({ items, mobileMenuLabel }: { items: NavItem[]
           className="min-h-11 flex items-center gap-2 px-2 text-sm font-semibold rounded-md border border-white/50 hover:bg-white/10"
           aria-label={stegaClean(mobileMenuLabel) || 'Toggle menu'}
         >
-          <span>{mobileMenuLabel}</span>
+          <span>{stegaClean(mobileMenuLabel) === 'Toggle menu' ? 'Menu' : mobileMenuLabel}</span>
           <svg aria-hidden="true" className="size-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             {mobileMenuOpen ? (
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

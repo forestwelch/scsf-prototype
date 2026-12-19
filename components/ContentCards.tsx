@@ -36,7 +36,7 @@ export default function ContentCards({group, id, documentId, preview}: {
         const tone = card.tone && Object.hasOwn(banner, card.tone) ? card.tone : 'blue'
         const illustration = image && (
           <Image alt="" data-sanity={mark?.([path, card.image?.asset ? 'image' : 'title'])} src={image} width={display === 'banner' ? 28 : 24}
-            height={display === 'banner' ? 28 : 24} className="object-contain" />
+            height={display === 'banner' ? 28 : 24} className={display === 'banner' ? 'size-7 object-contain' : 'size-6 object-contain'} />
         )
         const body = card.body?.length ? <div className="editable-rich-text"><PortableText value={card.body} /></div> : null
         const callout = card.callout?.length

@@ -1,4 +1,4 @@
-import { GeistSans } from "geist/font/sans";
+import localFont from "next/font/local";
 import "./globals.css";
 import SiteShell from "@/components/SiteShell";
 import Footer from "@/components/Footer";
@@ -9,6 +9,14 @@ import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import {previewReadToken} from '@/sanity/lib/preview-token';
 import Script from "next/script";
 import { getSiteSettings } from "@/lib/sanity.queries";
+
+// Keep the first painted font when the visitor has a slow connection.
+const GeistSans = localFont({
+  src: "../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2",
+  variable: "--font-geist-sans",
+  weight: "100 900",
+  display: "optional",
+});
 
 export const metadata = {
   title: "Skating Club of San Francisco",
