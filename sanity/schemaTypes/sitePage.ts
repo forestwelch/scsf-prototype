@@ -74,8 +74,10 @@ export default defineType({
       description: 'This address is part of the website layout and stays the same when you edit the heading.',
     }),
     field.string('title', 'Page heading', {
-      hidden: ({document}) => document?.route === '/',
-      validation: (Rule) => Rule.custom((value, {document}) => document?.route === '/' || !!value || 'Enter a page heading.'),
+      hidden: ({document}) => document?.route === '/' && document.useCustomContent !== true,
+      validation: (rule) => rule.custom((value, {document}) =>
+        (document?.route === '/' && document.useCustomContent !== true) || !!value?.trim() || 'Enter a page heading.',
+      ),
     }),
     ...pageSectionGroups.map(({route, field, sections}) => defineField({
       name: field, group: 'layout', title: 'Section order', type: 'array',
@@ -94,7 +96,7 @@ export default defineType({
           || 'Add a block under Page content before replacing the built-in sections.',
       ),
     }),
-    defineField({name: 'description', title: 'Short description', type: 'text', rows: 3, hidden: ({document}) => document?.route === '/', description: 'Shown below the page heading when the design has an intro area.'}),
+    defineField({name: 'description', title: 'Short description', type: 'text', rows: 3, hidden: ({document}) => document?.route === '/' && document.useCustomContent !== true, description: 'Shown below the page heading when the design has an intro area.'}),
     defineField({
       name: 'aboutSections', group: 'layout',
       title: 'Page sections',

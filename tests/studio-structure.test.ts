@@ -218,3 +218,16 @@ test('Studio exposes page collections and menu controls independent of the publi
   expect(links).toContain('upload-spreadsheet')
   expect(nodes.some(({id, title}) => id === 'navigation' && title === 'Website menu')).toBe(true)
 })
+
+test('a replacement home page exposes its heading and introduction in Studio', async () => {
+  const {default: sitePage} = await import('../sanity/schemaTypes/sitePage')
+  for (const name of ['title', 'description']) {
+    const control = sitePage.fields?.find((field) => field.name === name)
+    expect(typeof control?.hidden).toBe('function')
+    if (typeof control?.hidden !== 'function') throw new Error(`Missing ${name} visibility rule`)
+    const defaultHome = {_type: 'sitePage', _id: 'site-page-home', route: '/'}
+    expect(control.hidden({document: defaultHome})).toBe(true)
+    expect(control.hidden({document: {...defaultHome, useCustomContent: true}})).toBe(false)
+    expect(control.hidden({document: {...defaultHome, route: '/about'}})).toBe(false)
+  }
+})
