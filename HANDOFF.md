@@ -58,7 +58,7 @@ Source: [Update requests in SCSF Website Notes](https://docs.google.com/document
 
 ## Ready queue
 
-Take the first unclaimed Builder task in this order. The Ready NOTES rows above take priority over this queue.
+After the active NOTES-03 claim clears, take the Ready CUTOVER rows in order before returning to this queue. The Ready NOTES rows above take priority over this queue.
 
 ### AUDIT-02 · Ready · P1 · Text contrast
 
@@ -162,6 +162,31 @@ The coordinator must split this work into scoped Ready rows before builder picku
 - **Membership text resizing.** AUDIT-06 reproduced 470 px document width at a 320 px viewport and 200% root font size after the three actions fit. Scope the shared page heading, footer email, and remaining Membership text overflow. Verify the shared components on representative routes before changing baselines.
 
 - **P0 cutover work.** Move visible hard-coded site content into Sanity, verify route-by-route parity, check built-in page/settings baselines on staging, and confirm current PDFs, membership details, and external destinations. Split each into scoped tasks before builder pickup. Review `bun run seed:site-pages` against staging, drafts, and releases before any backfill.
+
+## December 19 Studio and scsf.org audit
+
+- **Baseline.** `origin/main` and `origin/staging` both pointed to `8b5d0ba` after `git fetch origin`. Production was read-only. The staging preview redirected to Vercel login.
+- **Resources copy.** The public Ice Time section says “Member benefits include priority booking for test sessions.” The reduced-rate claim survives in the seed value for `editorialCopy.resourcesIceTimeMemberBenefitsIncludeReducedFreestyle`, displayed as **Member benefits**. Correct the seed before using it for a new or incomplete dataset. Preserve the existing field name and the published wording.
+- **Coaches.** Both `/resources#coaches` and `/scsf-coaches` still show Marie Yamada-Killilea, Stepan Dubrovskiy, and Stephanie Snider. The published records have the same IDs in both datasets. `getAllCoaches` supplies both pages from the shared Coaches directory. The requester was editing Resources page wording when they tried to remove a record. Verify a board editor can find the separate directory and unpublish a disposable coach before deciding which contextual shortcut to add. Use the editor lifecycle and wayfinding checks in EDITOR-03 and STUDIO-12.
+- **Saved fields and internal destinations.** `NEXT_PUBLIC_SANITY_DATASET=production NEXT_PUBLIC_SANITY_PROJECT_ID=xi18pbe1 bun run audit:site-parity https://scsf-prototype.vercel.app` passed. It checked 357 saved fields and 94 routes with zero missing fields, route failures, or broken internal destinations. `NEXT_PUBLIC_SANITY_DATASET=staging NEXT_PUBLIC_SANITY_PROJECT_ID=xi18pbe1 bun run seed:site-pages` reported zero changes in published-only preview mode. Drafts and releases still need an authenticated review before a backfill.
+- **Built-in pages.** Signed-out Chromium loaded all 13 routes at 375×812, 768×1024, and 1440×900. Each returned 200, had a main heading, and fit the viewport at default text size. Existing editor lifecycle, keyboard, enlarged-text, and visual review tasks cover the remaining acceptance checks.
+- **Original URLs.** Checked 50 same-domain paths linked from the original `scsf.org` homepage. The prototype returned 200 for 44. Six announcement paths returned 404 and each identical slug under `/announcements/` returned 200. The six matching announcements are published in both Sanity datasets.
+- **Newsletter.** The live issue points to `inside-edge-spring-2026.html` with `Content-Disposition: attachment`. The page uses that URL as an iframe source and has no separate current-issue link. The existing Studio fields control the issue URL and heading. The proposed Zeffy landing page and issue returned 403 from this environment, so their availability and embeddability are unverified.
+- **WordPress assets.** The live CCIA Calendar still uses `Comp-Event_Calander_2026.pdf` and `CCIA-Competitions-Programs-Report_1-17-26.pdf` from `scsf.org/wp-content`. Inventory all rendered WordPress image, PDF, and embed URLs before cutover. Confirm the current files with the content owner and preserve captions, alt text, stable document IDs, and draft content.
+- **Coverage gaps.** Built-in page SEO titles and descriptions are defined in route code and the root layout. Most built-in section order is also set in the route templates, while About already uses `aboutSections` in Studio. Scope metadata first using existing page fields where they provide the intended values. Then inventory each built-in section's visibility and ordering controls, and use the existing About pattern where editors need control. Compare initial rendering against the current site and preserve scsf.org's membership, testing, competition, and club history entry points. Continue the existing editor lifecycle tasks for navigation, collections, shared settings, preview, publish, and undo.
+- **Existing reservation.** [NOTES-03](https://github.com/forestwelch/scsf-prototype/issues/12) has an active `task/NOTES-03` claim and is blocked on two Contact screenshot paths. Its reservations include `sanity/structure.ts`, `sanity/schemaTypes/siteSettings.ts`, and `lib/page-editorial-copy-data.json`. Keep the Resources seed change and any overlapping Studio work pending until those locks clear. No new implementation claim was made during this audit.
+
+### CUTOVER-01 · Ready · P1 · Preserve original announcement links
+
+- **Goal.** When a top-level path does not have a custom page, redirect it to the same slug under `/announcements/` if a published, unarchived announcement exists. Preserve custom-page precedence and return 404 for unknown, draft-only, or archived content. Use the published Sanity documents to resolve the destination.
+- **Locks.** `app/[slug]/page.tsx`, `lib/sanity.queries.ts`, `visual-tests/fixtures/content.ts`, `visual-tests/fixtures/sanity.cjs`, `visual-tests/legacy-announcement-links.browser.ts` (new).
+- **Proof.** Check fixture redirects, same-slug custom-page precedence, and the three 404 cases. Run `bun run lint`, `bun run build`, the focused browser spec, and `bun run audit:site-parity <target>`. Verify the six original slugs `rink-reopening-new-website`, `scsf-gala-2026-elegance`, `volunteers-of-the-quarter`, `test-session`, `spotlight-on-scsf-skaters`, and `usfs-graduating-seniors-program` against staging.
+
+### CUTOVER-02 · Ready · P1 · Give newsletter readers a working current-issue link
+
+- **Goal.** Always provide a visible link to the current issue when its URL exists. Let editors choose whether to embed a frame or link only. Keep the existing issue URL and heading, preserve the signup and archive, and keep the known downloadable HTML out of a frame. Explain the two display modes next to the URL in Studio. Validate an external issue on staging before replacing the production URL.
+- **Locks.** `app/the-inside-edge-newsletter-archive/page.tsx`, `lib/sanity.queries.ts`, `sanity/schemaTypes/sitePage.ts`, `visual-tests/fixtures/content.ts`, `visual-tests/newsletter-archive.browser.ts` (new). Request an exact path lock if a screenshot baseline needs to change. Run this after CUTOVER-01 releases its query and fixture locks.
+- **Proof.** In fixtures, use a normal HTML response and an attachment response. Confirm the embed and link-only choices, accessible link text and focus, and the empty URL case. At 375×812, 768×1024, and 1440×900, verify the issue link, signup, and archive. Run `bun run lint`, `bun run test` on macOS Chromium with screenshot review, and `bun run audit:site-parity <target>`. Prove the field works with disposable staging data.
 
 ## Latest staging evidence
 
