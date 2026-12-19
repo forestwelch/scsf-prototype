@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "instructions": ["DESIGN.md", "PRODUCT.md", "HANDOFF.md"],
+  "instructions": ["DESIGN.md", "PRODUCT.md"],
   "skills": {
     "paths": [".agents/skills"]
   }
