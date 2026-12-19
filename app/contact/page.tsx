@@ -1,14 +1,16 @@
+import {siteMetadata} from '@/lib/site-metadata';
+import {stegaClean} from 'next-sanity';
 import FeaturedPageImage from '@/components/FeaturedPageImage';
-import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
+import {editorialFields, getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getSiteSettings, getSitePage } from '@/lib/sanity.queries';
 import ContactForm from './ContactForm';
-import SitePageContent from '@/components/SitePageContent';
+import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
 
-export const metadata = {
+export const generateMetadata = siteMetadata('/contact', {
   title: 'Contact Us | Skating Club of San Francisco',
   description: 'Have a question? Reach out to the SCSF board or find us at Yerba Buena.',
-};
+});
 
 export default async function ContactPage() {
   const [settings, pageCopy] = await Promise.all([getSiteSettings(), getSitePage('/contact')]);
@@ -20,9 +22,20 @@ export default async function ContactPage() {
   const vCity    = settings.venueCityStateZip;
   const vPhone   = settings.venuePhone;
   const fbUrl    = settings.facebookUrl;
+  const deliveryConfigured = Boolean(process.env.RESEND_API_KEY?.trim() && process.env.RESEND_FROM_EMAIL?.trim());
   const igUrl    = settings.instagramUrl;
 
   const copy = getPageEditorialCopy('/contact', pageCopy?.editorialCopy);
+  const formFields = editorialFields['/contact'];
+  // Replace the original seed text on existing pages while preserving editor changes.
+  if (!copy.recipient || stegaClean(copy.recipient) === 'Direct this message to (optional)') {
+    copy.recipient = formFields.recipient.value;
+  }
+  if (!copy.recipientHint || stegaClean(copy.recipientHint) === 'Name of SCSF board member') {
+    copy.recipientHint = formFields.recipientHint.value;
+  }
+
+  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
 
   return (
     <div className="min-h-screen bg-brand-off-white">
@@ -41,7 +54,16 @@ export default async function ContactPage() {
 
           {/* Contact form (client component for form state) */}
           <div className="lg:col-span-2">
-            <ContactForm copy={copy} />
+            {deliveryConfigured ? <ContactForm copy={copy} recipientEmail={settings.webmasterEmail} /> : (
+              <div className="rounded-lg bg-white p-8 shadow-sm">
+                <h2 className="mb-4 text-2xl font-bold text-brand-charcoal">{copy.formHeading}</h2>
+                {settings.webmasterEmail && (
+                  <a href={`mailto:${settings.webmasterEmail}`} className="wrap-anywhere text-brand-royal-blue underline">
+                    {settings.webmasterEmail}
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Sidebar */}

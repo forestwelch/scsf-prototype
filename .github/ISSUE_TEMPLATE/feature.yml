@@ -1,0 +1,20 @@
+name: Feature request
+description: Propose a change to the public site or Studio
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should someone be able to do?
+      description: Say who needs it and what they should be able to do.
+      placeholder: A board member can remove a coach from the public directory in Studio.
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page or Studio URL
+  - type: textarea
+    id: example
+    attributes:
+      label: Example or acceptance check
+      description: Include a screenshot, example content, or a way to tell that the change works.

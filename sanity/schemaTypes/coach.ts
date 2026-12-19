@@ -8,6 +8,13 @@ export default defineType({
   components: {input: WebsiteDocumentInput},
   fields: [
     defineField({
+      name: "listed",
+      title: "Show in the public directory",
+      description: "Turn off and publish to hide this coach from Resources and SCSF Coaches. The record stays in Studio.",
+      type: "boolean",
+      initialValue: true,
+    }),
+    defineField({
       name: "name",
       title: "Name",
       type: "string",
@@ -70,6 +77,8 @@ export default defineType({
     select: {
       title: "name",
       media: "photo",
+      listed: "listed",
     },
+    prepare: ({title, media, listed}) => ({title, media, subtitle: listed === false ? "Hidden from the website" : undefined}),
   },
 });

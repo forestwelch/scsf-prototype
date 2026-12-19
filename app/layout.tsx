@@ -29,6 +29,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const [settings, preview] = await Promise.all([getSiteSettings(), isVisualPreview()]);
+  const tagManagerId = settings.googleTagManagerId?.match(/^GTM-[A-Z0-9]+$/)?.[0];
   const analyticsId = settings.googleAnalyticsId?.match(/^G-[A-Z0-9]+$/)?.[0];
 
   return (
@@ -42,7 +43,15 @@ export default async function RootLayout({
           {children}
         </SiteShell>
         {preview && <SanityLive />}
-        {!preview && analyticsId && (
+        {!preview && tagManagerId && (
+          <>
+            <Script id="google-tag-manager-init" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || []; window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});`}
+            </Script>
+            <Script src={`https://www.googletagmanager.com/gtm.js?id=${tagManagerId}`} strategy="afterInteractive" />
+          </>
+        )}
+        {!preview && !tagManagerId && analyticsId && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${analyticsId}`} strategy="afterInteractive" />
             <Script id="google-analytics" strategy="afterInteractive">

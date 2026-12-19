@@ -34,6 +34,7 @@ export const structure: StructureResolver = (S, {documentStore}) => {
   const contact = S.listItem().id('siteSettings').title('Contact, social links & analytics').child(
     settings,
   )
+  const contactRecipient = contact.title('Contact form recipient & social links')
   const testTools = [
     collection('testPassed', 'All test records').child(
       S.documentTypeList('testPassed').title('All test records').defaultOrdering([{field: 'uploadedAt', direction: 'desc'}]),
@@ -61,7 +62,7 @@ export const structure: StructureResolver = (S, {documentStore}) => {
     '/scsf-coaches': [collection('coach', 'Coaches directory')],
     '/faqs': [collection('faq', 'Questions & answers')],
     '/tests-passed': testTools,
-    '/contact': [contact],
+    '/contact': [contactRecipient],
   }
 
   // Built-in pages folded under a related menu group instead of their own
@@ -200,6 +201,7 @@ export const structure: StructureResolver = (S, {documentStore}) => {
       ])),
       ...menuSections,
       S.divider(),
+      collection('coach', 'Coaches directory', 'coaches-directory'),
       S.listItem().title('Add a page').id('add-page').icon(AddIcon).child(
         S.component(AddPagePane).title('Add a page'),
       ),
@@ -207,7 +209,10 @@ export const structure: StructureResolver = (S, {documentStore}) => {
         S.documentTypeList('page').title('All custom pages').apiVersion(apiVersion),
       ),
       S.listItem().id('built-in-pages').title('All built-in pages').child(
-        S.list().title('All built-in pages').items(builtInPages.map((page) => builtInEditor(page))),
+        S.list().title('All built-in pages').items(builtInPages.flatMap((page) => [
+          builtInEditor(page),
+          ...(page.route === '/contact' ? pageTools['/contact'] : []),
+        ])),
       ),
       ...otherPages.map((page) => editor(
         {_key: page.id, label: page.title, linkType: 'custom', customPath: page.route}, page.id,

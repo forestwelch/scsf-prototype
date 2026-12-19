@@ -131,12 +131,12 @@ export default function TestsPassedClient({tests, copy}: Props) {
 
             return (
               <section key={type}>
-                <div className={`inline-flex items-center gap-3 px-5 py-2 rounded-t-lg border-t border-x ${TEST_TYPE_COLORS[type]}`}>
+                <div className={`inline-flex max-w-full flex-wrap items-center gap-3 px-5 py-2 rounded-t-lg border-t border-x ${TEST_TYPE_COLORS[type]}`}>
                   <h2 className="text-lg font-bold">{typeLabels[type]}</h2>
                   <span className="text-sm text-gray-700">{entries.length} {copy.countWord}</span>
                 </div>
 
-                <div className="bg-white rounded-b-lg rounded-tr-lg border border-gray-200 overflow-hidden">
+                <div className="bg-white rounded-b-lg rounded-tr-lg border border-gray-200 overflow-x-auto" tabIndex={0} role="region" aria-label={typeLabels[type]}>
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="bg-gray-50 border-b border-gray-200">

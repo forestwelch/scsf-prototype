@@ -1,22 +1,25 @@
+import {siteMetadata} from '@/lib/site-metadata';
 import {fieldMarker} from '@/sanity/lib/field-marker';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getAllTestsPassed, getSitePage } from '@/lib/sanity.queries';
 import SitePageHeader from '@/components/SitePageHeader';
-import SitePageContent from '@/components/SitePageContent';
+import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
 import TestsPassedClient from './TestsPassedClient';
 
-export const metadata = {
+export const generateMetadata = siteMetadata('/tests-passed', {
   title: 'Tests Passed | Skating Club of San Francisco',
   description: 'Records of skating tests passed by SCSF members, organized by year and discipline.',
-};
+});
 
 export default async function TestsPassedPage() {
   const [tests, page] = await Promise.all([getAllTestsPassed(), getSitePage('/tests-passed')]);
   const pageField = fieldMarker(await isVisualPreview(), 'sitePage', page?._id);
   const photos = page?.photos ?? [];
   const copy = getPageEditorialCopy('/tests-passed', page?.editorialCopy);
+
+  if (page?.useCustomContent && page.content?.length) return <CustomPageBody page={page} />;
 
   return (
     <div className="min-h-screen bg-brand-off-white">

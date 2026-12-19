@@ -91,6 +91,15 @@ for (let offset = 0; offset < paths.length; offset += 8) {
   await Promise.all(paths.slice(offset, offset + 8).map(inspect))
 }
 
+const unlistedDestinations = new Set<string>()
+for (const page of pages.values()) {
+  for (const href of page.links) {
+    if (href.startsWith('/api/')) unlistedDestinations.add(new URL(href, origin).pathname)
+  }
+}
+
+await Promise.all([...unlistedDestinations].map(inspect))
+
 const brokenLinks = new Map<string, string>()
 for (const [source, page] of pages) {
   for (const href of page.links) {

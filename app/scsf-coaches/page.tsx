@@ -1,16 +1,17 @@
+import {siteMetadata} from '@/lib/site-metadata';
 import FeaturedPageImage from '@/components/FeaturedPageImage';
 import {getCoachTableFields} from '@/lib/coach-table-fields';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getAllCoaches, getSitePage } from '@/lib/sanity.queries';
-import SitePageContent from '@/components/SitePageContent';
+import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
 import {fieldMarker} from '@/sanity/lib/field-marker';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
 
-export const metadata = {
+export const generateMetadata = siteMetadata('/scsf-coaches', {
   title: 'SCSF Coaches | Skating Club of San Francisco',
   description: 'Coaches who are current members of the Skating Club of San Francisco, including disciplines, PSA ratings, and contact information.',
-};
+});
 
 export default async function ScsfCoachesPage() {
   const [coaches, pageCopy, preview] = await Promise.all([
@@ -20,6 +21,8 @@ export default async function ScsfCoachesPage() {
   ]);
 
   const copy = getPageEditorialCopy('/scsf-coaches', pageCopy?.editorialCopy);
+
+  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
 
   return (
     <div className="min-h-screen bg-brand-off-white">

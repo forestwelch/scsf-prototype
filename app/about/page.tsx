@@ -1,3 +1,4 @@
+import {siteMetadata} from '@/lib/site-metadata';
 import FeaturedPageImage from '@/components/FeaturedPageImage';
 import {Fragment} from 'react';
 import PagePhoto from '@/components/PagePhoto';
@@ -10,12 +11,12 @@ import Container from '@/components/Container';
 import Link from 'next/link';
 import { getAllBoardMembers, getSiteSettings } from '@/lib/sanity.queries';
 import {getSitePage} from '@/lib/sanity.queries';
-import SitePageContent from '@/components/SitePageContent';
+import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
 
-export const metadata = {
+export const generateMetadata = siteMetadata('/about', {
   title: 'About Us | Skating Club of San Francisco',
   description: 'The Skating Club of San Francisco is dedicated to the promotion of the sport of figure skating. Founded in 1932, we support skaters of all levels.',
-};
+});
 
 export default async function AboutPage() {
   const [board, settings, pageCopy] = await Promise.all([
@@ -161,6 +162,8 @@ export default async function AboutPage() {
       </section>
     ),
   };
+
+  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
 
   return (
     <div className="min-h-screen bg-brand-off-white">

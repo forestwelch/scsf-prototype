@@ -18,6 +18,12 @@ const documents = [
   settings,
   ...builtInPages.flatMap(({id, route, title}) => {
     const page = {_id: id, _type: 'sitePage', ...getSitePageDefaults(route, title, settings)}
+    if (route === '/resources') return [page, {
+      ...page, _id: `drafts.${id}`, resourcesSectionOrder: ['coaches', 'testing'],
+    }]
+    if (route === '/faqs') return [page, {
+      ...page, _id: `drafts.${id}`, useCustomContent: true, content: [block('New FAQs in draft.')],
+    }]
     if (route !== '/about') return [page]
 
     return [page, {
@@ -95,6 +101,9 @@ const documents = [
   {_id: 'membership', _type: 'membershipCategory', name: 'Full membership', price: '$135', features: ['Club events', 'Testing']},
   {_id: 'faq', _type: 'faq', question: 'How do I join?', answer: 'Visit the membership page to get started.', category: 'Membership', order: 1},
   {_id: 'board', _type: 'boardMember', name: 'Board Member', role: 'President', order: 1},
+  {_id: 'hidden-coach', _type: 'coach', name: 'Archived Coach', listed: false},
+  {_id: 'archived-news', _type: 'announcement', slug: {current: 'archived-news'}, archived: true},
+  {_id: 'drafts.draft-news', _type: 'announcement', slug: {current: 'draft-news'}},
   {_id: 'coach', _type: 'coach', name: 'Club Coach', specialties: ['Skating skills']},
   {_id: 'test', _type: 'testPassed', skaterName: 'Club Skater', testType: 'moves', testLevel: 'Pre-Preliminary', passedDate: '2025-01'},
   {_id: 'test-singles', _type: 'testPassed', skaterName: 'Singles Skater', testType: 'freeskate', testLevel: 'Preliminary', passedDate: '2025-02'},

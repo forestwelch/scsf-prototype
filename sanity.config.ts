@@ -11,6 +11,7 @@ import { structureTool } from "sanity/structure";
 // Go to https://www.sanity.io/docs/api-versioning to learn how API versioning works
 import { apiVersion, dataset, projectId } from "./sanity/env";
 import { schemaTypes } from "./sanity/schemaTypes";
+import {StudioSessionHint} from './sanity/components/StudioSessionHint';
 import {visualEditing} from './sanity/presentation';
 import { structure } from "./sanity/structure";
 import {getSitePageDefaults} from './lib/site-page-defaults';
@@ -21,6 +22,7 @@ export default defineConfig({
   basePath: "/studio",
   projectId,
   dataset,
+  studio: {components: {layout: StudioSessionHint}},
   // Add and edit the content schema in the './sanity/schemaTypes' folder
   schema: {
     types: schemaTypes,

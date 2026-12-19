@@ -1,21 +1,24 @@
+import {siteMetadata} from '@/lib/site-metadata';
 import FeaturedPageImage from '@/components/FeaturedPageImage';
 import {fieldMarker} from '@/sanity/lib/field-marker';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getSitePage } from '@/lib/sanity.queries';
-import SitePageContent from '@/components/SitePageContent';
+import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
 
-export const metadata = {
+export const generateMetadata = siteMetadata('/donate', {
   title: 'Donate | Skating Club of San Francisco',
   description: 'Support SCSF skaters with a donation. Every dollar helps our athletes compete, train, and grow.',
-};
+});
 
 export default async function DonatePage() {
   const pageCopy = await getSitePage('/donate');
   const field = fieldMarker(await isVisualPreview(), 'sitePage', pageCopy?._id);
   const donateUrl = pageCopy?.donateFormUrl;
   const copy = getPageEditorialCopy('/donate', pageCopy?.editorialCopy);
+
+  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
 
   return (
     <div className="min-h-screen bg-brand-off-white">

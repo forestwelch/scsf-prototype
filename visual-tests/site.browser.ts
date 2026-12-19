@@ -15,6 +15,9 @@ for (const route of routes) {
     await expect(main).toBeVisible()
     const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth)
     expect(pageWidth).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) + 1)
+    if (route === '/the-inside-edge-newsletter-archive') {
+      await expect(main.frameLocator('iframe[src="/api/newsletter-issue"]').getByRole('heading', {name: 'Inside Edge issue'})).toBeVisible()
+    }
     await expect(main).toHaveScreenshot(`${route.split('/').filter(Boolean).join('-') || 'home'}.png`)
   })
 }

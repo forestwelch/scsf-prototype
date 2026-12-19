@@ -1,7 +1,7 @@
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Container from '@/components/Container';
 import PortableText from '@/components/PortableText';
-import { getPageBySlug, getAllPages, getSiteSettings } from '@/lib/sanity.queries';
+import { getPageBySlug, getAllPages, getSiteSettings, hasPublishedAnnouncement } from '@/lib/sanity.queries';
 import Link from 'next/link';
 
 interface PageProps {
@@ -26,7 +26,12 @@ export default async function DynamicPage({ params }: PageProps) {
   const { slug } = await params;
   const [page, settings] = await Promise.all([getPageBySlug(slug), getSiteSettings()]);
 
-  if (!page) notFound();
+  if (!page) {
+    if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && await hasPublishedAnnouncement(slug)) {
+      permanentRedirect(`/announcements/${slug}`);
+    }
+    notFound();
+  }
 
   return (
     <div className="min-h-screen bg-brand-off-white">

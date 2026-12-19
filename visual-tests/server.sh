@@ -11,6 +11,8 @@ export NEXT_PUBLIC_SANITY_PROJECT_ID=scsftest
 export NEXT_PUBLIC_SANITY_DATASET=production
 export SANITY_API_READ_TOKEN=visual-tests-read-token
 export NEXT_TELEMETRY_DISABLED=1
+export RESEND_API_KEY=visual-tests-unused
+export RESEND_FROM_EMAIL=site@example.org
 export TZ=UTC
 
 bun visual-tests/fixtures/content.ts "$SCSF_VISUAL_CONTENT"

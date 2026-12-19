@@ -33,6 +33,11 @@ function sourceMap(document) {
 
 global.fetch = async (input, options) => {
   const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url)
+  if (url.hostname === 'gvxwlqyeqlq01lkb.public.blob.vercel-storage.com') {
+    return new Response('<!doctype html><title>Inside Edge issue</title><h1>Inside Edge issue</h1>', {
+      headers: {'content-type': 'text/html', 'content-disposition': 'attachment'},
+    })
+  }
   if (!/(^|\.)sanity\.io$/.test(url.hostname)) return networkFetch(input, options)
   if (!/^scsftest\.api(?:cdn)?\.sanity\.io$/.test(url.hostname)) {
     throw new Error('Visual tests may only use the fixture project.')

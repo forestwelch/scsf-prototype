@@ -1,6 +1,7 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
 import {editorialFields, editorialFieldName} from '@/lib/page-editorial-copy'
+import {pageSectionGroups} from '@/lib/page-section-order'
 import {defaultAboutLayout} from '@/lib/page-layout'
 import {cardGroups, isLegacyCardField} from '@/lib/content-cards'
 import {websitePhoto} from './websitePhoto'
@@ -61,6 +62,19 @@ export default defineType({
       description: 'This address is part of the website layout and stays the same when you edit the heading.',
     }),
     defineField({name: 'title', title: 'Page heading', type: 'string', hidden: ({document}) => document?.route === '/', validation: (Rule) => Rule.custom((value, {document}) => document?.route === '/' || !!value || 'Enter a page heading.')}),
+    ...pageSectionGroups.map(({route, field, sections}) => defineField({
+      name: field, title: 'Section order', type: 'array',
+      of: [defineArrayMember({type: 'string', options: {list: sections.map(([value, title]) => ({value, title}))}})],
+      hidden: ({document}) => document?.route !== route || document?.useCustomContent === true,
+      description: 'Add and drag the sections into order. Sections you leave out appear afterward in the default order.',
+      validation: (Rule) => Rule.unique(),
+    })),
+    defineField({name: 'seoTitle', title: 'Browser and search title', type: 'string'}),
+    defineField({name: 'seoDescription', title: 'Search description', type: 'text', rows: 2}),
+    defineField({
+      name: 'useCustomContent', title: 'Use the content below as the page body', type: 'boolean',
+      description: 'Replaces the built-in sections when Content blocks has content. The site header, page heading, and footer remain visible.',
+    }),
     defineField({name: 'description', title: 'Short description', type: 'text', rows: 3, hidden: ({document}) => document?.route === '/', description: 'Shown below the page heading when the design has an intro area.'}),
     defineField({
       name: 'aboutSections',
@@ -235,6 +249,13 @@ export default defineType({
     defineField({name: 'newsletterSignupUrl', title: 'Zeffy signup form address', type: 'url', hidden: ({document}) => document?.route !== '/the-inside-edge-newsletter-archive'}),
     defineField({name: 'newsletterArchiveUrl', title: 'Newsletter archive address', type: 'url', hidden: ({document}) => document?.route !== '/the-inside-edge-newsletter-archive'}),
     defineField({name: 'newsletterCurrentIssueUrl', title: 'Current issue address', type: 'url', hidden: ({document}) => document?.route !== '/the-inside-edge-newsletter-archive'}),
+    defineField({
+      name: 'newsletterIssueDisplay', title: 'Current issue display', type: 'string',
+      hidden: ({document}) => document?.route !== '/the-inside-edge-newsletter-archive',
+      description: 'Use a link for newsletters that download or are hosted on a site that blocks embeds.',
+      options: {list: [{title: 'Link to the issue', value: 'link'}, {title: 'Embed and link to the issue', value: 'embed'}], layout: 'radio'},
+    }),
+    defineField({name: 'newsletterIssueLinkLabel', title: 'Current issue link text', type: 'string', hidden: ({document}) => document?.route !== '/the-inside-edge-newsletter-archive'}),
     defineField({name: 'newsletterCurrentIssueLabel', title: 'Current issue heading', type: 'string', hidden: ({document}) => document?.route !== '/the-inside-edge-newsletter-archive'}),
     defineField({name: 'donateFormUrl', title: 'Donation form embed URL', type: 'url', hidden: ({document}) => document?.route !== '/donate'}),
     defineField({
@@ -252,7 +273,7 @@ export default defineType({
       of: [{...websitePhoto, name: 'image'}],
     }),
     defineField({
-      name: 'content', title: 'Content below the page sections', type: 'array',
+      name: 'content', title: 'Content blocks', type: 'array',
       description:
         'Use Insert (+) to add an image, PDF, or embed between blocks. An image appears on the page only after it is attached here and the page is published.',
       of: [

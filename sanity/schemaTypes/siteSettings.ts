@@ -52,7 +52,11 @@ export default defineType({
       title: "Website Contact Email",
       type: "string",
       fieldset: "organization",
-      description: usedIn(footer),
+      description: createElement("span", null,
+        "Sole recipient for messages sent from the Contact form. ",
+        usedIn(footer, contact),
+      ),
+      validation: (Rule) => Rule.email(),
     }),
 
     // --- Social ---
@@ -228,6 +232,15 @@ export default defineType({
       fieldset: "analytics",
       description: "Optional. Format: G-XXXXXXXXXX. Leave blank until the club provides its GA4 ID.",
       validation: (Rule) => Rule.regex(/^G-[A-Z0-9]+$/).warning("Expected a Google Analytics 4 ID in the format G-XXXXXXXXXX."),
+    }),
+
+    defineField({
+      name: 'googleTagManagerId',
+      title: 'Google Tag Manager container ID',
+      type: 'string',
+      fieldset: 'analytics',
+      description: 'Enter the container ID, starting with GTM-. If set, this container manages analytics tags.',
+      validation: (Rule) => Rule.regex(/^GTM-[A-Z0-9]+$/),
     }),
 
     // These fields already contain the live Zeffy URLs in the production

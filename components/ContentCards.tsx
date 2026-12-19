@@ -51,10 +51,10 @@ export default function ContentCards({group, id, documentId, preview}: {
                 {card.subtitle && <p className="mt-1 text-sm text-white/80">{card.subtitle}</p>}
               </div>
             ) : display === 'compact' ? <div aria-hidden="true" className={`w-2 shrink-0 rounded-full ${accent[tone]}`} /> : null}
-            <div className={display === 'compact' ? 'text-sm text-gray-600' : display === 'feature' ? 'p-8 text-gray-600' : 'p-6 text-gray-600'}>
+            <div className={display === 'compact' ? 'text-sm text-gray-600' : display === 'feature' ? 'p-[clamp(16px,calc(48px-1rem),32px)] text-gray-600' : 'p-6 text-gray-600'}>
               {display === 'feature' ? (
                 <div className="mb-4 flex items-start gap-4">
-                  {illustration && <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-bridge-orange">{illustration}</div>}
+                  {illustration && <div className="flex size-[clamp(48px,8vw,3rem)] shrink-0 items-center justify-center rounded-full bg-brand-bridge-orange">{illustration}</div>}
                   <div><h3 className="text-2xl font-semibold text-brand-charcoal">{card.title}</h3>
                     {card.subtitle && <p className="text-sm font-medium text-brand-bridge-orange">{card.subtitle}</p>}</div>
                 </div>

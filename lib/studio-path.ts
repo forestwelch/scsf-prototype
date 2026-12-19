@@ -7,3 +7,7 @@ export function getPageEditorPath(pathname: string) {
   const page = pathname.replace(/\/+$/, '')
   return `${page || '/home'}/studio`
 }
+
+export function studioSessionHintKey(projectId: string) {
+  return `scsf-studio-session-${projectId}`
+}

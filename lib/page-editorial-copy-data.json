@@ -497,7 +497,7 @@
     "iceTimeMemberBenefitsIncludeReducedFreestyle": {
       "title": "Member benefits",
       "section": "ice-time",
-      "value": "Member benefits include reduced freestyle session rates and priority booking for test sessions.",
+      "value": "Member benefits include priority booking for test sessions.",
       "kind": "string"
     },
     "jacketsOrderClubJackets": {
@@ -781,15 +781,15 @@
       "kind": "string"
     },
     "recipient": {
-      "title": "Recipient field label",
+      "title": "Board member or topic field label",
       "section": "message-form",
-      "value": "Direct this message to (optional)",
+      "value": "Board member or topic (optional)",
       "kind": "string"
     },
     "recipientHint": {
-      "title": "Recipient help",
+      "title": "Board member or topic help",
       "section": "message-form",
-      "value": "Name of SCSF board member",
+      "value": "This field adds a note for the board; messages always go to the club's Website Contact Email:",
       "kind": "string"
     },
     "message": {

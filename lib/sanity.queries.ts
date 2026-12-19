@@ -1,3 +1,4 @@
+import {cache} from 'react';
 import type {ContentCardGroups} from './content-cards';
 import type {AboutPageSection, getTeamCallouts} from './page-layout';
 import type {supportImages} from './site-images';
@@ -30,6 +31,7 @@ export interface SiteSettings extends Partial<typeof siteSettingsDefaults> {
   instagramUrl?: string;
   webmasterEmail?: string;
   googleAnalyticsId?: string;
+  googleTagManagerId?: string;
   membershipPageIntro?: string;
   membershipPageTitle?: string;
   membershipRenewalTitle?: string;
@@ -64,14 +66,6 @@ export interface SiteSettings extends Partial<typeof siteSettingsDefaults> {
 export async function getSiteSettings(): Promise<SiteSettings> {
   const result = await websiteFetch<SiteSettings | null>(`*[_type == "siteSettings"][0]`);
   return result ?? {};
-}
-
-export async function getTestsPassedPhotos(): Promise<NonNullable<SiteSettings['testsPassedPhotos']>> {
-  return (await websiteFetch(
-    `*[_type == "siteSettings"][0].testsPassedPhotos[]{
-      _key, alt, caption, asset->{url}
-    }`
-  )) ?? [];
 }
 
 /** Find a named embed from Site Settings by its "key" (e.g. "donate-form"). */
@@ -227,6 +221,16 @@ export interface Page {
 }
 
 export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQuickLinks'>>, Partial<Omit<typeof aboutPageDefaults, 'aboutHistorySections'>> {
+  seoTitle?: string;
+  seoDescription?: string;
+  useCustomContent?: boolean;
+  homeSectionOrder?: string[];
+  membershipSectionOrder?: string[];
+  programsSectionOrder?: string[];
+  resourcesSectionOrder?: string[];
+  newsletterIssueLinkLabel?: string;
+  newsletterIssueDisplay?: 'link' | 'embed';
+
   aboutProgramsIntro?: string;
   aboutSections?: AboutPageSection[];
   aboutHistorySections?: Array<(typeof aboutPageDefaults.aboutHistorySections)[number] & {photo?: SanityImage & {caption?: string}}>;
@@ -265,6 +269,8 @@ export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQui
   membershipQuestionButtonLabel?: string;
   membershipQuestionButtonUrl?: string;
   membershipInfoSections?: Array<{_key: string; title: string; text?: string; linkLabel?: string; linkUrl?: string}>;
+  announcementsShowNewsletterSignup?: boolean;
+  announcementsShowInstagram?: boolean;
   announcementsNewsletterUrl?: string;
   announcementsNewsletterFrameTitle?: string;
   announcementsNewsletterFrameHeight?: number;
@@ -275,12 +281,12 @@ export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQui
 }
 
 /** Editable copy associated with a built-in route (page layout stays in the app). */
-export async function getSitePage(route: string): Promise<SitePage | null> {
+export const getSitePage = cache(async function getSitePage(route: string, mode?: 'published'): Promise<SitePage | null> {
   return websiteFetch<SitePage | null>(
     `*[_type == "sitePage" && route == $route][0]{..., content[]{..., asset->{url}}, photos[]{_key, alt, caption, asset->{url}}}`,
-    {route},
+    {route}, mode,
   );
-}
+});
 
 // GROQ Queries
 
@@ -335,6 +341,14 @@ export async function getAnnouncementBySlug(slug: string, mode?: 'published'): P
       author
     }`,
     { slug }, mode
+  );
+}
+
+export async function hasPublishedAnnouncement(slug: string): Promise<boolean> {
+  return websiteFetch<boolean>(
+    'defined(*[_type == "announcement" && slug.current == $slug && archived != true][0]._id)',
+    {slug},
+    'published',
   );
 }
 
@@ -409,7 +423,7 @@ export async function getEventBySlug(slug: string, mode?: 'published'): Promise<
  */
 export async function getAllCoaches(): Promise<Coach[]> {
   return websiteFetch<Coach[]>(
-    `*[_type == "coach"] | order(name asc) {
+    `*[_type == "coach" && listed != false] | order(name asc) {
       _id,
       name,
       photo,

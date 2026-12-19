@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type {Subscription} from 'rxjs'
 import {useEffect, useState} from 'react'
 import {usePathname} from 'next/navigation'
-import {getPageEditorPath} from '@/lib/studio-path'
+import {getPageEditorPath, studioSessionHintKey} from '@/lib/studio-path'
 import {dataset, projectId} from '@/sanity/env'
 
 const linkStyle = 'text-brand-golden-yellow underline underline-offset-4 hover:text-white'
@@ -17,11 +17,23 @@ export default function FooterEditorLinks({visualEditingAvailable}: {visualEditi
     let mounted = true
     let subscription: Subscription | undefined
 
-    // Use Studio's own project session. The public page starts with no editor links.
+    const hint = studioSessionHintKey(projectId)
+    const tokenKey = `__studio_auth_token_${projectId}`
+
+    try {
+      if (!localStorage.getItem(hint) && !localStorage.getItem(tokenKey)) return
+    } catch {
+      return
+    }
+
     void import('sanity').then(({createAuthStore}) => {
       if (!mounted) return
       subscription = createAuthStore({projectId, dataset}).state.subscribe({
-        next: ({authenticated, currentUser}) => setSignedIn(authenticated && currentUser !== null),
+        next: ({authenticated, currentUser}) => {
+          const active = authenticated && currentUser !== null
+          if (!active) localStorage.removeItem(hint)
+          setSignedIn(active)
+        },
         error: () => setSignedIn(false),
       })
     }).catch(() => {
