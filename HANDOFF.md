@@ -6,6 +6,7 @@ Verified the baseline with `git fetch origin` and `git merge-base --is-ancestor 
 |---|---|---|---|---|---|
 | DESIGN-01 | Staged | task/DESIGN-01 | d396237616f36c207ef725399e879853cf995bb1 pushed with `git push origin HEAD:staging` after `git fetch origin` and `git rebase origin/staging` (already current). See checks below. | None | None |
 | DESIGN-02 | Staged | task/DESIGN-02 | c381f2e18f9092b2ddd773c325834b0c8578ef92 pushed to staging. Checks below. | None | None |
+| DESIGN-03 | Staged | task/DESIGN-03 | fd93f0925631f367aed98afeb724f132bda13a7c pushed to staging. See verification below. | None | Awaiting staging checks and deployment for release. |
 
 ## DESIGN-01
 
@@ -31,3 +32,14 @@ Shared grid tracks now size text and controls from all slides. Photos reserve th
 - `NEXT_PUBLIC_SANITY_PROJECT_ID=xi18pbe1 NEXT_PUBLIC_SANITY_DATASET=staging bun run audit:site-parity http://127.0.0.1:3279` checked 357 fields and 94 routes without failures. Local dev used the same environment and `bun dev --hostname 127.0.0.1 --port 3279`.
 - Local review scripts `node /tmp/scsf02-check.cjs`, `node /tmp/scsf02-slow.cjs` and `node /tmp/scsf02-preview.cjs` verified all five staging slides at 375, 768 and 1440 px with additional geometry checks at 320 and 1512 px. No slide movement. `node /tmp/s2all.cjs` detected intermittent 0.00103 shifts on desktop Coaches and Privacy. `node /tmp/s2fulldetail.cjs` recorded zero on all 42 page/viewport combinations and `node /tmp/s2many.cjs` recorded zero on 15 more desktop loads. Cause of the intermittent reading unconfirmed.
 - `NEXT_PUBLIC_SANITY_PROJECT_ID=xi18pbe1 NEXT_PUBLIC_SANITY_DATASET=staging bun /tmp/s2verify.js` passed 11 local checks of validation, preview and crop dimensions. No CI or post-push deployment check.
+
+## DESIGN-03
+
+Baseline 62b517c verified with `git fetch origin` and `git merge-base --is-ancestor origin/main origin/staging`. Latest `git fetch origin` and `git rebase --autostash origin/staging` confirmed no upstream changes before `git push origin HEAD:staging`. Release scope includes DESIGN-01 through DESIGN-03. Older uncommitted primary and contact worktree changes remain untouched.
+
+Newsreader display type uses local optional loading. The history timeline uses existing chapter titles, images and credits. Pages → Home → Shortcuts below the slideshow edits the four links or hides individual entries. No content writes, migration or new photography.
+
+- `bun install --frozen-lockfile`, `bun run lint`, `bunx tsc --noEmit --pretty false` and `git diff --cached --check` passed.
+- `bun run test --update-snapshots=changed` refreshed 34 reviewed screenshots. Two preview assertions initially included invisible Sanity metadata. After normalizing the test comparison, `bun run test` passed with baseline updates disabled. Build, 49 unit and 145 browser tests passed, 28 skipped.
+- `NEXT_PUBLIC_SANITY_PROJECT_ID=xi18pbe1 NEXT_PUBLIC_SANITY_DATASET=staging bun run audit:site-parity http://127.0.0.1:3280` passed for 357 fields and 94 routes with no failures. Local server used the same environment with `bun dev --hostname 127.0.0.1 --port 3280`.
+- Local review scripts `node /tmp/s3review.cjs` and `node /tmp/s3links.cjs` verified all five slides and the four shortcut destinations at 375×812, 768×1024 and 1440×900. Slide geometry also held at 320px with 200% text. `node /tmp/s3delayed.cjs` recorded zero load shifts and no horizontal overflow on 14 routes at all three standard sizes.
