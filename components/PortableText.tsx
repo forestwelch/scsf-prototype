@@ -10,6 +10,24 @@ interface PortableTextProps {
   source: {id: string; type: string; path: string};
 }
 
+const listItem = ({children}: {children?: ReactNode}) => <li className="ml-4">{children}</li>;
+const paragraphClass = 'mb-4 text-gray-700 leading-relaxed';
+
+function Pdf({url, caption, title, label, marker, legacy}: {
+  url: string; caption?: string; title: string; label: string; marker?: string; legacy?: boolean;
+}) {
+  const viewer = <iframe title={title} src={url} className="w-full h-[75vh] min-h-[32rem] rounded-lg border border-gray-200" />;
+  return (
+    <figure data-sanity={legacy ? marker : undefined} className="my-6">
+      {caption && <figcaption className="mb-2 text-sm font-semibold text-gray-700">{caption}</figcaption>}
+      {legacy ? viewer : <div data-sanity={marker}>{viewer}</div>}
+      <a href={url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-brand-bridge-orange hover:underline">
+        {label}
+      </a>
+    </figure>
+  );
+}
+
 function portableTextComponents(settings: SiteSettings, source: PortableTextProps['source'], preview: boolean) {
   const field = fieldMarker(preview, source.type, source.id);
   const blockMarker = (key?: string) => key && field?.([source.path, {_key: key}]);
@@ -41,15 +59,8 @@ return {
       const fileUrl = value?.asset?.url;
       if (!fileUrl) return null;
       return (
-        <figure className="my-6">
-          {value.caption && <figcaption className="mb-2 text-sm font-semibold text-gray-700">{value.caption}</figcaption>}
-          <div data-sanity={blockMarker(value._key)}>
-            <iframe title={value.caption || settings.pdfTitle} src={fileUrl} className="w-full h-[75vh] min-h-[32rem] rounded-lg border border-gray-200" />
-          </div>
-          <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-brand-bridge-orange hover:underline">
-            {settings.openPdfLabel}
-          </a>
-        </figure>
+        <Pdf url={fileUrl} caption={value.caption} title={value.caption || settings.pdfTitle}
+          label={settings.openPdfLabel} marker={blockMarker(value._key)} />
       );
     },
     embed: ({ value }: any) => {
@@ -77,7 +88,7 @@ return {
       const sourceText = value?.children?.map((child: any) => child.text || '').join('') || '';
       const shortcodePattern = /\[pdf-embedder\s+url="(https:\/\/[^\"]+)"(?:\s+title="([^\"]*)")?[^\]]*\]/gi;
       if (!shortcodePattern.test(sourceText)) {
-        return <p className="mb-4 text-gray-700 leading-relaxed">{children}</p>;
+        return <p className={paragraphClass}>{children}</p>;
       }
 
       shortcodePattern.lastIndex = 0;
@@ -86,20 +97,17 @@ return {
       let match: RegExpExecArray | null;
       while ((match = shortcodePattern.exec(sourceText)) !== null) {
         const surroundingText = sourceText.slice(lastIndex, match.index).trim();
-        if (surroundingText) rendered.push(<p key={`text-${lastIndex}`} className="mb-4 text-gray-700 leading-relaxed">{surroundingText}</p>);
+        if (surroundingText) rendered.push(<p key={`text-${lastIndex}`} className={paragraphClass}>{surroundingText}</p>);
         const pdfUrl = match[1];
         const title = match[2] || settings.pdfTitle;
         rendered.push(
-          <figure key={`pdf-${match.index}`} data-sanity={blockMarker(value._key)} className="my-6">
-            <figcaption className="mb-2 text-sm font-semibold text-gray-700">{title}</figcaption>
-            <iframe title={title} src={pdfUrl} className="w-full h-[75vh] min-h-[32rem] rounded-lg border border-gray-200" />
-            <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-brand-bridge-orange hover:underline">{settings.openPdfLabel}</a>
-          </figure>
+          <Pdf key={`pdf-${match.index}`} url={pdfUrl} caption={title} title={title}
+            label={settings.openPdfLabel} marker={blockMarker(value._key)} legacy />
         );
         lastIndex = shortcodePattern.lastIndex;
       }
       const tail = sourceText.slice(lastIndex).trim();
-      if (tail) rendered.push(<p key={`text-${lastIndex}`} className="mb-4 text-gray-700 leading-relaxed">{tail}</p>);
+      if (tail) rendered.push(<p key={`text-${lastIndex}`} className={paragraphClass}>{tail}</p>);
       return <>{rendered}</>;
     },
     blockquote: ({ children }: any) => (
@@ -112,10 +120,7 @@ return {
     bullet: ({ children }: any) => <ul className="list-disc list-inside mb-4 space-y-2">{children}</ul>,
     number: ({ children }: any) => <ol className="list-decimal list-inside mb-4 space-y-2">{children}</ol>,
   },
-  listItem: {
-    bullet: ({ children }: any) => <li className="ml-4">{children}</li>,
-    number: ({ children }: any) => <li className="ml-4">{children}</li>,
-  },
+  listItem: {bullet: listItem, number: listItem},
   marks: {
     strong: ({ children }: any) => <strong className="font-bold">{children}</strong>,
     em: ({ children }: any) => <em className="italic">{children}</em>,

@@ -1,44 +1,20 @@
-import {WebsiteDocumentInput} from '../components/WebsiteDocumentInput'
-import { defineField, defineType } from "sanity";
+import {displayOrder, field, required, websiteDocument} from './fields'
+import { defineType } from "sanity";
 
 export default defineType({
   name: "boardMember",
   title: "Board Members",
-  type: "document",
-  components: {input: WebsiteDocumentInput},
+  ...websiteDocument,
   fields: [
-    defineField({
-      name: "name",
-      title: "Name",
-      type: "string",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "role",
-      title: "Role",
-      type: "string",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "photo",
-      title: "Photo",
-      type: "image",
+    field.string("name", "Name", {validation: required}),
+    field.string("role", "Role", {validation: required}),
+    field.image("photo", "Photo", {
       options: {
         hotspot: true,
       },
     }),
-    defineField({
-      name: "bio",
-      title: "Bio",
-      type: "text",
-      rows: 4,
-    }),
-    defineField({
-      name: "order",
-      title: "Display Order",
-      type: "number",
-      validation: (Rule) => Rule.required().min(0),
-    }),
+    field.text("bio", "Bio", {rows: 4}),
+    field.number("order", "Display Order", {validation: (Rule) => Rule.required().min(0)}),
   ],
   preview: {
     select: {
@@ -47,11 +23,5 @@ export default defineType({
       media: "photo",
     },
   },
-  orderings: [
-    {
-      title: "Display Order",
-      name: "orderAsc",
-      by: [{ field: "order", direction: "asc" }],
-    },
-  ],
+  orderings: [displayOrder],
 });

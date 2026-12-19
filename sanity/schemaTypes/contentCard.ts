@@ -1,3 +1,4 @@
+import {field, required} from './fields'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {websitePhoto} from './websitePhoto'
 
@@ -6,8 +7,8 @@ export const contentCard = defineType({
   title: 'Card',
   type: 'object',
   fields: [
-    defineField({name: 'title', title: 'Card heading', type: 'string', validation: (rule) => rule.required()}),
-    defineField({name: 'subtitle', title: 'Subtitle', type: 'string'}),
+    field.string('title', 'Card heading', {validation: required}),
+    field.string('subtitle', 'Subtitle'),
     defineField({
       ...websitePhoto,
       name: 'image',
@@ -16,15 +17,13 @@ export const contentCard = defineType({
       description:
         'Upload a file or Select one from the Image library. This image appears on this card after you publish. Images in the library do not show on the site until attached to a card, slide, or page.',
     }),
-    defineField({
-      name: 'currentImageUrl', title: 'Existing image address', type: 'url',
+    field.url('currentImageUrl', 'Existing image address', {
       hidden: ({parent}) => !parent?.currentImageUrl,
       description:
         'A legacy image address kept for older cards. Clear this field to remove the address, or use Image or icon above to attach a new image. Only relative paths and http/https addresses are accepted.',
       validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https']}),
     }),
-    defineField({
-      name: 'tone', title: 'Accent color', type: 'string',
+    field.string('tone', 'Accent color', {
       options: {list: [
         {title: 'Blue', value: 'blue'}, {title: 'Gold', value: 'gold'},
         {title: 'Orange', value: 'orange'}, {title: 'Navy', value: 'navy'},
@@ -34,10 +33,8 @@ export const contentCard = defineType({
     defineField({
       name: 'action', title: 'Button', type: 'object', options: {collapsible: true, collapsed: true},
       fields: [
-        defineField({name: 'label', title: 'Button text', type: 'string'}),
-        defineField({name: 'url', title: 'Button address', type: 'url',
-          validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https', 'mailto']}),
-        }),
+        field.string('label', 'Button text'),
+        field.url('url', 'Button address', {validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https', 'mailto']})}),
       ],
     }),
     defineField({name: 'callout', title: 'Callout text', type: 'array', of: [defineArrayMember({type: 'block'})]}),

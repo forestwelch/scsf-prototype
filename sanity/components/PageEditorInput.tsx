@@ -1,24 +1,16 @@
 import {useEffect, useRef} from 'react'
 import {usePaneRouter} from 'sanity/structure'
-import {Box, Stack, Text} from '@sanity/ui'
+import {Button, Flex, Stack, Text} from '@sanity/ui'
 import {getPublishedId, useEditState} from 'sanity'
 import type {ObjectInputProps} from 'sanity'
+import {pageCollections, websiteCollections} from '@/lib/website-collections'
 import {fieldFromPaneId} from '@/lib/studio-field-pane'
 import {isReservedPageSlug} from '@/lib/website-pages'
 import {getDocumentSlug, getPublicDocumentPath} from '@/lib/studio-public-page'
 import {GoToPage} from './WebsiteDocumentInput'
 
 const settingsEditor = '/studio/structure/websiteSettings'
-const coachesEditor = '/studio/structure/pages;coaches-directory'
-
-const relatedSettings: Record<string, string> = {
-  '/about': 'Edit club contact details and rink address',
-  '/contact': 'Edit the contact recipient and social links',
-  '/programs': 'Edit the shared EMS registration link',
-  '/resources': 'Edit shared registration links and rink details',
-}
-
-const navigationEditor = '/studio/intent/edit/id=navigation;type=navigation'
+const navigationEditor = '/studio/structure/navigation'
 
 function PagePublishingHelp({documentId, documentType, route}: {documentId: string; documentType: string; route?: unknown}) {
   const {draft, published, ready} = useEditState(getPublishedId(documentId), documentType)
@@ -26,26 +18,38 @@ function PagePublishingHelp({documentId, documentType, route}: {documentId: stri
   const draftSlug = getDocumentSlug(draft)
   const isCustomPage = documentType === 'page'
   const reservedAddress = publishedSlug !== null && isReservedPageSlug(publishedSlug)
+  const collectionLinks = typeof route === 'string' ? pageCollections[route] ?? [] : []
   const websitePath = getPublicDocumentPath(documentType, published, published?.route ?? draft?.route ?? route)
+  const previewPath = isCustomPage ? getPublicDocumentPath(documentType, draft ?? published) : websitePath
 
   if (!ready) return null
 
   return (
     <Stack space={3}>
-      <Box><GoToPage path={websitePath} /></Box>
-      {!isCustomPage && typeof route === 'string' && relatedSettings[route] && (
-        <Text size={1}><a href={settingsEditor}>{relatedSettings[route]}</a></Text>
-      )}
-      {(route === '/resources' || route === '/scsf-coaches') && (
-        <Text size={1}><a href={coachesEditor}>Manage coaches shown on both pages</a></Text>
+      <Flex wrap="wrap" gap={2}>
+        <GoToPage path={websitePath} />
+        {previewPath && (
+          <Button as="a" href={`/studio/presentation?preview=${encodeURIComponent(previewPath)}`}
+            mode="ghost" text="Edit on the page" />
+        )}
+        <Button as="a" href={navigationEditor} mode="ghost" text="Edit menu links" />
+        {!isCustomPage && <Button as="a" href={settingsEditor} mode="ghost" text="Website settings" />}
+      </Flex>
+      {collectionLinks.length > 0 && (
+        <Stack space={2}>
+          <Text size={1} weight="semibold">Content shown on this page</Text>
+          <Flex wrap="wrap" gap={2}>
+            {collectionLinks.map((collection) => (
+              <Button key={collection} as="a" mode="ghost" text={websiteCollections[collection]}
+                href={`/studio/structure/collections;${collection}`} />
+            ))}
+          </Flex>
+        </Stack>
       )}
       {isCustomPage && !published && <Text size={1}>Publish to make this page public.</Text>}
       {isCustomPage && reservedAddress && <Text size={1}>Choose an unused page address.</Text>}
       {isCustomPage && draftSlug && publishedSlug && draftSlug !== publishedSlug && (
         <Text size={1}>Publishing changes the address to /{draftSlug}. Update old links.</Text>
-      )}
-      {isCustomPage && (
-        <Text size={1}><a href={navigationEditor} target="_blank" rel="noreferrer">Edit menu links</a></Text>
       )}
     </Stack>
   )

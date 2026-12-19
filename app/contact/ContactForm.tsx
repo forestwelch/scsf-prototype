@@ -2,38 +2,42 @@
 
 import { useState } from 'react';
 
+const fieldClass = 'w-full border border-gray-300 rounded-md px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-royal-blue focus:border-transparent';
+
+function ContactField({name, label, limit, type = 'text', optional = false}: {
+  name: string; label: string; limit: number; type?: 'text' | 'email' | 'textarea'; optional?: boolean;
+}) {
+  const props = {id: name, name, maxLength: limit, required: !optional, className: fieldClass};
+  return (
+    <>
+      <label className="block text-sm font-semibold text-brand-charcoal mb-1" htmlFor={name}>
+        {label}{!optional && <> <span className="text-red-500">*</span></>}
+      </label>
+      {type === 'textarea'
+        ? <textarea {...props} rows={6} className={`${fieldClass} resize-y`} />
+        : <input {...props} type={type} aria-describedby={optional ? 'recipientHint' : undefined} />}
+    </>
+  );
+}
+
 export default function ContactForm({copy, recipientEmail}: {
   copy: Record<string, string>;
   recipientEmail?: string | null;
 }) {
-  const [submitted, setSubmitted] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [sendFailed, setSendFailed] = useState(false);
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const sending = state === 'sending';
 
   async function submitForm(form: HTMLFormElement) {
-    setSending(true);
-    setSendFailed(false);
-
-    const formData = new FormData(form);
-    const fields = Object.fromEntries(formData.entries());
-
+    setState('sending');
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(fields),
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
       });
-
-      if (!response.ok) {
-        setSendFailed(true);
-        return;
-      }
-
-      setSubmitted(true);
+      setState(response.ok ? 'sent' : 'failed');
     } catch {
-      setSendFailed(true);
-    } finally {
-      setSending(false);
+      setState('failed');
     }
   }
 
@@ -41,7 +45,7 @@ export default function ContactForm({copy, recipientEmail}: {
     <div className="bg-white rounded-lg shadow-sm p-8">
       <h2 className="text-2xl font-bold text-brand-charcoal mb-6">{copy.formHeading}</h2>
 
-      {submitted ? (
+      {state === 'sent' ? (
         <div role="status" aria-live="polite" className="bg-green-50 border border-green-200 rounded-lg p-8 text-center">
           <div className="text-green-600 text-5xl mb-4">✓</div>
           <h3 className="text-xl font-semibold text-green-800 mb-2">{copy.sentHeading}</h3>
@@ -58,36 +62,12 @@ export default function ContactForm({copy, recipientEmail}: {
           className="space-y-5"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label className="block text-sm font-semibold text-brand-charcoal mb-1" htmlFor="firstName">
-                {copy.firstName} <span className="text-red-500">*</span>
-              </label>
-              <input id="firstName" name="firstName" type="text" maxLength={100} required
-                className="w-full border border-gray-300 rounded-md px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-royal-blue focus:border-transparent" />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-brand-charcoal mb-1" htmlFor="lastName">
-                {copy.lastName} <span className="text-red-500">*</span>
-              </label>
-              <input id="lastName" name="lastName" type="text" maxLength={100} required
-                className="w-full border border-gray-300 rounded-md px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-royal-blue focus:border-transparent" />
-            </div>
+            <div><ContactField name="firstName" label={copy.firstName} limit={100} /></div>
+            <div><ContactField name="lastName" label={copy.lastName} limit={100} /></div>
           </div>
-
+          <div><ContactField name="email" label={copy.email} limit={254} type="email" /></div>
           <div>
-            <label className="block text-sm font-semibold text-brand-charcoal mb-1" htmlFor="email">
-              {copy.email} <span className="text-red-500">*</span>
-            </label>
-            <input id="email" name="email" type="email" maxLength={254} required
-              className="w-full border border-gray-300 rounded-md px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-royal-blue focus:border-transparent" />
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-brand-charcoal mb-1" htmlFor="recipient">
-              {copy.recipient}
-            </label>
-            <input id="recipient" name="recipient" type="text" maxLength={120} aria-describedby="recipientHint"
-              className="w-full border border-gray-300 rounded-md px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-royal-blue focus:border-transparent" />
+            <ContactField name="recipient" label={copy.recipient} limit={120} optional />
             <p id="recipientHint" className="mt-1 text-sm text-gray-600">
               {copy.recipientHint}{' '}
               {recipientEmail && (
@@ -98,15 +78,9 @@ export default function ContactForm({copy, recipientEmail}: {
             </p>
           </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-brand-charcoal mb-1" htmlFor="message">
-              {copy.message} <span className="text-red-500">*</span>
-            </label>
-            <textarea id="message" name="message" maxLength={8000} required rows={6}
-              className="w-full border border-gray-300 rounded-md px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-royal-blue focus:border-transparent resize-y" />
-          </div>
+          <div><ContactField name="message" label={copy.message} limit={8000} type="textarea" /></div>
 
-          {sendFailed && (
+          {state === 'failed' && (
             <p role="alert" className="text-red-700">
               We couldn&apos;t send your message. Your entries are still here. Please try again later.
             </p>

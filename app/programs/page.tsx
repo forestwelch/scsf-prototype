@@ -1,6 +1,6 @@
+import ExternalResourceLink from '@/components/ExternalResourceLink';
 import OrderedPageSections from '@/components/OrderedPageSections';
 import {siteMetadata} from '@/lib/site-metadata';
-import FeaturedPageImage from '@/components/FeaturedPageImage';
 import ContentCards from '@/components/ContentCards';
 import {legacyCardGroups} from '@/lib/content-cards';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
@@ -8,7 +8,7 @@ import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import Link from 'next/link';
 import { getSiteSettings, getSitePage } from '@/lib/sanity.queries';
-import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
+import SitePageFrame from '@/components/SitePageFrame';
 
 export const generateMetadata = siteMetadata('/programs', {
   title: 'Programs | Skating Club of San Francisco',
@@ -25,20 +25,8 @@ export default async function ProgramsPage() {
   const skateSf = pageCopy?.cardGroups?.skateSf ?? legacy.skateSf ?? {};
   const testTypes = pageCopy?.cardGroups?.testTypes ?? legacy.testTypes ?? {};
 
-  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
-
   return (
-    <div className="min-h-screen bg-brand-off-white">
-      {/* Page Header */}
-      <div className="bg-brand-royal-blue text-white py-16">
-        <Container>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">{pageCopy?.title}</h1>
-          <p className="text-xl text-white/80 max-w-2xl">
-            {pageCopy?.description}
-          </p>
-        </Container>
-      </div>
-      <FeaturedPageImage route="/programs" />
+    <SitePageFrame route="/programs" page={pageCopy}>
 
       {/* Jump Nav */}
       <div className="bg-white border-b border-gray-200 sticky top-16 z-40">
@@ -101,31 +89,21 @@ export default async function ProgramsPage() {
               <h3 className="text-xl font-semibold text-brand-charcoal mb-4">{copy.competitionsRegionalNationalCompetitions}</h3>
               <p className="text-gray-600 mb-4">{copy.competitionsScsfMembersCompeteAtRegional} </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                <a
-                  href={emsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-brand-bridge-orange hover:underline"
-                >{copy.competitionsEntryeezeCompetitionRegistration} <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                </a>
-                <a
-                  href={copy.competitionsUsfsCompetitionInfoLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-brand-bridge-orange hover:underline"
-                >{copy.competitionsUsfsCompetitionInfo} <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                </a>
+                {[
+                  [emsUrl, copy.competitionsEntryeezeCompetitionRegistration],
+                  [copy.competitionsUsfsCompetitionInfoLink, copy.competitionsUsfsCompetitionInfo],
+                ].map(([href, label], index) => (
+                  <ExternalResourceLink key={index} href={href} iconClass="size-3"
+                    className="flex items-center gap-2 text-brand-bridge-orange hover:underline">
+                    {label}
+                  </ExternalResourceLink>
+                ))}
               </div>
             </div>
           </section>),
          }} />
 
       </Container>
-      <SitePageContent route="/programs" />
-    </div>
+    </SitePageFrame>
   );
 }

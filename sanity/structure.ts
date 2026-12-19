@@ -2,6 +2,7 @@ import {AddIcon, CogIcon, DocumentIcon, UploadIcon} from '@sanity/icons'
 import {map} from 'rxjs'
 import type {ListItemBuilder, StructureResolver} from 'sanity/structure'
 import {builtInPages} from '@/lib/website-pages'
+import {websiteCollections} from '@/lib/website-collections'
 import {fieldPaneId} from '@/lib/studio-field-pane'
 import {navigationQuery, resolveNavHref, type NavItem, type NavLink} from '@/lib/website-navigation'
 import {apiVersion} from './env'
@@ -27,9 +28,10 @@ export const structure: StructureResolver = (S, {documentStore}) => {
   const collection = (type: string, title: string, id = type) =>
     S.listItem().id(id).title(title).child(S.documentTypeList(type).title(title).apiVersion(apiVersion))
 
-  const navigation = (title: string) => S.listItem().id('navigation').title(title).child(
-    S.document().schemaType('navigation').documentId('navigation').title('Website menu'),
-  )
+  const menuDocument = S.document().schemaType('navigation').documentId('navigation').title('Website menu')
+  const navigation = (title: string) => S.listItem().id('navigation').title(title).child(menuDocument)
+  const group = (id: string, title: string, items: ListItemBuilder[]) =>
+    S.listItem().id(id).title(title).child(S.list().title(title).items(items))
   const settings = S.document().schemaType('siteSettings').documentId('siteSettings').title('Contact, social links & analytics')
   const contact = S.listItem().id('siteSettings').title('Contact, social links & analytics').child(
     settings,
@@ -78,30 +80,25 @@ export const structure: StructureResolver = (S, {documentStore}) => {
     )
   }
 
-  const aboutPage = builtInPages.find((page) => page.route === '/about')!
   const resourcesPage = builtInPages.find((page) => page.route === '/resources')!
   const faqsPage = builtInPages.find((page) => page.route === '/faqs')!
   const coachesPage = builtInPages.find((page) => page.route === '/scsf-coaches')!
 
   // FAQs page copy and the Questions & answers collection live together so an
   // editor reaches both from one place under About.
-  const faqsEditor = () => S.listItem().id('faqs').title('FAQs').child(
-    S.list().title('FAQs').items([
-      builtInEditor(faqsPage, 'Page text & links'),
-      collection('faq', 'Questions & answers'),
-    ]),
-  )
+  const faqsEditor = group('faqs', 'FAQs', [
+    builtInEditor(faqsPage, 'Page text & links'),
+    collection('faq', 'Questions & answers'),
+  ])
 
   // The About → SCSF Coaches item is the home for the shared coach directory.
   // It keeps the Resources section copy and the standalone Coaches page copy
   // as two clearly labeled destinations so editors do not confuse them.
-  const coachesEditor = (id: string, title: string) => S.listItem().id(id).title(title).child(
-    S.list().title(title).items([
-      collection('coach', 'Coaches directory', 'scsf-coaches-directory'),
-      builtInEditor(resourcesPage, 'Resources section copy'),
-      builtInEditor(coachesPage, 'Standalone Coaches page copy'),
-    ]),
-  )
+  const coachesEditor = (id: string, title: string) => group(id, title, [
+    collection('coach', 'Coaches directory', 'scsf-coaches-directory'),
+    builtInEditor(resourcesPage, 'Resources section copy'),
+    builtInEditor(coachesPage, 'Standalone Coaches page copy'),
+  ])
 
   function pagesPane({menu, customPages}: SiteMenu) {
     const items = menu?.items ?? []
@@ -117,33 +114,23 @@ export const structure: StructureResolver = (S, {documentStore}) => {
       const page = builtInPages.find((candidate) => candidate.route === route)
       if (page) {
         if (route === '/membership' && section === 'categories') {
-          return S.listItem().id(id).title(title).child(S.list().title(title).items([
+          return group(id, title, [
             pageTools['/membership'][0],
             builtInEditor(page, 'Categories heading, intro & transfer fees', page.id, 'membershipCategoriesTitle'),
-          ]))
+          ])
         }
 
-        const sectionCollection = {
-          '/about#board': pageTools['/about'],
-        }[href]
-        if (href === '/resources#coaches') {
-          navigationPaths.add('/resources')
-          return coachesEditor(id, title)
-        }
-        const tools = sectionCollection ?? (!section ? pageTools[route] : undefined)
+        if (href === '/resources#coaches') return coachesEditor(id, title)
+        const tools = !section || href === '/about#board' ? pageTools[route] : undefined
         const pageLabel = section ? 'Section text' : route === '/tests-passed' ? 'Tests Passed page text & links' : 'Page text & links'
         return tools
-          ? S.listItem().id(id).title(title).child(S.list().title(title)
-            .items([builtInEditor(page, pageLabel, page.id, sectionFields[href]), ...tools]))
+          ? group(id, title, [builtInEditor(page, pageLabel, page.id, sectionFields[href]), ...tools])
           : builtInEditor(page, title, id, sectionFields[href])
       }
 
       const customId = route && (link.linkType === 'page' ? link.page?._id : customPagesByPath.get(route))
-      return customId
-        ? S.listItem().id(id).title(title).child(S.document().schemaType('page').documentId(customId).title(title))
-        : S.listItem().id(id).title(title).child(
-          S.document().schemaType('navigation').documentId('navigation').title('Website menu'),
-        )
+      const document = customId ? S.document().schemaType('page').documentId(customId).title(title) : menuDocument
+      return S.listItem().id(id).title(title).child(document)
     }
 
     const menuSections = items.map((item) => {
@@ -157,9 +144,9 @@ export const structure: StructureResolver = (S, {documentStore}) => {
         .map((child) => editor(child, `link-${child._key}`))
       const page = builtInPages.find((candidate) => candidate.route === resolveNavHref(item))
       if (page && foldedRoutes.has(page.route)) return null
-  const isTestsGroup = page?.route === '/tests-passed'
-    && children.some((child) => resolveNavHref(child) === '/tests-passed')
-  const showTools = page && !isTestsGroup && !children.some((child) => {
+      const isTestsGroup = page?.route === '/tests-passed'
+        && children.some((child) => resolveNavHref(child) === '/tests-passed')
+      const showTools = page && !isTestsGroup && !children.some((child) => {
         const href = resolveNavHref(child)
         return href === '/membership#categories' && page.route === '/membership'
           || href === '/about#board' && page.route === '/about'
@@ -173,7 +160,7 @@ export const structure: StructureResolver = (S, {documentStore}) => {
           ...(!children.some((child) => resolveNavHref(child) === '/resources#coaches')
             ? [coachesEditor('link-scsf-coaches', 'SCSF Coaches')]
             : []),
-          faqsEditor(),
+          faqsEditor,
         ]
         : []
       return S.listItem().id(id).title(item.label).child(S.list().title(item.label).items([
@@ -230,5 +217,9 @@ export const structure: StructureResolver = (S, {documentStore}) => {
         .pipe(map(pagesPane)),
     ),
     S.listItem().id('websiteSettings').title('Website settings').icon(CogIcon).child(settings),
+    navigation('Website menu'),
+    group('collections', 'Content collections', Object.entries(websiteCollections).map(([type, title]) =>
+      type === 'testPassed' ? group(type, title, testTools) : collection(type, title),
+    )),
   ])
 }

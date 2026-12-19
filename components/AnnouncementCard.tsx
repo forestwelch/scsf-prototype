@@ -2,7 +2,7 @@ import {fieldMarker} from '@/sanity/lib/field-marker';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import Image from 'next/image';
 import Link from 'next/link';
-import { urlFor } from '@/lib/sanity.image';
+import { urlFor } from '@/sanity/lib/image';
 import { Announcement } from '@/lib/sanity.queries';
 
 interface AnnouncementCardProps {

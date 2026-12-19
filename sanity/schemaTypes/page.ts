@@ -1,7 +1,7 @@
+import {richContent, field, required} from './fields'
 import { defineField, defineType, getPublishedId } from "sanity";
 import {isReservedPageSlug} from "@/lib/website-pages";
 import {PageEditorInput} from "../components/PageEditorInput";
-import {websitePhoto} from "./websitePhoto";
 import {apiVersion} from "../env";
 
 export default defineType({
@@ -13,18 +13,8 @@ export default defineType({
     // Kept hidden for compatibility with the legacy WordPress import. Navigation
     // is now managed in the dedicated Navigation singleton; this old value is
     // intentionally not presented as an active editor control.
-    defineField({
-      name: "showInNav",
-      title: "Legacy show in navigation flag",
-      type: "boolean",
-      hidden: true,
-    }),
-    defineField({
-      name: "title",
-      title: "Title",
-      type: "string",
-      validation: (Rule) => Rule.required(),
-    }),
+    field.boolean("showInNav", "Legacy show in navigation flag", {hidden: true}),
+    field.string("title", "Title", {validation: required}),
     defineField({
       name: "slug",
       title: "Page address",
@@ -58,23 +48,7 @@ export default defineType({
       type: "array",
       description:
         'Write and format text here. To add an image, PDF, or embed between paragraphs, place your cursor where it should appear and use Insert (+) in the editor toolbar. Images you upload to the Image library are available to select, but they appear on the site only after you attach them here and publish.',
-      of: [
-        { type: "block" },
-        {...websitePhoto, name: "image"},
-        {
-          type: "file",
-          options: {accept: "application/pdf"},
-          fields: [
-            defineField({
-              name: "caption",
-              title: "Caption",
-              type: "string",
-              description: "Shown above the PDF viewer.",
-            }),
-          ],
-        },
-        { type: "embed" },
-      ],
+      of: richContent,
     }),
   ],
   preview: {

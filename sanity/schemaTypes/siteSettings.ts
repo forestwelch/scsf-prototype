@@ -1,3 +1,4 @@
+import {field, required} from './fields'
 import {createElement} from "react";
 import { defineField, defineType } from "sanity";
 
@@ -21,6 +22,11 @@ const customPage = {label: "Club Bylaws", href: "/club-bylaws"};
 const missingPage = {label: "Missing page preview", href: "/preview/page-not-found"};
 const collapsed = {collapsible: true, collapsed: false};
 
+const settingsGroups: Record<string, string> = {
+  header: 'links', footer: 'links', registrations: 'links',
+  pageTemplates: 'labels', notFound: 'labels', analytics: 'tracking',
+};
+
 export default defineType({
   name: "siteSettings",
   title: "Site Settings",
@@ -28,6 +34,12 @@ export default defineType({
   // Singleton — only one document of this type should exist
   // @ts-expect-error — __experimental_actions is valid Sanity API but not in current TS types
   __experimental_actions: ["update", "publish"],
+  groups: [
+    {name: 'club', title: 'Club details', default: true},
+    {name: 'links', title: 'Header, footer and links'},
+    {name: 'labels', title: 'Shared page labels'},
+    {name: 'tracking', title: 'Analytics'},
+  ],
   fieldsets: [
     {name: "organization", title: "Club contact and mailing address"},
     {name: "social", title: "Social links"},
@@ -41,16 +53,16 @@ export default defineType({
   ],
   fields: [
     // --- Org identity ---
-    defineField({ name: "orgName", title: "Organization Name", type: "string", fieldset: "organization", description: usedIn(footer, board) }),
+    field.string("orgName", "Organization Name", {fieldset: "organization", description: usedIn(footer, board)}),
 
     // --- Mailing address ---
-    defineField({ name: "poBox", title: "PO Box Line", type: "string", fieldset: "organization", description: usedIn(footer, board, contact) }),
-    defineField({ name: "mailingCityStateZip", title: "Mailing City, State ZIP", type: "string", fieldset: "organization", description: usedIn(footer, board, contact) }),
+    field.string("poBox", "PO Box Line", {fieldset: "organization", description: usedIn(footer, board, contact)}),
+    field.string("mailingCityStateZip", "Mailing City, State ZIP", {
+      fieldset: "organization",
+      description: usedIn(footer, board, contact),
+    }),
 
-    defineField({
-      name: "webmasterEmail",
-      title: "Website Contact Email",
-      type: "string",
+    field.string("webmasterEmail", "Website Contact Email", {
       fieldset: "organization",
       description: createElement("span", null,
         "Sole recipient for messages sent from the Contact form. ",
@@ -60,78 +72,83 @@ export default defineType({
     }),
 
     // --- Social ---
-    defineField({ name: "facebookUrl", title: "Facebook URL", type: "url", fieldset: "social", description: usedIn(footer, contact) }),
-    defineField({ name: "instagramUrl", title: "Instagram URL", type: "url", fieldset: "social", description: usedIn(footer, contact) }),
+    field.url("facebookUrl", "Facebook URL", {fieldset: "social", description: usedIn(footer, contact)}),
+    field.url("instagramUrl", "Instagram URL", {fieldset: "social", description: usedIn(footer, contact)}),
 
-    defineField({name: "facebookLabel", title: "Facebook link label", type: "string", fieldset: "social", description: usedIn(footer, contact)}),
-    defineField({name: "instagramLabel", title: "Instagram link label", type: "string", fieldset: "social", description: usedIn(footer, contact)}),
+    field.string("facebookLabel", "Facebook link label", {fieldset: "social", description: usedIn(footer, contact)}),
+    field.string("instagramLabel", "Instagram link label", {fieldset: "social", description: usedIn(footer, contact)}),
 
     // --- Home rink ---
-    defineField({ name: "venueName", title: "Venue Name", type: "string", fieldset: "rink", description: usedIn(footer, board, contact, iceTime) }),
-    defineField({ name: "venueStreet", title: "Venue Street Address", type: "string", fieldset: "rink", description: usedIn(footer, board, contact, iceTime) }),
-    defineField({ name: "venueCityStateZip", title: "Venue City, State ZIP", type: "string", fieldset: "rink", description: usedIn(footer, board, contact, iceTime) }),
-    defineField({ name: "venuePhone", title: "Venue Phone", type: "string", fieldset: "rink", description: usedIn(footer, board, contact, iceTime) }),
+    field.string("venueName", "Venue Name", {fieldset: "rink", description: usedIn(footer, board, contact, iceTime)}),
+    field.string("venueStreet", "Venue Street Address", {fieldset: "rink", description: usedIn(footer, board, contact, iceTime)}),
+    field.string("venueCityStateZip", "Venue City, State ZIP", {
+      fieldset: "rink",
+      description: usedIn(footer, board, contact, iceTime),
+    }),
+    field.string("venuePhone", "Venue Phone", {fieldset: "rink", description: usedIn(footer, board, contact, iceTime)}),
 
-    defineField({name: "entryEezeUrl", title: "EntryEeze URL", type: "url", fieldset: "registrations", description: usedIn(footer, competitions, registration)}),
-    defineField({name: "emsUrl", title: "EMS Registration URL", type: "url", fieldset: "registrations", description: usedIn(footer, registration)}),
+    field.url("entryEezeUrl", "EntryEeze URL", {fieldset: "registrations", description: usedIn(footer, competitions, registration)}),
+    field.url("emsUrl", "EMS Registration URL", {fieldset: "registrations", description: usedIn(footer, registration)}),
 
-    defineField({name: "headerLogo", title: "Club logo", type: "image", fieldset: "header", description: usedIn(header)}),
-    defineField({name: "headerLogoUrl", title: "Current logo address", hidden: ({document}) => Boolean((document?.headerLogo as {asset?: unknown} | undefined)?.asset), type: "url", fieldset: "header", description: usedIn(header), validation: (Rule) => Rule.uri({allowRelative: true, scheme: ["https", "http"]})}),
-    defineField({name: "headerLogoAlt", title: "Logo description for screen readers", type: "string", fieldset: "header"}),
-    defineField({name: "headerTitle", title: "Club name, first line", type: "string", fieldset: "header"}),
-    defineField({name: "headerSubtitle", title: "Club name, second line", type: "string", fieldset: "header"}),
-    defineField({name: "footerContactHeading", title: "Contact heading", type: "string", fieldset: "footer", description: usedIn(footer)}),
-    defineField({name: "footerLinksHeading", title: "Quick links heading", type: "string", fieldset: "footer"}),
+    field.image("headerLogo", "Club logo", {fieldset: "header", description: usedIn(header)}),
+    field.url("headerLogoUrl", "Current logo address", {
+      hidden: ({document}) => Boolean((document?.headerLogo as {asset?: unknown} | undefined)?.asset),
+      fieldset: "header",
+      description: usedIn(header),
+      validation: (Rule) => Rule.uri({allowRelative: true, scheme: ["https", "http"]}),
+    }),
+    field.string("headerLogoAlt", "Logo description for screen readers", {fieldset: "header"}),
+    field.string("headerTitle", "Club name, first line", {fieldset: "header"}),
+    field.string("headerSubtitle", "Club name, second line", {fieldset: "header"}),
+    field.string("footerContactHeading", "Contact heading", {fieldset: "footer", description: usedIn(footer)}),
+    field.string("footerLinksHeading", "Quick links heading", {fieldset: "footer"}),
     defineField({
       name: "footerLinks", title: "Quick links", type: "array", fieldset: "footer",
       of: [{type: "object", fields: [
-        defineField({name: "label", title: "Link text", type: "string", validation: (Rule) => Rule.required()}),
-        defineField({name: "href", title: "Link address", type: "url", validation: (Rule) => Rule.required().uri({allowRelative: true, scheme: ["http", "https"]})}),
+        field.string("label", "Link text", {validation: required}),
+        field.url("href", "Link address", {validation: (Rule) => Rule.required().uri({allowRelative: true, scheme: ["http", "https"]})}),
       ], preview: {select: {title: "label", subtitle: "href"}}}],
     }),
-    defineField({name: "footerSocialHeading", title: "Social and registration heading", type: "string", fieldset: "footer"}),
-    defineField({name: "footerEntryEezeLabel", title: "EntryEeze link text", type: "string", fieldset: "footer"}),
-    defineField({name: "footerEmsLabel", title: "EMS link text", type: "string", fieldset: "footer"}),
-    defineField({name: "footerCopyrightText", title: "Copyright note", type: "string", fieldset: "footer"}),
-    defineField({name: "footerPhoneLabel", title: "Phone label", type: "string", fieldset: "footer"}),
-    defineField({name: "mobileMenuLabel", title: "Mobile menu accessibility label", type: "string", fieldset: "header"}),
-    defineField({name: "openPdfLabel", title: "PDF link text", type: "string", fieldset: "pageTemplates", description: usedIn(calendar)}),
-    defineField({name: "pdfTitle", title: "Default PDF title", type: "string", fieldset: "pageTemplates"}),
-    defineField({name: "embedTitle", title: "Default embed title", type: "string", fieldset: "pageTemplates", description: "Used when an embed has no title."}),
-    defineField({name: "customPageEmptyText", title: "Message on an empty custom page", type: "string", fieldset: "pageTemplates"}),
-    defineField({name: "customPageBackLabel", title: "Back link on custom pages", type: "string", fieldset: "pageTemplates", description: usedIn(customPage)}),
-    defineField({name: "customPageBackUrl", title: "Back link address on custom pages", type: "url", fieldset: "pageTemplates", validation: (Rule) => Rule.uri({allowRelative: true, scheme: ["http", "https"]})}),
-    defineField({name: "notFoundHeading", title: "Heading", type: "string", fieldset: "notFound", description: usedIn(missingPage)}),
-    defineField({name: "notFoundMessage", title: "Message", type: "text", fieldset: "notFound"}),
-    defineField({name: "notFoundHomeLabel", title: "Home link text", type: "string", fieldset: "notFound"}),
-    defineField({name: "notFoundHomeUrl", title: "Home link address", type: "url", fieldset: "notFound", validation: (Rule) => Rule.uri({allowRelative: true, scheme: ["http", "https"]})}),
-    defineField({name: "notFoundNewsLabel", title: "News link text", type: "string", fieldset: "notFound"}),
-    defineField({name: "notFoundNewsUrl", title: "News link address", type: "url", fieldset: "notFound", validation: (Rule) => Rule.uri({allowRelative: true, scheme: ["http", "https"]})}),
+    field.string("footerSocialHeading", "Social and registration heading", {fieldset: "footer"}),
+    field.string("footerEntryEezeLabel", "EntryEeze link text", {fieldset: "footer"}),
+    field.string("footerEmsLabel", "EMS link text", {fieldset: "footer"}),
+    field.string("footerCopyrightText", "Copyright note", {fieldset: "footer"}),
+    field.string("footerPhoneLabel", "Phone label", {fieldset: "footer"}),
+    field.string("mobileMenuLabel", "Mobile menu accessibility label", {fieldset: "header"}),
+    field.string("openPdfLabel", "PDF link text", {fieldset: "pageTemplates", description: usedIn(calendar)}),
+    field.string("pdfTitle", "Default PDF title", {fieldset: "pageTemplates"}),
+    field.string("embedTitle", "Default embed title", {fieldset: "pageTemplates", description: "Used when an embed has no title."}),
+    field.string("customPageEmptyText", "Message on an empty custom page", {fieldset: "pageTemplates"}),
+    field.string("customPageBackLabel", "Back link on custom pages", {fieldset: "pageTemplates", description: usedIn(customPage)}),
+    field.url("customPageBackUrl", "Back link address on custom pages", {
+      fieldset: "pageTemplates",
+      validation: (Rule) => Rule.uri({allowRelative: true, scheme: ["http", "https"]}),
+    }),
+    field.string("notFoundHeading", "Heading", {fieldset: "notFound", description: usedIn(missingPage)}),
+    field.text("notFoundMessage", "Message", {fieldset: "notFound"}),
+    field.string("notFoundHomeLabel", "Home link text", {fieldset: "notFound"}),
+    field.url("notFoundHomeUrl", "Home link address", {
+      fieldset: "notFound",
+      validation: (Rule) => Rule.uri({allowRelative: true, scheme: ["http", "https"]}),
+    }),
+    field.string("notFoundNewsLabel", "News link text", {fieldset: "notFound"}),
+    field.url("notFoundNewsUrl", "News link address", {
+      fieldset: "notFound",
+      validation: (Rule) => Rule.uri({allowRelative: true, scheme: ["http", "https"]}),
+    }),
     defineField({name: "notFoundLinks", title: "Other links", type: "array", fieldset: "notFound", of: [{type: "object", fields: [
-      defineField({name: "label", title: "Link text", type: "string", validation: (Rule) => Rule.required()}),
-      defineField({name: "href", title: "Link address", type: "url", validation: (Rule) => Rule.required().uri({allowRelative: true, scheme: ["http", "https"]})}),
+      field.string("label", "Link text", {validation: required}),
+      field.url("href", "Link address", {validation: (Rule) => Rule.required().uri({allowRelative: true, scheme: ["http", "https"]})}),
     ], preview: {select: {title: "label", subtitle: "href"}}}]}),
 
     // Hidden compatibility fields for documents created before page-specific editing.
-    defineField({
-      name: "membershipPageTitle",
-      title: "Page Heading",
-      type: "string",
-      hidden: true,
-      description: "Leave blank to use the current site copy.",
-    }),
-    defineField({
-      name: "membershipPageIntro",
-      title: "Intro below Membership heading",
-      type: "text",
+    field.string("membershipPageTitle", "Page Heading", {hidden: true, description: "Leave blank to use the current site copy."}),
+    field.text("membershipPageIntro", "Intro below Membership heading", {
       rows: 3,
       hidden: true,
       description: "Leave blank to use the current site copy.",
     }),
-    defineField({
-      name: "membershipRenewalTitle",
-      title: "Renewal Section Heading",
-      type: "string",
+    field.string("membershipRenewalTitle", "Renewal Section Heading", {
       hidden: true,
       description: "Leave blank to use the current site copy.",
     }),
@@ -151,38 +168,23 @@ export default defineType({
       of: [{type: "string"}],
       description: "One checklist item per line. Leave empty to use the current site copy.",
     }),
-    defineField({
-      name: "membershipCategoriesIntro",
-      title: "Membership Categories Intro",
-      type: "string",
+    field.string("membershipCategoriesIntro", "Membership Categories Intro", {
       hidden: true,
       description: "Leave blank to use the current site copy.",
     }),
-    defineField({
-      name: "membershipCategoriesTitle",
-      title: "Membership Categories Heading",
-      type: "string",
+    field.string("membershipCategoriesTitle", "Membership Categories Heading", {
       hidden: true,
       description: "Leave blank to use the current site copy.",
     }),
-    defineField({
-      name: "membershipTransferNotice",
-      title: "Transfer Fee Notice",
-      type: "string",
+    field.string("membershipTransferNotice", "Transfer Fee Notice", {
       hidden: true,
       description: "Leave blank to use the current site copy.",
     }),
-    defineField({
-      name: "membershipQuestionHeading",
-      title: "Questions Section Heading",
-      type: "string",
+    field.string("membershipQuestionHeading", "Questions Section Heading", {
       hidden: true,
       description: "Leave blank to use the current site copy.",
     }),
-    defineField({
-      name: "membershipQuestionText",
-      title: "Questions Section Text",
-      type: "string",
+    field.string("membershipQuestionText", "Questions Section Text", {
       hidden: true,
       description: "Leave blank to use the current site copy.",
     }),
@@ -194,21 +196,25 @@ export default defineType({
       of: [{
         type: "object",
         fields: [
-          defineField({name: "title", title: "Section Heading", type: "string", validation: (Rule) => Rule.required()}),
-          defineField({name: "text", title: "Section Text", type: "text", rows: 3}),
-          defineField({name: "linkLabel", title: "Link Label", type: "string"}),
-          defineField({name: "linkUrl", title: "Link URL", type: "string", description: 'Internal path such as "/volunteer-commitment" or a full URL.'}),
+          field.string("title", "Section Heading", {validation: required}),
+          field.text("text", "Section Text", {rows: 3}),
+          field.string("linkLabel", "Link Label"),
+          field.string("linkUrl", "Link URL", {description: 'Internal path such as "/volunteer-commitment" or a full URL.'}),
         ],
         preview: {select: {title: "title", subtitle: "linkLabel"}},
       }],
       description: "One item per card. Leave empty to use the current three cards.",
     }),
 
-    defineField({name: "eventsPageTitle", title: "Page Heading", type: "string", hidden: true,description: "Leave blank to use the current site copy."}),
-    defineField({name: "eventsPageIntro", title: "Intro Text", type: "text", rows: 3, hidden: true,description: "Leave blank to use the current site copy."}),
+    field.string("eventsPageTitle", "Page Heading", {hidden: true, description: "Leave blank to use the current site copy."}),
+    field.text("eventsPageIntro", "Intro Text", {rows: 3, hidden: true, description: "Leave blank to use the current site copy."}),
 
-    defineField({name: "announcementsPageTitle", title: "Page Heading", type: "string", hidden: true,description: "Leave blank to use the current site copy."}),
-    defineField({name: "announcementsPageIntro", title: "Intro Text", type: "text", rows: 3, hidden: true,description: "Leave blank to use the current site copy."}),
+    field.string("announcementsPageTitle", "Page Heading", {hidden: true, description: "Leave blank to use the current site copy."}),
+    field.text("announcementsPageIntro", "Intro Text", {
+      rows: 3,
+      hidden: true,
+      description: "Leave blank to use the current site copy.",
+    }),
     defineField({
       name: "testsPassedPhotos",
       title: "Photos above the test records",
@@ -218,26 +224,20 @@ export default defineType({
         type: "image",
         options: {hotspot: true},
         fields: [
-          defineField({name: "alt", title: "Alt text", type: "string", validation: (Rule) => Rule.required()}),
-          defineField({name: "caption", title: "Caption", type: "string"}),
+          field.string("alt", "Alt text", {validation: required}),
+          field.string("caption", "Caption"),
         ],
       }],
       description: "Upload or remove the photos shown between the page intro and the test filters.",
     }),
 
-    defineField({
-      name: "googleAnalyticsId",
-      title: "Google Analytics 4 Measurement ID",
-      type: "string",
+    field.string("googleAnalyticsId", "Google Analytics 4 Measurement ID", {
       fieldset: "analytics",
       description: "Optional. Format: G-XXXXXXXXXX. Leave blank until the club provides its GA4 ID.",
       validation: (Rule) => Rule.regex(/^G-[A-Z0-9]+$/).warning("Expected a Google Analytics 4 ID in the format G-XXXXXXXXXX."),
     }),
 
-    defineField({
-      name: 'googleTagManagerId',
-      title: 'Google Tag Manager container ID',
-      type: 'string',
+    field.string('googleTagManagerId', 'Google Tag Manager container ID', {
       fieldset: 'analytics',
       description: 'Enter the container ID, starting with GTM-. If set, this container manages analytics tags.',
       validation: (Rule) => Rule.regex(/^GTM-[A-Z0-9]+$/),
@@ -245,18 +245,12 @@ export default defineType({
 
     // These fields already contain the live Zeffy URLs in the production
     // singleton. Keep them in the schema so editors can update them in Studio.
-    defineField({
-      name: "zeffyDonateUrl",
+    field.url("zeffyDonateUrl", "Zeffy Donate Form Embed URL", {
       hidden: true,
-      title: "Zeffy Donate Form Embed URL",
-      type: "url",
       description: "The iframe src URL used by the Donate page.",
     }),
-    defineField({
-      name: "zeffyNewsletterUrl",
+    field.url("zeffyNewsletterUrl", "Zeffy Newsletter Signup Embed URL", {
       hidden: true,
-      title: "Zeffy Newsletter Signup Embed URL",
-      type: "url",
       description: "The iframe src URL used by the newsletter archive page.",
     }),
 
@@ -270,28 +264,19 @@ export default defineType({
         'Optional named embeds for code-defined site slots. The dedicated Zeffy fields above are the usual controls for the Donate and newsletter forms; only add a slot override if a developer asks. For a form inside regular page content, use an "Embed" block in that page instead.',
       of: [{ type: "embed" }],
     }),
-    defineField({
-      name: "mailchimpArchiveUrl",
+    field.url("mailchimpArchiveUrl", "Mailchimp Archive URL", {
       hidden: true,
-      title: "Mailchimp Archive URL",
-      type: "url",
       description: "Link to the full Mailchimp newsletter archive page",
     }),
-    defineField({
-      name: "currentNewsletterUrl",
+    field.url("currentNewsletterUrl", "Current Newsletter HTML URL", {
       hidden: true,
-      title: "Current Newsletter HTML URL",
-      type: "url",
       description: "Vercel Blob URL for the current issue HTML file",
     }),
-    defineField({
-      name: "currentNewsletterLabel",
-      hidden: true,
-      title: "Current Newsletter Issue Label",
-      type: "string",
-      description: 'e.g. "Spring 2026"',
-    }),
-  ],
+    field.string("currentNewsletterLabel", "Current Newsletter Issue Label", {hidden: true, description: 'e.g. "Spring 2026"'}),
+  ].map((entry) => ({
+    ...entry,
+    group: settingsGroups[entry.fieldset] ?? 'club',
+  })),
   preview: {
     prepare: () => ({ title: "Site Settings" }),
   },

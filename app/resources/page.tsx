@@ -1,7 +1,7 @@
+import ExternalResourceLink from '@/components/ExternalResourceLink';
 import OrderedPageSections from '@/components/OrderedPageSections';
 import {siteMetadata} from '@/lib/site-metadata';
 import {stegaClean} from 'next-sanity';
-import FeaturedPageImage from '@/components/FeaturedPageImage';
 import ContentCards from '@/components/ContentCards';
 import {legacyCardGroups} from '@/lib/content-cards';
 import {fieldMarker} from '@/sanity/lib/field-marker';
@@ -9,9 +9,9 @@ import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getAllCoaches, getSiteSettings, getSitePage } from '@/lib/sanity.queries';
-import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
+import SitePageFrame from '@/components/SitePageFrame';
 import Image from 'next/image';
-import { urlFor } from '@/lib/sanity.image';
+import { urlFor } from '@/sanity/lib/image';
 import Link from 'next/link';
 
 export const generateMetadata = siteMetadata('/resources', {
@@ -38,20 +38,8 @@ export default async function ResourcesPage() {
   const coachField = (id: string) => fieldMarker(preview, 'coach', id)?.('name');
   const support = pageCopy?.cardGroups?.support ?? legacyCardGroups('/resources', copy, pageCopy ?? {}).support ?? {};
 
-  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
-
   return (
-    <div className="min-h-screen bg-brand-off-white">
-      {/* Page Header */}
-      <div className="bg-brand-royal-blue text-white py-16">
-        <Container>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">{pageCopy?.title}</h1>
-          <p className="text-xl text-white/80 max-w-2xl">
-            {pageCopy?.description}
-          </p>
-        </Container>
-      </div>
-      <FeaturedPageImage route="/resources" />
+    <SitePageFrame route="/resources" page={pageCopy}>
 
       {/* Jump Nav */}
       <div className="bg-white border-b border-gray-200 sticky top-16 z-40">
@@ -88,64 +76,28 @@ export default async function ResourcesPage() {
             <h2 className="text-3xl font-bold text-brand-charcoal mb-6">{copy.competitionCompetitionResources}</h2>
             <div className="bg-white rounded-lg shadow-sm p-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div>
-                  <h3 className="text-xl font-semibold text-brand-charcoal mb-3">{copy.competitionRegistrationPlatforms}</h3>
-                  <ul className="space-y-3">
-                    <li>
-                      <a
-                        href={entryEezeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-brand-bridge-orange hover:underline font-medium"
-                      >{copy.competitionEntryeezePortal} <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
-                      </a>
-                      <p className="text-sm text-gray-600 mt-1">{copy.competitionRegisterForScsfHostedCompetitions}</p>
-                    </li>
-                    <li>
-                      <a
-                        href={emsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-brand-bridge-orange hover:underline font-medium"
-                      >{copy.competitionEmsUsFigureSkating} <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
-                      </a>
-                      <p className="text-sm text-gray-600 mt-1">{copy.competitionOfficialUsfsEventManagementSystem}</p>
-                    </li>
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="text-xl font-semibold text-brand-charcoal mb-3">{copy.competitionHelpfulLinks}</h3>
-                  <ul className="space-y-3">
-                    <li>
-                      <a
-                        href={copy.competitionUsFigureSkatingLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-brand-bridge-orange hover:underline font-medium"
-                      >{copy.competitionUsFigureSkating} <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
-                      </a>
-                      <p className="text-sm text-gray-600 mt-1">{copy.competitionRulesRegulationsAndResources}</p>
-                    </li>
-                    <li>
-                      <a
-                        href={copy.competitionSk8stuffLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-brand-bridge-orange hover:underline font-medium"
-                      >{copy.competitionSk8stuff} <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
-                      </a>
-                      <p className="text-sm text-gray-600 mt-1">{copy.competitionCompetitionSchedulesAndResults}</p>
-                    </li>
-                  </ul>
-                </div>
+                {[
+                  {title: copy.competitionRegistrationPlatforms, links: [
+                    [entryEezeUrl, copy.competitionEntryeezePortal, copy.competitionRegisterForScsfHostedCompetitions],
+                    [emsUrl, copy.competitionEmsUsFigureSkating, copy.competitionOfficialUsfsEventManagementSystem],
+                  ]},
+                  {title: copy.competitionHelpfulLinks, links: [
+                    [copy.competitionUsFigureSkatingLink, copy.competitionUsFigureSkating, copy.competitionRulesRegulationsAndResources],
+                    [copy.competitionSk8stuffLink, copy.competitionSk8stuff, copy.competitionCompetitionSchedulesAndResults],
+                  ]},
+                ].map(({title, links}, index) => (
+                  <div key={index}>
+                    <h3 className="text-xl font-semibold text-brand-charcoal mb-3">{title}</h3>
+                    <ul className="space-y-3">{links.map(([href, label, description], index) => (
+                      <li key={index}>
+                        <ExternalResourceLink href={href} className="flex items-center gap-2 text-brand-bridge-orange hover:underline font-medium">
+                          {label}
+                        </ExternalResourceLink>
+                        <p className="text-sm text-gray-600 mt-1">{description}</p>
+                      </li>
+                    ))}</ul>
+                  </div>
+                ))}
               </div>
             </div>
           </section>),
@@ -254,15 +206,9 @@ export default async function ResourcesPage() {
                       </a>
                     </p>
                   </address>
-                  <a
-                    href={`https://maps.google.com/?q=${encodeURIComponent(`${vStreet}, ${vCity}`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 mt-4 text-brand-bridge-orange hover:underline font-medium text-sm"
-                  >{copy.iceTimeGetDirections} <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                    </svg>
-                  </a>
+                  <ExternalResourceLink href={`https://maps.google.com/?q=${encodeURIComponent(`${vStreet}, ${vCity}`)}`} className="inline-flex items-center gap-2 mt-4 text-brand-bridge-orange hover:underline font-medium text-sm">
+                    {copy.iceTimeGetDirections}
+                  </ExternalResourceLink>
                 </div>
                 <div>
                   <h3 className="text-xl font-semibold text-brand-charcoal mb-3">{copy.iceTimeFreestyleIceSessions}</h3>
@@ -284,7 +230,6 @@ export default async function ResourcesPage() {
          }} />
 
       </Container>
-      <SitePageContent route="/resources" />
-    </div>
+    </SitePageFrame>
   );
 }

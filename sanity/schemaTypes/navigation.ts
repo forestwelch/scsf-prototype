@@ -1,4 +1,4 @@
-import {WebsiteDocumentInput} from '../components/WebsiteDocumentInput'
+import {field, required, websiteDocument} from './fields'
 import { defineField, defineType, defineArrayMember } from "sanity";
 import NavigationItemsInput from "../components/NavigationItemsInput";
 
@@ -9,27 +9,18 @@ import NavigationItemsInput from "../components/NavigationItemsInput";
 // hardcoded site sections that aren't Sanity pages (e.g. "/membership#join"),
 // or for links to other websites (e.g. "https://www.usfsaonline.org/").
 const linkFields = [
-  defineField({
-    name: "label",
-    title: "Label",
-    type: "string",
-    description: "The text shown in the menu.",
-    validation: (Rule) => Rule.required(),
-  }),
-  defineField({
-    name: "linkType",
-    title: "Link Type",
-    type: "string",
-    options: {
+  field.string("label", "Label", {description: "The text shown in the menu.", validation: required}),
+  field.string("linkType", "Link Type", {
+      options: {
       list: [
         { title: "Custom page", value: "page" },
         { title: "Custom Path / External URL", value: "custom" },
       ],
       layout: "radio",
     },
-    initialValue: "custom",
-    validation: (Rule) => Rule.required(),
-  }),
+      initialValue: "custom",
+      validation: required,
+    }),
   defineField({
     name: "page",
     title: "Page",
@@ -37,21 +28,12 @@ const linkFields = [
     to: [{ type: "page" }],
     hidden: ({ parent }) => parent?.linkType !== "page",
   }),
-  defineField({
-    name: "customPath",
-    title: "Custom Path or URL",
-    type: "string",
-    description:
+  field.string("customPath", "Custom Path or URL", {
+      description:
       'Internal path starting with "/" (e.g. "/membership#join") or a full external URL (e.g. "https://www.usfsaonline.org/").',
-    hidden: ({ parent }) => parent?.linkType !== "custom",
-  }),
-  defineField({
-    name: "openInNewTab",
-    title: "Open in New Tab",
-    type: "boolean",
-    initialValue: false,
-    description: "Turn this on for links to other websites.",
-  }),
+      hidden: ({ parent }) => parent?.linkType !== "custom",
+    }),
+  field.boolean("openInNewTab", "Open in New Tab", {initialValue: false, description: "Turn this on for links to other websites."}),
 ];
 
 const navChild = defineType({
@@ -81,10 +63,7 @@ const navItem = defineType({
       type: "array",
       of: [defineArrayMember({ type: "navChild" })],
     }),
-    defineField({
-      name: "highlightButton",
-      title: "Show as Highlighted Button",
-      type: "boolean",
+    field.boolean("highlightButton", "Show as Highlighted Button", {
       initialValue: false,
       description:
         'Turn this on to style this item as a solid button (used for "Donate") instead of a plain text link.',
@@ -105,8 +84,7 @@ const navItem = defineType({
 const navigation = defineType({
   name: "navigation",
   title: "Navigation",
-  type: "document",
-  components: {input: WebsiteDocumentInput},
+  ...websiteDocument,
   // Singleton — only one document of this type should exist
   // @ts-expect-error — __experimental_actions is valid Sanity API but not in current TS types
   __experimental_actions: ["update", "publish"],

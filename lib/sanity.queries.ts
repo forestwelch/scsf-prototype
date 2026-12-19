@@ -68,26 +68,6 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   return result ?? {};
 }
 
-/** Find a named embed from Site Settings by its "key" (e.g. "donate-form"). */
-export function findEmbed(settings: SiteSettings, key: string): SiteEmbed | undefined {
-  const configuredEmbed = settings.embeds?.find((e) => e.key === key);
-  if (configuredEmbed) return configuredEmbed;
-
-  // Preserve the existing Site Settings singleton fields while older data is
-  // still stored outside the generic embeds array.
-  const legacyEmbeds: Record<string, SiteEmbed | undefined> = {
-    'donate-form': settings.zeffyDonateUrl
-      ? {key: 'donate-form', label: 'Zeffy Donate Form', url: settings.zeffyDonateUrl}
-      : undefined,
-    'newsletter-signup': settings.zeffyNewsletterUrl
-      ? {key: 'newsletter-signup', label: 'Zeffy Newsletter Signup', url: settings.zeffyNewsletterUrl}
-      : undefined,
-  };
-  return legacyEmbeds[key];
-}
-
-// ─── Hero Slides ─────────────────────────────────────────────────────────────
-
 export interface HeroSlide {
   _id: string;
   headline: string;
@@ -280,209 +260,76 @@ export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQui
   donateFormUrl?: string;
 }
 
-/** Editable copy associated with a built-in route (page layout stays in the app). */
-export const getSitePage = cache(async function getSitePage(route: string, mode?: 'published'): Promise<SitePage | null> {
-  return websiteFetch<SitePage | null>(
-    `*[_type == "sitePage" && route == $route][0]{..., content[]{..., asset->{url}}, photos[]{_key, alt, caption, asset->{url}}}`,
+const withAssets = '[]{..., asset->{url}}';
+const pageIndexFields = '_id, title, slug';
+const announcementFields = `${pageIndexFields}, publishedAt, excerpt, mainImage, author`;
+const eventFields = `${pageIndexFields}, eventType, startDate, endDate, location, description${withAssets}, ticketLink`;
+const activeAnnouncements = '*[_type == "announcement" && archived != true]';
+const events = '*[_type == "event"] | order(startDate asc)';
+
+export const getSitePage = cache((route: string, mode?: 'published') =>
+  websiteFetch<SitePage | null>(
+    `*[_type == "sitePage" && route == $route][0]{..., content${withAssets}, photos[]{_key, alt, caption, asset->{url}}}`,
     {route}, mode,
-  );
-});
+  ),
+);
 
-// GROQ Queries
-
-/**
- * Get the 3 most recent announcements
- */
-export async function getLatestAnnouncements(): Promise<Announcement[]> {
-  return websiteFetch<Announcement[]>(
-    `*[_type == "announcement" && archived != true] | order(publishedAt desc)[0...3] {
-      _id,
-      title,
-      slug,
-      publishedAt,
-      excerpt,
-      mainImage,
-      author
-    }`
-  );
+export function getLatestAnnouncements() {
+  return websiteFetch<Announcement[]>(`${activeAnnouncements} | order(publishedAt desc)[0...3] {${announcementFields}}`);
 }
 
-/**
- * Get all announcements (for list page)
- */
-export async function getAllAnnouncements(mode?: 'published'): Promise<Announcement[]> {
-  return websiteFetch<Announcement[]>(
-    `*[_type == "announcement" && archived != true] | order(publishedAt desc) {
-      _id,
-      title,
-      slug,
-      publishedAt,
-      excerpt,
-      mainImage,
-      author
-    }`,
-    {}, mode,
-  );
+export function getAllAnnouncements(mode?: 'published') {
+  return websiteFetch<Announcement[]>(`${activeAnnouncements} | order(publishedAt desc) {${announcementFields}}`, {}, mode);
 }
 
-/**
- * Get a single announcement by slug
- */
-export async function getAnnouncementBySlug(slug: string, mode?: 'published'): Promise<Announcement | null> {
+export function getAnnouncementBySlug(slug: string, mode?: 'published') {
   return websiteFetch<Announcement | null>(
-    `*[_type == "announcement" && slug.current == $slug][0] {
-      _id,
-      title,
-      slug,
-      publishedAt,
-      excerpt,
-      content[]{..., asset->{url}},
-      mainImage,
-      author
-    }`,
-    { slug }, mode
+    `*[_type == "announcement" && slug.current == $slug][0] {${announcementFields}, content${withAssets}}`, {slug}, mode,
   );
 }
 
-export async function hasPublishedAnnouncement(slug: string): Promise<boolean> {
+export function hasPublishedAnnouncement(slug: string) {
   return websiteFetch<boolean>(
-    'defined(*[_type == "announcement" && slug.current == $slug && archived != true][0]._id)',
-    {slug},
-    'published',
+    'defined(*[_type == "announcement" && slug.current == $slug && archived != true][0]._id)', {slug}, 'published',
   );
 }
 
-/**
- * Get featured upcoming events
- */
-export async function getFeaturedEvents(): Promise<Event[]> {
-  const now = new Date().toISOString();
+export function getFeaturedEvents() {
   return websiteFetch<Event[]>(
-    `*[_type == "event" && isFeatured == true && startDate > $now] | order(startDate asc) {
-      _id,
-      title,
-      slug,
-      eventType,
-      startDate,
-      endDate,
-      location,
-      description[]{..., asset->{url}},
-      ticketLink,
-      mainImage
-    }`,
-    { now }
+    `*[_type == "event" && isFeatured == true && startDate > $now] | order(startDate asc) {${eventFields}, mainImage}`,
+    {now: new Date().toISOString()},
   );
 }
 
-/**
- * Get all events
- */
-export async function getAllEvents(mode?: 'published'): Promise<Event[]> {
-  return websiteFetch<Event[]>(
-    `*[_type == "event"] | order(startDate asc) {
-      _id,
-      title,
-      slug,
-      eventType,
-      startDate,
-      endDate,
-      location,
-      description[]{..., asset->{url}},
-      ticketLink,
-      isFeatured,
-      mainImage
-    }`,
-    {}, mode,
-  );
+export function getAllEvents(mode?: 'published') {
+  return websiteFetch<Event[]>(`${events} {${eventFields}, isFeatured, mainImage}`, {}, mode);
 }
 
-/**
- * Get a single event by slug
- */
-export async function getEventBySlug(slug: string, mode?: 'published'): Promise<Event | null> {
+export function getEventBySlug(slug: string, mode?: 'published') {
   return websiteFetch<Event | null>(
-    `*[_type == "event" && slug.current == $slug][0] {
-      _id,
-      title,
-      slug,
-      eventType,
-      startDate,
-      endDate,
-      location,
-      description[]{..., asset->{url}},
-      ticketLink,
-      isFeatured,
-      mainImage
-    }`,
-    { slug }, mode
+    `*[_type == "event" && slug.current == $slug][0] {${eventFields}, isFeatured, mainImage}`, {slug}, mode,
   );
 }
 
-/**
- * Get all coaches
- */
-export async function getAllCoaches(): Promise<Coach[]> {
+export function getAllCoaches() {
   return websiteFetch<Coach[]>(
-    `*[_type == "coach" && listed != false] | order(name asc) {
-      _id,
-      name,
-      photo,
-      bio,
-      rink,
-      psaRatings,
-      specialties,
-      email,
-      phone
-    }`
+    '*[_type == "coach" && listed != false] | order(name asc) {_id, name, photo, bio, rink, psaRatings, specialties, email, phone}',
   );
 }
 
-/**
- * Get all board members
- */
-export async function getAllBoardMembers(): Promise<BoardMember[]> {
-  return websiteFetch<BoardMember[]>(
-    `*[_type == "boardMember"] | order(order asc, name asc) {
-      _id,
-      name,
-      role,
-      photo,
-      bio,
-      order
-    }`
-  );
+export function getAllBoardMembers() {
+  return websiteFetch<BoardMember[]>('*[_type == "boardMember"] | order(order asc, name asc) {_id, name, role, photo, bio, order}');
 }
 
-/**
- * Get a page by slug
- */
-export async function getPageBySlug(slug: string, mode?: 'published'): Promise<Page | null> {
+export function getPageBySlug(slug: string, mode?: 'published') {
   return websiteFetch<Page | null>(
-    `*[_type == "page" && slug.current == $slug][0] {
-      _id,
-      title,
-      slug,
-      content[]{..., asset->{url}}
-    }`,
-    { slug }, mode
+    `*[_type == "page" && slug.current == $slug][0] {${pageIndexFields}, content${withAssets}}`, {slug}, mode,
   );
 }
 
-/**
- * Get all pages (for generateStaticParams)
- */
-export async function getAllPages(mode: 'published' = 'published'): Promise<Page[]> {
-  return websiteFetch<Page[]>(
-    `*[_type == "page" && defined(slug.current)] | order(title asc) {
-      _id,
-      title,
-      slug
-    }`,
-    {}, mode,
-  );
+export function getAllPages(mode: 'published' = 'published') {
+  return websiteFetch<Page[]>(`*[_type == "page" && defined(slug.current)] | order(title asc) {${pageIndexFields}}`, {}, mode);
 }
-
-// Tests Passed
 
 export interface TestPassed {
   _id: string;
@@ -493,23 +340,11 @@ export interface TestPassed {
   distinction?: 'none' | 'honors' | 'distinction';
 }
 
-/**
- * Get all tests passed records, ordered by date descending
- */
-export async function getAllTestsPassed(): Promise<TestPassed[]> {
+export function getAllTestsPassed() {
   return websiteFetch<TestPassed[]>(
-    `*[_type == "testPassed"] | order(passedDate desc) {
-      _id,
-      skaterName,
-      testType,
-      testLevel,
-      passedDate,
-      distinction
-    }`
+    '*[_type == "testPassed"] | order(passedDate desc) {_id, skaterName, testType, testLevel, passedDate, distinction}',
   );
 }
-
-// ─── Navigation (singleton) ───────────────────────────────────────────────────
 
 export async function getNavigation(): Promise<NavItem[]> {
   const result = await websiteFetch<{items?: NavItem[]} | null>(navigationQuery);

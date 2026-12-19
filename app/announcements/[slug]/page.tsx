@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import Container from '@/components/Container';
 import { getAnnouncementBySlug, getAllAnnouncements, getSitePage } from '@/lib/sanity.queries';
-import { urlFor } from '@/lib/sanity.image';
+import { urlFor } from '@/sanity/lib/image';
 import PortableText from '@/components/PortableText';
 
 interface PageProps {

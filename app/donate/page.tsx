@@ -1,11 +1,10 @@
 import {siteMetadata} from '@/lib/site-metadata';
-import FeaturedPageImage from '@/components/FeaturedPageImage';
 import {fieldMarker} from '@/sanity/lib/field-marker';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getSitePage } from '@/lib/sanity.queries';
-import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
+import SitePageFrame from '@/components/SitePageFrame';
 
 export const generateMetadata = siteMetadata('/donate', {
   title: 'Donate | Skating Club of San Francisco',
@@ -18,19 +17,8 @@ export default async function DonatePage() {
   const donateUrl = pageCopy?.donateFormUrl;
   const copy = getPageEditorialCopy('/donate', pageCopy?.editorialCopy);
 
-  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
-
   return (
-    <div className="min-h-screen bg-brand-off-white">
-      <div className="bg-brand-royal-blue text-white py-16">
-        <Container>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">{pageCopy?.title}</h1>
-          <p className="text-xl text-white/80 max-w-2xl">
-            {pageCopy?.description}
-          </p>
-        </Container>
-      </div>
-      <FeaturedPageImage route="/donate" />
+    <SitePageFrame route="/donate" page={pageCopy}>
 
       <Container className="py-10">
         <div className="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900 max-w-3xl">
@@ -48,7 +36,6 @@ export default async function DonatePage() {
           />
         </div>
       </Container>
-      <SitePageContent route="/donate" />
-    </div>
+    </SitePageFrame>
   );
 }

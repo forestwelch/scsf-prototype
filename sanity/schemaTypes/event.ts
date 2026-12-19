@@ -1,33 +1,15 @@
-import {WebsiteDocumentInput} from '../components/WebsiteDocumentInput'
+import {richContent, generatedSlug, field, required, websiteDocument} from './fields'
 import { defineField, defineType } from "sanity";
 import {websitePhoto} from './websitePhoto';
 
 export default defineType({
   name: "event",
   title: "Events",
-  type: "document",
-  components: {input: WebsiteDocumentInput},
+  ...websiteDocument,
   fields: [
-    defineField({
-      name: "title",
-      title: "Title",
-      type: "string",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "slug",
-      title: "Slug",
-      type: "slug",
-      options: {
-        source: "title",
-        maxLength: 96,
-      },
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "eventType",
-      title: "Event Type",
-      type: "string",
+    field.string("title", "Title", {validation: required}),
+    generatedSlug('title', required),
+    field.string("eventType", "Event Type", {
       options: {
         list: [
           { title: "Annual Gala", value: "gala" },
@@ -36,24 +18,11 @@ export default defineType({
           { title: "Other", value: "other" },
         ],
       },
-      validation: (Rule) => Rule.required(),
+      validation: required,
     }),
-    defineField({
-      name: "startDate",
-      title: "Start Date",
-      type: "datetime",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "endDate",
-      title: "End Date",
-      type: "datetime",
-    }),
-    defineField({
-      name: "location",
-      title: "Location",
-      type: "string",
-    }),
+    field.datetime("startDate", "Start Date", {validation: required}),
+    field.datetime("endDate", "End Date"),
+    field.string("location", "Location"),
     defineField({
       ...websitePhoto,
       name: "mainImage",
@@ -64,31 +33,11 @@ export default defineType({
       name: "description",
       title: "Description",
       type: "array",
-      description: 'Click "+" below the text to add a paragraph, heading, inline image, or embed. This text appears on the event detail page.',
-      of: [
-        { type: "block" },
-        {
-          type: "image",
-          options: { hotspot: true },
-          fields: [
-            defineField({ name: "alt", title: "Alt text", type: "string" }),
-            defineField({ name: "caption", title: "Caption (optional)", type: "string" }),
-          ],
-        },
-        { type: "embed" },
-      ],
+      description: 'Click "+" below the text to add a paragraph, heading, inline image, PDF, or embed. This text appears on the event detail page.',
+      of: richContent,
     }),
-    defineField({
-      name: "ticketLink",
-      title: "Ticket/Registration Link",
-      type: "url",
-    }),
-    defineField({
-      name: "isFeatured",
-      title: "Feature on Homepage",
-      type: "boolean",
-      initialValue: false,
-    }),
+    field.url("ticketLink", "Ticket/Registration Link"),
+    field.boolean("isFeatured", "Feature on Homepage", {initialValue: false}),
   ],
   preview: {
     select: {

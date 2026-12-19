@@ -1,5 +1,5 @@
-import {WebsiteDocumentInput} from '../components/WebsiteDocumentInput'
-import { defineField, defineType } from "sanity";
+import {field, required, websiteDocument} from './fields'
+import { defineType } from "sanity";
 
 const FAQ_CATEGORIES = [
   "Membership",
@@ -13,38 +13,17 @@ const FAQ_CATEGORIES = [
 export default defineType({
   name: "faq",
   title: "FAQs",
-  type: "document",
-  components: {input: WebsiteDocumentInput},
+  ...websiteDocument,
   fields: [
-    defineField({
-      name: "question",
-      title: "Question",
-      type: "string",
-      validation: (R) => R.required(),
-    }),
-    defineField({
-      name: "answer",
-      title: "Answer",
-      type: "text",
-      rows: 4,
-      validation: (R) => R.required(),
-    }),
-    defineField({
-      name: "category",
-      title: "Category",
-      type: "string",
+    field.string("question", "Question", {validation: required}),
+    field.text("answer", "Answer", {rows: 4, validation: required}),
+    field.string("category", "Category", {
       options: {
         list: FAQ_CATEGORIES.map((c) => ({ title: c, value: c })),
       },
-      validation: (R) => R.required(),
+      validation: required,
     }),
-    defineField({
-      name: "order",
-      title: "Order within category",
-      type: "number",
-      description: "Lower numbers appear first",
-      initialValue: 99,
-    }),
+    field.number("order", "Order within category", {description: "Lower numbers appear first", initialValue: 99}),
   ],
   orderings: [
     {

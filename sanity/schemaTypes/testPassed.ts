@@ -1,22 +1,13 @@
-import {WebsiteDocumentInput} from '../components/WebsiteDocumentInput'
-import { defineField, defineType } from "sanity";
+import {field, required, websiteDocument} from './fields'
+import { defineType } from "sanity";
 
 export default defineType({
   name: "testPassed",
   title: "Tests Passed",
-  type: "document",
-  components: {input: WebsiteDocumentInput},
+  ...websiteDocument,
   fields: [
-    defineField({
-      name: "skaterName",
-      title: "Skater Name",
-      type: "string",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "testType",
-      title: "Test Type",
-      type: "string",
+    field.string("skaterName", "Skater Name", {validation: required}),
+    field.string("testType", "Test Type", {
       options: {
         list: [
           { title: "Skating Skills", value: "moves" },
@@ -24,34 +15,20 @@ export default defineType({
           { title: "Dance", value: "dance" },
         ],
       },
-      validation: (Rule) => Rule.required(),
+      validation: required,
     }),
-    defineField({
-      name: "testLevel",
-      title: "Test Level",
-      type: "string",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "passedDate",
-      title: "Test Session (Month/Year)",
-      type: "string",
+    field.string("testLevel", "Test Level", {validation: required}),
+    field.string("passedDate", "Test Session (Month/Year)", {
       description: 'The month and year the test was passed — no day. Format: YYYY-MM, e.g. "2026-06".',
       validation: (Rule) =>
         Rule.required().regex(/^\d{4}-\d{2}$/, { name: "YYYY-MM" }),
     }),
-    defineField({
-      name: "uploadedAt",
-      title: "Uploaded",
-      type: "datetime",
+    field.datetime("uploadedAt", "Uploaded", {
       description: "When this record was imported/created. Autofilled — separate from the Test Session date above, which is the date the test was actually passed.",
       readOnly: true,
       initialValue: () => new Date().toISOString(),
     }),
-    defineField({
-      name: "distinction",
-      title: "Distinction",
-      type: "string",
+    field.string("distinction", "Distinction", {
       description:
         "Matches the club's test-passed table legend: * = With Honors, ** = With Distinction.",
       options: {
@@ -63,7 +40,7 @@ export default defineType({
         layout: "radio",
       },
       initialValue: "none",
-      validation: (Rule) => Rule.required(),
+      validation: required,
     }),
   ],
   orderings: [

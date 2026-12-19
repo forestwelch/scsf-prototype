@@ -207,3 +207,14 @@ describe('STUDIO-11 Image library as the single image tool', () => {
     expect(settings).toBeDefined()
   })
 })
+test('Studio exposes page collections and menu controls independent of the public menu', async () => {
+  const {pageCollections} = await import('../lib/website-collections')
+  const nodes = buildTree(null)
+  const collections = nodes.find((item) => item.id === 'collections')
+  const links = collect(collections?.child).map((item) => item.id)
+  for (const collection of new Set(Object.values(pageCollections).flat())) {
+    expect(links).toContain(collection)
+  }
+  expect(links).toContain('upload-spreadsheet')
+  expect(nodes.some(({id, title}) => id === 'navigation' && title === 'Website menu')).toBe(true)
+})

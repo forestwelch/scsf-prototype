@@ -7,8 +7,6 @@
  * old WordPress tables. Keep the two in sync if the club's naming
  * conventions change.
  */
-import * as XLSX from 'xlsx'
-
 export type TestType = 'moves' | 'freeskate' | 'dance'
 export type Distinction = 'none' | 'honors' | 'distinction'
 
@@ -76,7 +74,7 @@ function findColumn(header: string[], pattern: RegExp): number {
 }
 
 export async function parseWorkbookFile(file: File): Promise<ParseResult> {
-  const buffer = await file.arrayBuffer()
+  const [buffer, XLSX] = await Promise.all([file.arrayBuffer(), import('xlsx')])
   const workbook = XLSX.read(buffer, { type: 'array' })
   const sheetName = workbook.SheetNames[0]
   if (!sheetName) {

@@ -1,11 +1,10 @@
 import {hostedNewsletterUrl} from '@/lib/newsletter-issue';
 import {stegaClean} from 'next-sanity';
 import {siteMetadata} from '@/lib/site-metadata';
-import FeaturedPageImage from '@/components/FeaturedPageImage';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getSitePage } from '@/lib/sanity.queries';
-import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
+import SitePageFrame from '@/components/SitePageFrame';
 
 export const generateMetadata = siteMetadata('/the-inside-edge-newsletter-archive', {
   title: 'The Inside Edge Quarterly Newsletter | Skating Club of San Francisco',
@@ -25,19 +24,8 @@ export default async function NewsletterArchivePage() {
   const embedIssue = issueDisplay === 'embed' || (!issueDisplay && Boolean(hostedIssue));
   const copy = getPageEditorialCopy('/the-inside-edge-newsletter-archive', pageCopy?.editorialCopy);
 
-  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
-
   return (
-    <div className="min-h-screen bg-brand-off-white">
-      <div className="bg-brand-royal-blue text-white py-16">
-        <Container>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">{pageCopy?.title}</h1>
-          <p className="text-xl text-white/80 max-w-2xl">
-            {pageCopy?.description}
-          </p>
-        </Container>
-      </div>
-      <FeaturedPageImage route="/the-inside-edge-newsletter-archive" />
+    <SitePageFrame route="/the-inside-edge-newsletter-archive" page={pageCopy}>
 
       <Container className="py-10">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -89,7 +77,6 @@ export default async function NewsletterArchivePage() {
 
         </div>
       </Container>
-      <SitePageContent route="/the-inside-edge-newsletter-archive" />
-    </div>
+    </SitePageFrame>
   );
 }

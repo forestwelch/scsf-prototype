@@ -1,4 +1,5 @@
-import { defineField, defineType } from "sanity";
+import {field, required} from './fields'
+import { defineType } from "sanity";
 
 // A generic iframe embed block usable inside any portable-text content field
 // (Pages, Announcements, Events). This is what makes new embeds — a new
@@ -15,32 +16,20 @@ export default defineType({
   title: "Embed",
   type: "object",
   fields: [
-    defineField({
-      name: "label",
-      title: "Label (for your reference only, not shown on the page)",
-      type: "string",
+    field.string("label", "Label (for your reference only, not shown on the page)", {
       description: 'e.g. "Zeffy Gala Ticket Form" — helps you find this in the content list later. Not displayed publicly.',
-      validation: (Rule) => Rule.required(),
+      validation: required,
     }),
-    defineField({
-      name: "url",
-      title: "Embed URL",
-      type: "url",
+    field.url("url", "Embed URL", {
       description:
         "The iframe src URL from the embed code the other site (Zeffy, Google Forms, YouTube, etc.) gave you — not the whole <iframe> snippet, just the URL inside src=\"...\".",
-      validation: (Rule) => Rule.required(),
+      validation: required,
     }),
-    defineField({
-      name: "height",
-      title: "Height (pixels)",
-      type: "number",
+    field.number("height", "Height (pixels)", {
       initialValue: 800,
       description: "How tall the embed should display. Adjust if content is cut off or there's extra empty space.",
     }),
-    defineField({
-      name: "key",
-      title: "Site slot (advanced, usually leave blank)",
-      type: "string",
+    field.string("key", "Site slot (advanced, usually leave blank)", {
       description:
         'Only fill this in if a developer told you to — it plugs this embed into one specific fixed spot on the site (e.g. "donate-form" fills the donation form on the Donate page). Embeds you drop into regular page content don\'t need this.',
     }),

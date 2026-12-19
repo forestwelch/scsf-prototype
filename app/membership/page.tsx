@@ -4,8 +4,7 @@ import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import Link from 'next/link';
 import { getAllMembershipCategories, getSitePage } from '@/lib/sanity.queries';
-import SitePageHeader from '@/components/SitePageHeader';
-import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
+import SitePageFrame from '@/components/SitePageFrame';
 import MembershipCategories from './MembershipCategories';
 
 export const generateMetadata = siteMetadata('/membership', {
@@ -33,11 +32,8 @@ export default async function MembershipPage() {
   const newsletterArchiveUrl = pageCopy?.membershipNewsletterArchiveUrl;
   const questionButtonUrl = pageCopy?.membershipQuestionButtonUrl;
 
-  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
-
   return (
-    <div className="min-h-screen bg-brand-off-white">
-      <SitePageHeader route="/membership">
+    <SitePageFrame route="/membership" page={pageCopy} actions={<>
           <div className="flex flex-wrap items-center gap-4 mt-6">
             <a href={copy.categoriesButtonUrl}
               className="border-2 border-white/60 text-white max-w-full px-6 py-3 rounded-md font-semibold hover:bg-white/10 transition-colors">
@@ -48,7 +44,7 @@ export default async function MembershipPage() {
               {pageCopy?.membershipJoinButtonLabel}
             </a>
           </div>
-      </SitePageHeader>
+    </>}>
 
       <Container className="py-12 md:py-16 space-y-14">
 
@@ -123,7 +119,6 @@ export default async function MembershipPage() {
          }} />
 
       </Container>
-      <SitePageContent route="/membership" />
-    </div>
+    </SitePageFrame>
   );
 }

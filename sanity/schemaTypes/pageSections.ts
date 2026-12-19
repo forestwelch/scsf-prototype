@@ -1,3 +1,4 @@
+import {field, required} from './fields'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {aboutSections} from '@/lib/page-layout'
 
@@ -6,13 +7,7 @@ export const aboutSection = defineType({
   title: 'Existing About section',
   type: 'object',
   fields: [
-    defineField({
-      name: 'section',
-      title: 'Section',
-      type: 'string',
-      options: {list: [...aboutSections]},
-      validation: (rule) => rule.required(),
-    }),
+    field.string('section', 'Section', {options: {list: [...aboutSections]}, validation: required}),
   ],
   preview: {
     select: {section: 'section'},
@@ -25,7 +20,7 @@ export const pageTextSection = defineType({
   title: 'Text section',
   type: 'object',
   fields: [
-    defineField({name: 'heading', title: 'Heading', type: 'string'}),
+    field.string('heading', 'Heading'),
     defineField({
       name: 'body',
       title: 'Text',

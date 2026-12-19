@@ -3,8 +3,7 @@ import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getAllAnnouncements, getSitePage } from '@/lib/sanity.queries';
 import AnnouncementsList from './AnnouncementsList';
-import SitePageHeader from '@/components/SitePageHeader';
-import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
+import SitePageFrame from '@/components/SitePageFrame';
 
 export const generateMetadata = siteMetadata('/announcements', {
   title: 'Announcements | Skating Club of San Francisco',
@@ -18,15 +17,12 @@ export default async function AnnouncementsPage() {
 
   const copy = getPageEditorialCopy('/announcements', pageCopy?.editorialCopy);
 
-  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
-
   return (
-    <div className="min-h-screen bg-brand-off-white">
-      <SitePageHeader route="/announcements">
+    <SitePageFrame route="/announcements" page={pageCopy} actions={<>
           {announcements.length > 0 && (
             <p className="text-white text-sm mt-3">{announcements.length} {copy.postCountLabel}</p>
           )}
-      </SitePageHeader>
+    </>}>
 
       <Container className="py-12 md:py-16">
         <AnnouncementsList announcements={announcements} copy={copy} />
@@ -54,7 +50,6 @@ export default async function AnnouncementsPage() {
           </section>
         )}
       </Container>
-      <SitePageContent route="/announcements" />
-    </div>
+    </SitePageFrame>
   );
 }

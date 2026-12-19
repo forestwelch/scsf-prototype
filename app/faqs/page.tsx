@@ -1,11 +1,10 @@
 import {siteMetadata} from '@/lib/site-metadata';
-import FeaturedPageImage from '@/components/FeaturedPageImage';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getAllFaqs } from '@/lib/sanity.queries';
 import FAQList from './FAQList';
 import {getSitePage} from '@/lib/sanity.queries';
-import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
+import SitePageFrame from '@/components/SitePageFrame';
 
 export const generateMetadata = siteMetadata('/faqs', {
   title: 'Frequently Asked Questions | Skating Club of San Francisco',
@@ -17,19 +16,8 @@ export default async function FAQsPage() {
 
   const copy = getPageEditorialCopy('/faqs', pageCopy?.editorialCopy);
 
-  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
-
   return (
-    <div className="min-h-screen bg-brand-off-white">
-      <div className="bg-brand-royal-blue text-white py-16">
-        <Container>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">{pageCopy?.title}</h1>
-          <p className="text-xl text-white/80 max-w-2xl">
-            {pageCopy?.description}
-          </p>
-        </Container>
-      </div>
-      <FeaturedPageImage route="/faqs" />
+    <SitePageFrame route="/faqs" page={pageCopy}>
 
       <Container className="py-12 md:py-16 max-w-4xl">
         {faqs.length === 0 ? (
@@ -47,7 +35,6 @@ export default async function FAQsPage() {
           >{copy.contactTheClub} </a>
         </div>
       </Container>
-      <SitePageContent route="/faqs" />
-    </div>
+    </SitePageFrame>
   );
 }

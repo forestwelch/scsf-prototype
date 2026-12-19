@@ -1,10 +1,9 @@
 import {siteMetadata} from '@/lib/site-metadata';
-import FeaturedPageImage from '@/components/FeaturedPageImage';
 import {getCoachTableFields} from '@/lib/coach-table-fields';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getAllCoaches, getSitePage } from '@/lib/sanity.queries';
-import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
+import SitePageFrame from '@/components/SitePageFrame';
 import {fieldMarker} from '@/sanity/lib/field-marker';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
 
@@ -22,19 +21,8 @@ export default async function ScsfCoachesPage() {
 
   const copy = getPageEditorialCopy('/scsf-coaches', pageCopy?.editorialCopy);
 
-  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
-
   return (
-    <div className="min-h-screen bg-brand-off-white">
-      <div className="bg-brand-royal-blue text-white py-16">
-        <Container>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">{pageCopy?.title}</h1>
-          <p className="text-xl text-white/80 max-w-2xl">
-            {pageCopy?.description}
-          </p>
-        </Container>
-      </div>
-      <FeaturedPageImage route="/scsf-coaches" />
+    <SitePageFrame route="/scsf-coaches" page={pageCopy}>
 
       <Container className="py-12 md:py-16 space-y-12">
 
@@ -134,7 +122,6 @@ export default async function ScsfCoachesPage() {
         )}
 
       </Container>
-      <SitePageContent route="/scsf-coaches" />
-    </div>
+    </SitePageFrame>
   );
 }

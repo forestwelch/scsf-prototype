@@ -1,5 +1,4 @@
 import {siteMetadata} from '@/lib/site-metadata';
-import FeaturedPageImage from '@/components/FeaturedPageImage';
 import {Fragment} from 'react';
 import PagePhoto from '@/components/PagePhoto';
 import {PortableText} from '@portabletext/react';
@@ -11,7 +10,7 @@ import Container from '@/components/Container';
 import Link from 'next/link';
 import { getAllBoardMembers, getSiteSettings } from '@/lib/sanity.queries';
 import {getSitePage} from '@/lib/sanity.queries';
-import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
+import SitePageFrame from '@/components/SitePageFrame';
 
 export const generateMetadata = siteMetadata('/about', {
   title: 'About Us | Skating Club of San Francisco',
@@ -163,16 +162,8 @@ export default async function AboutPage() {
     ),
   };
 
-  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
-
   return (
-    <div className="min-h-screen bg-brand-off-white">
-      <div className="bg-brand-royal-blue text-white py-16">
-        <Container>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">{pageCopy?.title}</h1>
-          <p className="text-xl text-white/80 max-w-2xl">
-            {pageCopy?.description}
-          </p>
+    <SitePageFrame route="/about" page={pageCopy} actions={<>
           <nav className="flex flex-wrap gap-4 mt-6 text-sm">
             {layout.map((item) => {
               if (item._type !== 'aboutSection') return null;
@@ -185,9 +176,7 @@ export default async function AboutPage() {
               );
             })}
           </nav>
-        </Container>
-      </div>
-      <FeaturedPageImage route="/about" />
+    </>}>
 
       <Container className="py-12 md:py-16 space-y-16">
         {layout.map((section) => {
@@ -205,7 +194,6 @@ export default async function AboutPage() {
           );
         })}
       </Container>
-      <SitePageContent route="/about" />
-    </div>
+    </SitePageFrame>
   );
 }

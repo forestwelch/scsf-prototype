@@ -1,11 +1,10 @@
 import {siteMetadata} from '@/lib/site-metadata';
 import {stegaClean} from 'next-sanity';
-import FeaturedPageImage from '@/components/FeaturedPageImage';
 import {editorialFields, getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getSiteSettings, getSitePage } from '@/lib/sanity.queries';
 import ContactForm from './ContactForm';
-import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
+import SitePageFrame from '@/components/SitePageFrame';
 
 export const generateMetadata = siteMetadata('/contact', {
   title: 'Contact Us | Skating Club of San Francisco',
@@ -35,19 +34,8 @@ export default async function ContactPage() {
     copy.recipientHint = formFields.recipientHint.value;
   }
 
-  if (pageCopy?.useCustomContent && pageCopy.content?.length) return <CustomPageBody page={pageCopy} />;
-
   return (
-    <div className="min-h-screen bg-brand-off-white">
-      <div className="bg-brand-royal-blue text-white py-16">
-        <Container>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">{pageCopy?.title}</h1>
-          <p className="text-xl text-white/80 max-w-2xl">
-            {pageCopy?.description}
-          </p>
-        </Container>
-      </div>
-      <FeaturedPageImage route="/contact" />
+    <SitePageFrame route="/contact" page={pageCopy}>
 
       <Container className="py-12 md:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
@@ -111,7 +99,6 @@ export default async function ContactPage() {
           </div>
         </div>
       </Container>
-      <SitePageContent route="/contact" />
-    </div>
+    </SitePageFrame>
   );
 }
