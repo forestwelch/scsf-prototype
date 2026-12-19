@@ -55,9 +55,9 @@ export default function HeroCarousel({slides, page, preview}: HeroCarouselProps)
       className="bg-brand-royal-blue text-white"
       aria-label={stegaClean(page?.homeSlidesLabel ?? homePageDefaults.homeSlidesLabel)}
     >
-      <div className="relative isolate flex min-h-[31rem] items-end md:min-h-[40rem]">
+      <div className="skating-trace grid items-stretch md:grid-cols-2 border-b-2 border-brand-golden-yellow">
         {slide.imageUrl && (
-          <picture>
+          <picture className="relative block bg-black aspect-[16/9] md:aspect-auto md:min-h-[26rem] md:order-last">
             {mobileImage && (
               <source media="(max-width: 767px)" srcSet={mobileImage.srcSet ?? mobileImage.src} sizes={mobileImage.sizes} />
             )}
@@ -72,17 +72,14 @@ export default function HeroCarousel({slides, page, preview}: HeroCarouselProps)
               className="object-cover"
               loading="eager"
               fetchPriority={activeIndex === 0 ? 'high' : undefined}
-              sizes="100vw"
+              sizes="(min-width: 768px) 50vw, 100vw"
             />
           </picture>
         )}
-        {slide.imageUrl && (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-black/65 to-transparent to-90% md:bg-linear-to-tr" />
-        )}
 
-        <Container className="relative w-full py-10 md:py-16">
+        <Container className="relative w-full self-center py-7 md:py-12 lg:pl-[max(2rem,calc(50vw-38rem))]">
           <div aria-live="polite" aria-atomic="true">
-            <h1 className="max-w-3xl text-balance wrap-anywhere text-4xl font-bold md:text-5xl lg:text-6xl">
+            <h1 className="max-w-3xl text-balance wrap-anywhere text-[2.5rem] md:text-5xl lg:text-6xl xl:text-7xl">
               {slide.headline}
             </h1>
             {showCategory && <p className="mt-3 wrap-anywhere font-semibold">{slide.category}</p>}
@@ -90,11 +87,11 @@ export default function HeroCarousel({slides, page, preview}: HeroCarouselProps)
               <p className="mt-3 max-w-xl wrap-anywhere text-lg md:text-xl">{slide.subtitle}</p>
             )}
           </div>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap gap-3">
             {slide.ctaLabel && slide.ctaHref && (
               <Link
                 href={slide.ctaHref}
-                className="max-w-full rounded-md bg-brand-golden-yellow px-5 py-3 wrap-anywhere font-semibold text-brand-charcoal hover:bg-yellow-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="max-w-full rounded-md bg-brand-golden-yellow px-4 py-3 wrap-anywhere font-semibold text-brand-charcoal hover:bg-yellow-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 {slide.ctaLabel}
               </Link>
@@ -102,7 +99,7 @@ export default function HeroCarousel({slides, page, preview}: HeroCarouselProps)
             {page?.homeSlideFallbackUrl && page.homeSlideFallbackLabel && (
               <Link
                 href={page.homeSlideFallbackUrl}
-                className="max-w-full rounded-md border-2 border-white px-5 py-3 wrap-anywhere font-semibold hover:bg-white hover:text-brand-royal-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="max-w-full rounded-md border-2 border-white px-4 py-3 wrap-anywhere font-semibold hover:bg-white hover:text-brand-royal-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 {page.homeSlideFallbackLabel}
               </Link>
@@ -123,7 +120,7 @@ export default function HeroCarousel({slides, page, preview}: HeroCarouselProps)
       </div>
 
       {slides.length > 1 && (
-        <div className="flex items-center justify-center px-4 py-2">
+        <div className="flex items-center justify-center px-4 py-1">
           <button
             type="button"
             onClick={() => selectAdjacentSlide(-1)}

@@ -32,8 +32,8 @@ export const structure: StructureResolver = (S, {documentStore}) => {
   const navigation = (title: string) => S.listItem().id('navigation').title(title).child(menuDocument)
   const group = (id: string, title: string, items: ListItemBuilder[]) =>
     S.listItem().id(id).title(title).child(S.list().title(title).items(items))
-  const settings = S.document().schemaType('siteSettings').documentId('siteSettings').title('Contact, social links & analytics')
-  const contact = S.listItem().id('siteSettings').title('Contact, social links & analytics').child(
+  const settings = S.document().schemaType('siteSettings').documentId('siteSettings').title('Header, footer, contact, social links & analytics')
+  const contact = S.listItem().id('siteSettings').title('Header, footer, contact, social links & analytics').child(
     settings,
   )
   const contactRecipient = contact.title('Contact form recipient & social links')
@@ -180,11 +180,14 @@ export const structure: StructureResolver = (S, {documentStore}) => {
       S.listItem().id('home').title('Home').child(S.list().title('Home').items([
         builtInEditor(home, 'Homepage text & links'),
         ...pageTools['/'],
+        builtInEditor(home, 'Button on every slide', home.id, 'homeSlideFallbackLabel'),
         S.listItem().id('home-news').title('Latest News').child(S.list().title('Latest News').items([
           builtInEditor(home, 'Section heading, link & empty text', home.id, 'homeNewsHeading'),
           collection('announcement', 'News posts'),
         ])),
         collection('event', 'Event listings'),
+        builtInEditor(home, 'Upcoming Events heading', home.id, 'homeEventsHeading'),
+        builtInEditor(home, 'Quick Links', home.id, 'homeQuickLinks'),
       ])),
       ...menuSections,
       S.divider(),

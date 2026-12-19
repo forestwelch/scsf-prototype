@@ -29,9 +29,9 @@ export default async function ProgramsPage() {
     <SitePageFrame route="/programs" page={pageCopy}>
 
       {/* Jump Nav */}
-      <div className="bg-white border-b border-gray-200 sticky top-16 z-40">
+      <div className="bg-white border-b border-gray-200 lg:sticky top-16 z-40">
         <Container>
-          <nav className="flex gap-6 overflow-x-auto py-3 text-sm font-medium">
+          <nav className="flex flex-wrap gap-x-5 py-1 text-sm font-medium">
             {[
               { label: copy.teamsShortcut, href: copy.teamsShortcutUrl },
               { label: copy.testsShortcut, href: copy.testsShortcutUrl },
@@ -40,7 +40,7 @@ export default async function ProgramsPage() {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-brand-royal-blue hover:text-brand-bridge-orange transition-colors whitespace-nowrap"
+                className="inline-flex items-center min-h-11 text-brand-royal-blue hover:text-brand-bridge-orange transition-colors"
               >
                 {link.label}
               </a>

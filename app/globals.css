@@ -2,7 +2,7 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #2C3E50;
+  --foreground: #152C49;
 }
 
 @theme inline {
@@ -14,10 +14,10 @@
   /* Brand Colors */
   --color-brand-sky-blue: #4BA3C3;
   --color-brand-golden-yellow: #F4B41A;
-  --color-brand-bridge-orange: #C1502E;
-  --color-brand-royal-blue: #1450A3;
-  --color-brand-off-white: #F8F9FA;
-  --color-brand-charcoal: #2C3E50;
+  --color-brand-bridge-orange: #A63C20;
+  --color-brand-royal-blue: #123E83;
+  --color-brand-off-white: #F2F7FC;
+  --color-brand-charcoal: #152C49;
 }
 
 html {
@@ -81,6 +81,54 @@ body:has(.sanity-studio-shell) {
 }
 
 .editable-rich-text blockquote {
-  border-inline-start: 1px solid currentColor;
+  border-inline-start: 1px solid var(--color-brand-bridge-orange);
   padding-inline-start: 0.75em;
+}
+
+.club-site main :is(h1, h2) {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.club-site :focus-visible {
+  outline: 2px solid var(--color-brand-royal-blue);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+}
+
+.club-site main p {
+  line-height: 1.6;
+}
+
+.club-site main :is(input, textarea, select) {
+  font-size: max(1rem, 16px);
+}
+
+.skating-trace {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.skating-trace::before,
+.skating-trace::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 43rem;
+  height: 16rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 50%;
+  right: -12rem;
+  bottom: -6rem;
+  transform: rotate(-24deg);
+}
+
+.skating-trace::after {
+  right: -11rem;
+  bottom: -5.75rem;
+  transform: rotate(-29deg);
 }

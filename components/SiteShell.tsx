@@ -18,7 +18,7 @@ export default function SiteShell({children, header, footer, editing}: {
   }
 
   return (
-    <div className="flex min-h-screen flex-col wrap-anywhere">
+    <div className="club-site flex min-h-screen flex-col wrap-anywhere">
       {header}
       <main className="flex-grow">{children}</main>
       {footer}

@@ -3,19 +3,19 @@ name: Skating Club of San Francisco
 description: Public club website and its shared visual system.
 colors:
   background: "#ffffff"
-  foreground: "#2C3E50"
+  foreground: "#152C49"
   brand-sky-blue: "#4BA3C3"
   brand-golden-yellow: "#F4B41A"
-  brand-bridge-orange: "#C1502E"
-  brand-royal-blue: "#1450A3"
-  brand-off-white: "#F8F9FA"
-  brand-charcoal: "#2C3E50"
+  brand-bridge-orange: "#A63C20"
+  brand-royal-blue: "#123E83"
+  brand-off-white: "#F2F7FC"
+  brand-charcoal: "#152C49"
 typography:
   body:
     fontFamily: "Geist, system-ui, -apple-system, sans-serif"
   display:
-    fontFamily: "Geist, system-ui, -apple-system, sans-serif"
-    fontWeight: 700
+    fontFamily: "Georgia, Times New Roman, serif"
+    fontWeight: 500
 ---
 
 # Design system
@@ -30,7 +30,7 @@ Use the named Tailwind tokens in [app/globals.css](app/globals.css). Royal blue 
 
 ## Typography
 
-[app/layout.tsx](app/layout.tsx) loads Geist Sans. Keep the bold heading hierarchy in the homepage and [SitePageHeader](components/SitePageHeader.tsx). Keep supporting copy short enough to scan on a phone.
+[app/layout.tsx](app/layout.tsx) loads Geist Sans. Use Georgia for public page and section headings. Keep navigation, dates and controls in Geist Sans. Keep supporting copy short enough to scan on a phone.
 
 ## Layout
 
@@ -38,7 +38,7 @@ Reuse [Container](components/Container.tsx) for the `max-w-7xl` content width an
 
 ## Components
 
-Reuse the public header and footer, the page header, the homepage carousel, and the existing Sanity-backed card patterns. Use the carousel's image overlay where needed for text legibility. The current site uses Tailwind 4 and local components. There is no `components.json` or configured shadcn theme in this checkout. Treat a future shadcn setup as a shared architecture decision.
+Reuse the public header and footer, the page header, the homepage carousel, and the existing Sanity-backed card patterns. Give each slide a solid blue text panel beside its photograph. Stack the photo above the text on phones. Keep the paired skate tracings behind the title and reserve gold for the action and the line above the controls. The current site uses Tailwind 4 and local components. There is no `components.json` or configured shadcn theme in this checkout. Treat a future shadcn setup as a shared architecture decision.
 
 ## Do's and Don'ts
 

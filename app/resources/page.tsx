@@ -42,7 +42,7 @@ export default async function ResourcesPage() {
     <SitePageFrame route="/resources" page={pageCopy}>
 
       {/* Jump Nav */}
-      <div className="bg-white border-b border-gray-200 sticky top-16 z-40">
+      <div className="bg-white border-b border-gray-200 lg:sticky top-16 z-40">
         <Container>
           <nav aria-label="Resource sections" className="flex flex-wrap gap-x-6 gap-y-1 py-2 text-sm font-medium">
             {[

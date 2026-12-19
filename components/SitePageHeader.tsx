@@ -12,11 +12,11 @@ export default async function SitePageHeader({
   const page = await getSitePage(route)
   return (
     <>
-      <div className="bg-brand-royal-blue text-white py-16">
+      <div className="skating-trace bg-brand-royal-blue text-white py-9 md:py-14">
         <Container>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">{page?.title}</h1>
+          <h1 className="text-4xl md:text-6xl mb-4">{page?.title}</h1>
           {(page?.description) && (
-            <p className="text-xl text-white/80 max-w-2xl">{page?.description}</p>
+            <p className="text-lg md:text-xl text-white/95 max-w-2xl leading-relaxed">{page?.description}</p>
           )}
           {children}
         </Container>

@@ -181,12 +181,14 @@ export default defineType({
           })
         })),
     }),
-    field.string('homeSlideFallbackLabel', 'Default slide button text', {
+    field.string('homeSlideFallbackLabel', 'Shared button text', {
       fieldset: 'homeSlides',
+      description: 'Label for the button that appears on every slide beside any slide-specific button.',
       hidden: ({document}) => document?.route !== '/',
     }),
-    field.url('homeSlideFallbackUrl', 'Default slide button address', {
+    field.url('homeSlideFallbackUrl', 'Shared button address', {
       fieldset: 'homeSlides',
+      description: 'Address for the button that appears on every slide beside any slide-specific button.',
       hidden: ({document}) => document?.route !== '/',
       validation: (Rule) => Rule.uri({allowRelative: true, scheme: ['http', 'https']}),
     }),

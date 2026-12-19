@@ -19,10 +19,10 @@ export default async function Header() {
   return (
     <header id="website-menu" className="sticky top-0 z-50 bg-brand-royal-blue text-white shadow-md">
       <Container>
-        <div className="flex items-center justify-between h-16">
+        <div className="@container flex items-center justify-between min-h-16 gap-2">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 shrink-0">
-            <div className="relative w-10 h-10 flex items-center justify-center" data-sanity={settingsField?.('headerLogo')}>
+          <Link href="/" className="flex items-center gap-2 min-w-0">
+            <div className="relative shrink-0 w-10 h-10 flex items-center justify-center" data-sanity={settingsField?.('headerLogo')}>
               {logoUrl && <Image
                 src={logoUrl}
                 unoptimized
@@ -32,7 +32,7 @@ export default async function Header() {
                 className="object-contain"
               />}
             </div>
-            <span className="font-bold text-lg hidden sm:block leading-tight">
+            <span className="hidden @min-[18rem]:block font-semibold text-sm sm:text-base xl:text-lg leading-tight">
               {settings.headerTitle}<br />
               <span className="text-white">{settings.headerSubtitle}</span>
             </span>

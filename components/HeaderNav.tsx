@@ -34,7 +34,7 @@ export default function HeaderNav({ items, mobileMenuLabel }: { items: NavItem[]
         target={external ? '_blank' : undefined}
         rel={external ? 'noopener noreferrer' : undefined}
         onClick={onClick}
-        className="flex items-center justify-between px-4 py-2 text-sm hover:bg-brand-off-white hover:text-brand-royal-blue transition-colors"
+        className="flex items-center justify-between px-[12px] py-2 min-h-11 text-base hover:bg-brand-off-white hover:text-brand-royal-blue transition-colors"
       >
         {child.label}
         {external && (
@@ -108,17 +108,18 @@ export default function HeaderNav({ items, mobileMenuLabel }: { items: NavItem[]
       </nav>
 
       {/* Mobile: Hamburger */}
-      <div className="lg:hidden flex items-center gap-2">
+      <div className="lg:hidden flex min-w-0 items-center gap-2">
         <button
           ref={menuButton}
           type="button"
           onClick={() => mobileMenuOpen ? closeMenu() : setMobileMenuOpen(true)}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation"
-          className="p-2 rounded-md hover:bg-white/10 transition-colors"
+          className="min-h-11 flex items-center gap-2 px-2 text-sm font-semibold rounded-md border border-white/50 hover:bg-white/10"
           aria-label={stegaClean(mobileMenuLabel) || 'Toggle menu'}
         >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <span>{mobileMenuLabel}</span>
+          <svg aria-hidden="true" className="size-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             {mobileMenuOpen ? (
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             ) : (
@@ -132,7 +133,7 @@ export default function HeaderNav({ items, mobileMenuLabel }: { items: NavItem[]
         id="mobile-navigation"
         aria-label="Mobile navigation"
         hidden={!mobileMenuOpen}
-        className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-white/20 bg-brand-royal-blue px-4 py-3 shadow-lg lg:hidden"
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain border-t border-white/20 bg-brand-royal-blue px-[10px] py-3 shadow-lg lg:hidden"
       >
         {mobileMenuOpen && items.map((item) => {
           const href = resolveNavHref(item);
@@ -141,7 +142,7 @@ export default function HeaderNav({ items, mobileMenuLabel }: { items: NavItem[]
 
           return (
             <div key={item._key}>
-              <div className="flex items-stretch">
+              <div className="flex items-stretch border-b border-white/20">
                 <Link
                   href={href}
                   target={item.openInNewTab ? '_blank' : undefined}
@@ -149,7 +150,7 @@ export default function HeaderNav({ items, mobileMenuLabel }: { items: NavItem[]
                   onClick={closeMenu}
                   className={item.highlightButton
                     ? 'mt-2 min-w-0 flex-1 rounded-md bg-brand-golden-yellow px-4 py-3 text-center text-sm font-semibold text-brand-charcoal'
-                    : 'min-w-0 flex-1 rounded-md px-4 py-3 text-sm font-medium hover:bg-white/10'}
+                    : 'min-w-0 flex-1 rounded-md px-[10px] py-3 text-base font-medium hover:bg-white/10'}
                 >
                   {item.label}
                 </Link>
@@ -160,7 +161,7 @@ export default function HeaderNav({ items, mobileMenuLabel }: { items: NavItem[]
                     aria-expanded={expanded}
                     aria-controls={submenuId}
                     onClick={() => toggleDropdown(item._key)}
-                    className="flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-white/10"
+                    className="flex size-[48px] shrink-0 items-center justify-center rounded-md hover:bg-white/10"
                   >
                     <svg aria-hidden="true" className={`size-4 ${expanded ? 'rotate-180' : ''}`}
                       fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -170,7 +171,7 @@ export default function HeaderNav({ items, mobileMenuLabel }: { items: NavItem[]
                 )}
               </div>
               {!!item.children?.length && (
-                <div id={submenuId} className="pb-1 pl-4" hidden={!expanded}>
+                <div id={submenuId} className="pb-1 pl-[12px]" hidden={!expanded}>
                   {item.children.map((child) => renderChildLink(child, closeMenu))}
                 </div>
               )}

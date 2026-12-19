@@ -37,7 +37,7 @@ export default async function Home() {
     return {
       ...slide,
       imageUrl: image.width(1920).height(1000).url(),
-      mobileImageUrl: image.width(900).height(1200).url(),
+      mobileImageUrl: image.width(1200).height(675).url(),
     };
   });
   const newsCopy = getPageEditorialCopy('/announcements', newsPage?.editorialCopy);
@@ -56,7 +56,7 @@ export default async function Home() {
       <SitePageContent route="/" />
 
       <OrderedPageSections order={page?.homeSectionOrder} sections={{
-        "news": (<section className="py-16 md:py-24 bg-brand-off-white">
+        "news": (<section className="py-9 md:py-12 bg-brand-off-white">
           <Container>
             <div className="flex items-center justify-between mb-8">
               <h2 data-sanity={pageField?.('homeNewsHeading')}
@@ -72,7 +72,7 @@ export default async function Home() {
               </Link>
             </div>
             {announcements.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-6">
                 {announcements.map((announcement) => (
                   <AnnouncementCard key={announcement._id} announcement={announcement} linkText={newsCopy.readMore} />
                 ))}
@@ -86,13 +86,13 @@ export default async function Home() {
           </Container>
         </section>),
         "events": (events.length > 0 && (
-          <section className="py-16 md:py-24 bg-white">
+          <section className="py-9 md:py-12 bg-white">
             <Container>
               <h2 data-sanity={pageField?.('homeEventsHeading')}
                 className="text-3xl md:text-4xl font-bold text-brand-charcoal mb-8">
                 {page?.homeEventsHeading}
               </h2>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))] gap-8">
                 {events.slice(0, 2).map((event) => (
                   <EventCard key={event._id} event={event} copy={eventCopy} />
                 ))}
@@ -100,27 +100,27 @@ export default async function Home() {
             </Container>
           </section>
         )),
-        "quickLinks": (<section className="py-16 md:py-24 bg-brand-sky-blue/10">
+        "quickLinks": (<section className="py-9 md:py-12 bg-brand-sky-blue/10">
           <Container>
             <h2 data-sanity={pageField?.('homeQuickLinksHeading')}
-              className="text-3xl md:text-4xl font-bold text-brand-charcoal mb-8 text-center">
+              className="text-3xl md:text-4xl font-bold text-brand-charcoal mb-6">
               {page?.homeQuickLinksHeading}
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6">
               {quickLinks.map((link) => {
                 const stock = Object.hasOwn(quickLinkIcons, link._key) ? quickLinkIcons[link._key] : undefined;
                 const src = link.image?.asset ? urlFor(link.image).width(128).height(128).fit('max').url() : stock?.url;
                 return (
                   <Link key={link._key} href={link.href}
-                    className="group rounded-lg bg-white p-6 text-center shadow-sm transition-shadow hover:shadow-md">
-                    {src && <div aria-hidden="true" className={`mx-auto mb-4 flex size-16 items-center justify-center rounded-full transition-transform group-hover:scale-110 ${stock?.blue ? 'bg-brand-sky-blue' : 'bg-brand-golden-yellow'}`}>
+                    className="group grid grid-cols-[auto_1fr] items-center gap-x-3 border-t border-brand-royal-blue/25 py-4 hover:bg-white/60">
+                    {src && <div aria-hidden="true" className="row-span-2">
                       <Image src={src} alt="" width={32} height={32} className="object-contain"
                         data-sanity={quickLinkField?.([{_key: link._key}, link.image?.asset ? 'image' : 'label'])} />
                     </div>}
                     <h3 data-sanity={quickLinkField?.([{_key: link._key}, 'label'])}
-                      className="mb-2 font-semibold text-brand-charcoal">{link.label}</h3>
+                      className="col-start-2 font-semibold text-brand-royal-blue group-hover:underline">{link.label}</h3>
                     <p data-sanity={quickLinkField?.([{_key: link._key}, 'description'])}
-                      className="text-sm text-gray-600">{link.description}</p>
+                      className="col-start-2 text-gray-700">{link.description}</p>
                   </Link>
                 );
               })}

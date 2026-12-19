@@ -135,6 +135,13 @@ describe('STUDIO-03 Studio tree grouping', () => {
     const titles = collect(fallback?.child).map((n) => n.title)
     for (const page of builtInPages) expect(titles).toContain(page.title)
   })
+
+  test('exposes the shared slide button editors as field panes under Home', () => {
+    const nodes = buildTree(aboutMenu)
+    expect(nodes.some(({id}) => id === 'site-page-home-field-homeSlideFallbackLabel')).toBe(true)
+    expect(nodes.some(({id}) => id === 'site-page-home-field-homeEventsHeading')).toBe(true)
+    expect(nodes.some(({id}) => id === 'site-page-home-field-homeQuickLinks')).toBe(true)
+  })
 })
 
 describe('STUDIO-04 Tests group dedup', () => {

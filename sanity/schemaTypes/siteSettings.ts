@@ -114,7 +114,7 @@ export default defineType({
     field.string("footerEmsLabel", "EMS link text", {fieldset: "footer"}),
     field.string("footerCopyrightText", "Copyright note", {fieldset: "footer"}),
     field.string("footerPhoneLabel", "Phone label", {fieldset: "footer"}),
-    field.string("mobileMenuLabel", "Mobile menu accessibility label", {fieldset: "header"}),
+    field.string("mobileMenuLabel", "Mobile menu button text", {fieldset: "header", description: "Appears beside the menu icon on phones. Use a short label such as Menu."}),
     field.string("openPdfLabel", "PDF link text", {fieldset: "pageTemplates", description: usedIn(calendar)}),
     field.string("pdfTitle", "Default PDF title", {fieldset: "pageTemplates"}),
     field.string("embedTitle", "Default embed title", {fieldset: "pageTemplates", description: "Used when an embed has no title."}),
