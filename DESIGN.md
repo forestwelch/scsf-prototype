@@ -14,7 +14,7 @@ typography:
   body:
     fontFamily: "Geist, system-ui, -apple-system, sans-serif"
   display:
-    fontFamily: "Georgia, Times New Roman, serif"
+    fontFamily: "Newsreader, Georgia, serif"
     fontWeight: 500
 ---
 
@@ -30,7 +30,7 @@ Use the named Tailwind tokens in [app/globals.css](app/globals.css). Royal blue 
 
 ## Typography
 
-[app/layout.tsx](app/layout.tsx) loads Geist Sans. Use Georgia for public page and section headings. Keep navigation, dates and controls in Geist Sans. Keep supporting copy short enough to scan on a phone.
+[app/layout.tsx](app/layout.tsx) loads Geist Sans. Use locally hosted Newsreader for the club name, page titles and history chapters. Load both typefaces with optional display to avoid a late font swap. Keep navigation, dates and controls in Geist Sans. Keep supporting copy short enough to scan on a phone.
 
 ## Layout
 

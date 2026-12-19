@@ -184,6 +184,7 @@ export const structure: StructureResolver = (S, {documentStore}) => {
       S.listItem().id('home').title('Home').child(S.list().title('Home').items([
         builtInEditor(home, 'Homepage text & links'),
         ...pageTools['/'],
+        builtInEditor(home, 'Shortcuts below the slideshow', home.id, 'homeShortcuts'),
         builtInEditor(home, 'Button on every slide', home.id, 'homeSlideFallbackLabel'),
         S.listItem().id('home-news').title('Latest News').child(S.list().title('Latest News').items([
           builtInEditor(home, 'Section heading, link & empty text', home.id, 'homeNewsHeading'),

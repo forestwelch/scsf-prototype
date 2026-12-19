@@ -140,6 +140,7 @@ describe('STUDIO-03 Studio tree grouping', () => {
     const nodes = buildTree(aboutMenu)
     expect(nodes.some(({id}) => id === 'site-page-home-field-homeSlideFallbackLabel')).toBe(true)
     expect(nodes.some(({id}) => id === 'site-page-home-field-homeEventsHeading')).toBe(true)
+    expect(nodes.some(({id}) => id === 'site-page-home-field-homeShortcuts')).toBe(true)
     expect(nodes.some(({id}) => id === 'site-page-home-field-homeQuickLinks')).toBe(true)
   })
 })

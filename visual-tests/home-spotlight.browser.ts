@@ -1,5 +1,6 @@
 import type {Page} from '@playwright/test'
 import {expect, test} from './fixtures/browser'
+import {stegaClean} from 'next-sanity'
 
 async function gotoHome(page: Page) {
   await page.goto('/')
@@ -290,4 +291,16 @@ test('slide changes keep the copy, actions, controls and news in place', async (
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     }
   }
+})
+
+test('homepage shortcuts follow saved destinations, labels and visibility in preview', async ({page}) => {
+  await gotoHome(page)
+  const links = page.locator('main ul').first().getByRole('link')
+  await expect(links).toHaveText(['Join or Renew', 'Find a Coach', 'Events', 'Club History'])
+  expect(await links.evaluateAll(items => items.map(item => item.getAttribute('href'))))
+    .toEqual(['/membership#join', '/resources#coaches', '/events', '/about#history'])
+  await page.goto('/api/draft-mode/enable?sanity-preview-secret=visual-tests-preview&sanity-preview-pathname=%2F&sanity-preview-perspective=drafts')
+  await expect.poll(async () => stegaClean(await links.allTextContents())).toEqual(['Join or Renew', 'Find a Coach', 'Calendar'])
+  await expect(links.last()).toHaveAttribute('href', '/events#past')
+  await expect(links.last()).toHaveAttribute('data-sanity', /homeShortcuts/)
 })

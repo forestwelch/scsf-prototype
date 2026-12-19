@@ -18,6 +18,10 @@ const documents = [
   settings,
   ...builtInPages.flatMap(({id, route, title}) => {
     const page = {_id: id, _type: 'sitePage', ...getSitePageDefaults(route, title, settings)}
+    if (route === '/') return [page, {
+      ...page, _id: 'drafts.site-page-home',
+      homeShortcuts: {events: {label: 'Calendar', href: '/events#past'}, history: {hidden: true}},
+    }]
     if (route === '/resources') return [page, {
       ...page, _id: `drafts.${id}`, resourcesSectionOrder: ['coaches', 'testing'],
     }]

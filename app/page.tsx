@@ -11,6 +11,7 @@ import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import AnnouncementCard from '@/components/AnnouncementCard';
 import EventCard from '@/components/EventCard';
+import HomeShortcuts from '@/components/HomeShortcuts';
 import HeroCarousel from '@/components/HeroCarousel';
 import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
 import { getLatestAnnouncements, getFeaturedEvents, getHeroSlides, getSitePage } from '@/lib/sanity.queries';
@@ -52,6 +53,7 @@ export default async function Home() {
     <div className="flex flex-col">
       <HeroCarousel slides={spotlightSlides} page={page} preview={preview} />
 
+      <HomeShortcuts page={page} preview={preview} />
       <FeaturedPageImage route="/" />
       <SitePageContent route="/" />
 

@@ -18,6 +18,14 @@ const GeistSans = localFont({
   display: "optional",
 });
 
+const newsreader = localFont({
+  src: "../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2",
+  weight: "200 800",
+  variable: "--font-newsreader",
+  display: "optional",
+  adjustFontFallback: "Times New Roman",
+});
+
 export const metadata = {
   title: "Skating Club of San Francisco",
   description: "Supporting figure skaters of all levels in San Francisco. Join our community of skaters, coaches, and families.",
@@ -42,7 +50,7 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
-      <body className={`${GeistSans.variable} antialiased`}>
+      <body className={`${GeistSans.variable} ${newsreader.variable} antialiased`}>
         <SiteShell
           header={<Header />}
           footer={<Footer visualEditingAvailable={Boolean(previewReadToken)} />}

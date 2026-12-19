@@ -86,8 +86,10 @@ body:has(.sanity-studio-shell) {
   padding-inline-start: 0.75em;
 }
 
-.club-site main :is(h1, h2, .slide-title) {
-  font-family: Georgia, "Times New Roman", serif;
+.club-site main :is(h1, h2, .slide-title, .chapter-title),
+.club-name {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-optical-sizing: auto;
   font-weight: 500;
   line-height: 1.12;
   text-wrap: balance;
@@ -132,4 +134,35 @@ body:has(.sanity-studio-shell) {
   right: -11rem;
   bottom: -5.75rem;
   transform: rotate(-29deg);
+}
+
+.club-site main :is(h1, .slide-title) {
+  letter-spacing: -0.025em;
+}
+
+.club-site .chapter-title {
+  font-size: clamp(1.625rem, 4vw, 2.25rem);
+  color: var(--color-brand-royal-blue);
+}
+
+.club-history section::before {
+  content: "";
+  position: absolute;
+  top: 0.4rem;
+  left: -0.42rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--color-brand-royal-blue);
+  background-color: var(--color-brand-golden-yellow);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--color-brand-off-white);
+}
+
+@media (min-width: 48rem) {
+  #home-slides .skating-trace::before,
+  #home-slides .skating-trace::after {
+    right: 36%;
+    bottom: -11rem;
+    opacity: 0.7;
+  }
 }

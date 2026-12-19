@@ -25,3 +25,14 @@ export const quickLinkIcons: Record<string, {url: string; blue: boolean}> = {
   competitions: {url: '/images/quick-link-competitions.svg', blue: false},
   donate: {url: '/images/quick-link-donate.svg', blue: true},
 }
+
+// Existing home documents can use these until the board customizes a shortcut.
+export const homeShortcuts = [
+  {name: 'membership', label: 'Join or Renew', href: '/membership#join'},
+  {name: 'coaches', label: 'Find a Coach', href: '/resources#coaches'},
+  {name: 'events', label: 'Events', href: '/events'},
+  {name: 'history', label: 'Club History', href: '/about#history'},
+] as const
+
+export type ShortcutName = typeof homeShortcuts[number]['name']
+export type HomeShortcuts = Partial<Record<ShortcutName, {label?: string; href?: string; hidden?: boolean}>>

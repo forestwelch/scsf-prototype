@@ -32,7 +32,7 @@ export default async function Header() {
                 className="size-10 object-contain"
               />}
             </div>
-            <span className="hidden @min-[18rem]:block font-semibold text-sm sm:text-base xl:text-lg leading-tight">
+            <span className="club-name hidden @min-[18rem]:block text-base sm:text-lg xl:text-xl">
               {settings.headerTitle}<br />
               <span className="text-white">{settings.headerSubtitle}</span>
             </span>

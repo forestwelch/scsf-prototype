@@ -4,7 +4,7 @@ import type {AboutPageSection, getTeamCallouts} from './page-layout';
 import type {supportImages} from './site-images';
 import type {siteSettingsDefaults} from './site-settings-defaults';
 import type {aboutPageDefaults} from './about-page-defaults';
-import type {homePageDefaults} from './home-page-defaults';
+import type {HomeShortcuts, homePageDefaults} from './home-page-defaults';
 import {navigationQuery, type NavItem} from './website-navigation';
 import {websiteFetch} from '@/sanity/lib/website-fetch';
 
@@ -216,6 +216,7 @@ export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQui
   aboutHistorySections?: Array<(typeof aboutPageDefaults.aboutHistorySections)[number] & {photo?: SanityImage & {caption?: string}}>;
   cardGroups?: ContentCardGroups;
   featuredImage?: SanityImage & {caption?: string};
+  homeShortcuts?: HomeShortcuts;
   homeQuickLinks?: Array<(typeof homePageDefaults.homeQuickLinks)[number] & {image?: SanityImage}>;
   programsCallouts?: Partial<ReturnType<typeof getTeamCallouts>>;
   resourcesCardImages?: Partial<Record<keyof typeof supportImages, SanityImage>>;

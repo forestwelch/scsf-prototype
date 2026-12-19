@@ -1,4 +1,5 @@
 import type {FieldDefinition} from '@sanity/types'
+import {homeShortcuts} from '@/lib/home-page-defaults'
 import {richContent, field, required} from './fields'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
@@ -180,6 +181,19 @@ export default defineType({
             ...(field.kind === 'url' ? {validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https', 'mailto']})} : {}),
           })
         })),
+    }),
+    defineField({
+      name: 'homeShortcuts', title: 'Shortcuts below the slideshow', type: 'object',
+      description: 'Open a shortcut to change its text or destination. Clear a field to restore the example shown.',
+      hidden: ({document}) => document?.route !== '/' || Boolean(document?.useCustomContent && document?.content),
+      fields: homeShortcuts.map(({name, label, href}) => defineField({
+        name, title: label, type: 'object', options: {collapsible: true, collapsed: true},
+        fields: [
+          field.string('label', 'Link text', {placeholder: label}),
+          field.url('href', 'Link address', {placeholder: href, validation: rule => rule.uri({allowRelative: true, scheme: ['http', 'https']})}),
+          field.boolean('hidden', 'Hide this shortcut'),
+        ],
+      })),
     }),
     field.string('homeSlideFallbackLabel', 'Shared button text', {
       fieldset: 'homeSlides',
