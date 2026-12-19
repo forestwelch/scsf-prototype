@@ -5,6 +5,7 @@ Verified the baseline with `git fetch origin` and `git merge-base --is-ancestor 
 | Task | Status | Branch | Staging evidence | Active locks | Blockers |
 |---|---|---|---|---|---|
 | DESIGN-01 | Staged | task/DESIGN-01 | d396237616f36c207ef725399e879853cf995bb1 pushed with `git push origin HEAD:staging` after `git fetch origin` and `git rebase origin/staging` (already current). See checks below. | None | None |
+| DESIGN-02 | Staged | task/DESIGN-02 | c381f2e18f9092b2ddd773c325834b0c8578ef92 pushed to staging. Checks below. | None | None |
 
 ## DESIGN-01
 
@@ -16,3 +17,17 @@ Separated slide photos from text, shortened the homepage, made the mobile menu v
 - `NEXT_PUBLIC_SANITY_PROJECT_ID=xi18pbe1 NEXT_PUBLIC_SANITY_DATASET=production bun dev --hostname 127.0.0.1 --port 3278` served published content read-only. `bun run audit:site-parity http://127.0.0.1:3278` checked 357 fields and 94 routes with no missing fields, route failures or broken internal destinations.
 - Local Chromium review with `node /tmp/scsf-review.cjs after '' membership events programs resources contact faqs`, `node /tmp/scsf-review.cjs final programs resources` and `node /tmp/scsf-final-check.cjs` passed at 375×812, 768×1024 and 1440×900. Checked the expanded Membership menu and Escape at 320×812 with 200% text. Temporary scripts were local to the review.
 - Studio structure and fixture-backed draft preview checks passed. No live Studio publishing or dataset writes. Deployment and CI were not checked.
+
+## DESIGN-02
+
+Verified baseline 90385e4 with `git fetch origin` and `git merge-base --is-ancestor origin/main origin/staging`. Repeated fetch and ran `git rebase --autostash origin/staging` (already current), then `git push origin HEAD:staging`.
+
+On the deployed staging site in signed-in Chrome, advancing five slides moved mobile actions and news by 38 px and desktop actions by 48 px. Checked mobile membership renewal, desktop coach and competition links, and Studio Home slides, Quick Links, Latest News and membership fees. Existing gala draft has a Drive viewer URL. No live edits or publishes.
+
+Shared grid tracks now size text and controls from all slides. Photos reserve their crop ratios, fonts avoid late swaps, and the contact form reserves its response area. Updated mobile menu, news layout and slide ordering, validation and help in Studio.
+
+- `bun run lint`, `bunx tsc --noEmit --pretty false` and `git diff --cached --check` passed.
+- `bun run test --update-snapshots=changed` and `bunx playwright test visual-tests/site.browser.ts --grep 'public layout /contact' --update-snapshots=changed` updated 10 reviewed macOS Chromium screenshots. Final `bun run test` passed the build, 49 unit and 143 browser tests with 28 skips. Includes public route layout-shift observers, explicit slide coordinates and mocked contact delivery failure and success.
+- `NEXT_PUBLIC_SANITY_PROJECT_ID=xi18pbe1 NEXT_PUBLIC_SANITY_DATASET=staging bun run audit:site-parity http://127.0.0.1:3279` checked 357 fields and 94 routes without failures. Local dev used the same environment and `bun dev --hostname 127.0.0.1 --port 3279`.
+- Local review scripts `node /tmp/scsf02-check.cjs`, `node /tmp/scsf02-slow.cjs` and `node /tmp/scsf02-preview.cjs` verified all five staging slides at 375, 768 and 1440 px with additional geometry checks at 320 and 1512 px. No slide movement. `node /tmp/s2all.cjs` detected intermittent 0.00103 shifts on desktop Coaches and Privacy. `node /tmp/s2fulldetail.cjs` recorded zero on all 42 page/viewport combinations and `node /tmp/s2many.cjs` recorded zero on 15 more desktop loads. Cause of the intermittent reading unconfirmed.
+- `NEXT_PUBLIC_SANITY_PROJECT_ID=xi18pbe1 NEXT_PUBLIC_SANITY_DATASET=staging bun /tmp/s2verify.js` passed 11 local checks of validation, preview and crop dimensions. No CI or post-push deployment check.
