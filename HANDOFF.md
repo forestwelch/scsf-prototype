@@ -7,6 +7,7 @@ Verified the baseline with `git fetch origin` and `git merge-base --is-ancestor 
 | DESIGN-01 | Staged | task/DESIGN-01 | d396237616f36c207ef725399e879853cf995bb1 pushed with `git push origin HEAD:staging` after `git fetch origin` and `git rebase origin/staging` (already current). See checks below. | None | None |
 | DESIGN-02 | Staged | task/DESIGN-02 | c381f2e18f9092b2ddd773c325834b0c8578ef92 pushed to staging. Checks below. | None | None |
 | DESIGN-03 | Staged | task/DESIGN-03 | fd93f0925631f367aed98afeb724f132bda13a7c pushed to staging. See verification below. | None | Awaiting staging checks and deployment for release. |
+| DESIGN-04 | Active | task/DESIGN-04 | Pin Chromium overlay scrollbars for desktop screenshots and classic scrollbars for desktop smoke. Verify with lint and full test suite. | playwright.config.ts | None |
 
 ## DESIGN-01
 
@@ -43,3 +44,7 @@ Newsreader display type uses local optional loading. The history timeline uses e
 - `bun run test --update-snapshots=changed` refreshed 34 reviewed screenshots. Two preview assertions initially included invisible Sanity metadata. After normalizing the test comparison, `bun run test` passed with baseline updates disabled. Build, 49 unit and 145 browser tests passed, 28 skipped.
 - `NEXT_PUBLIC_SANITY_PROJECT_ID=xi18pbe1 NEXT_PUBLIC_SANITY_DATASET=staging bun run audit:site-parity http://127.0.0.1:3280` passed for 357 fields and 94 routes with no failures. Local server used the same environment with `bun dev --hostname 127.0.0.1 --port 3280`.
 - Local review scripts `node /tmp/s3review.cjs` and `node /tmp/s3links.cjs` verified all five slides and the four shortcut destinations at 375×812, 768×1024 and 1440×900. Slide geometry also held at 320px with 200% text. `node /tmp/s3delayed.cjs` recorded zero load shifts and no horizontal overflow on 14 routes at all three standard sizes.
+
+## DESIGN-04
+
+Verified baseline b943e7767c7270e9045b0e6fe10b168fd89591c4 with `git fetch origin` and `git merge-base --is-ancestor origin/main origin/staging`. [Regression run](https://github.com/forestwelch/scsf-prototype/actions/runs/50555566350) failed on 21 desktop comparisons. Chromium reproduced the 15 px difference with classic scrollbars and the stable gutter.
