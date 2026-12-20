@@ -1,3 +1,4 @@
+import PdfPreview from './PdfPreview';
 import {fieldMarker} from '@/sanity/lib/field-marker';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import { PortableText as SanityPortableText } from '@portabletext/react';
@@ -16,7 +17,7 @@ const paragraphClass = 'mb-4 text-gray-700 leading-relaxed';
 function Pdf({url, caption, title, label, marker, legacy}: {
   url: string; caption?: string; title: string; label: string; marker?: string; legacy?: boolean;
 }) {
-  const viewer = <iframe title={title} src={url} className="w-full h-[75vh] min-h-[32rem] rounded-lg border border-gray-200" />;
+  const viewer = <PdfPreview title={title} url={url} />;
   return (
     <figure data-sanity={legacy ? marker : undefined} className="my-6">
       {caption && <figcaption className="mb-2 text-sm font-semibold text-gray-700">{caption}</figcaption>}
