@@ -10,7 +10,7 @@ export const siteSettingsDefaults = {
   facebookUrl: 'https://www.facebook.com/scsf.org/',
   instagramUrl: 'https://www.instagram.com/explore/tags/skatingclubofsanfrancisco/',
   entryEezeUrl: 'http://comp.entryeeze.com/Membership/Welcome.aspx?cid=189',
-  emsUrl: 'https://www.usfsaonline.org/',
+  emsUrl: 'https://m.usfigureskating.org/ems',
   headerLogoUrl: '/images/logo.png',
   headerLogoAlt: 'SCSF Logo',
   headerTitle: 'Skating Club of',
