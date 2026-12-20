@@ -1,6 +1,7 @@
 import {writeFileSync} from 'node:fs'
 import {aboutPageDefaults} from '../../lib/about-page-defaults'
 import {builtInPages} from '../../lib/website-pages'
+import {homePageDefaults} from '../../lib/home-page-defaults'
 import {getSitePageDefaults} from '../../lib/site-page-defaults'
 import {siteSettingsDefaults} from '../../lib/site-settings-defaults'
 
@@ -20,10 +21,16 @@ const documents = [
     const page = {_id: id, _type: 'sitePage', ...getSitePageDefaults(route, title, settings)}
     if (route === '/') return [page, {
       ...page, _id: 'drafts.site-page-home',
-      homeShortcuts: {events: {label: 'Calendar', href: '/events#past'}, history: {hidden: true}},
+      homeShortcuts: {
+        ...homePageDefaults.homeShortcuts,
+        membership: {label: 'Join or Renew', hidden: false},
+        events: {...homePageDefaults.homeShortcuts.events, label: 'Calendar', href: '/events#past'},
+        history: {...homePageDefaults.homeShortcuts.history, hidden: true},
+      },
     }]
+    if (route === '/announcements') return [{...page, announcementsShowNewsletterSignup: false}]
     if (route === '/resources') return [page, {
-      ...page, _id: `drafts.${id}`, resourcesSectionOrder: ['coaches', 'testing'],
+      ...page, _id: `drafts.${id}`, resourcesSectionOrder: ['coaches', 'testing', 'support', 'competition', 'ice-time', 'jackets'],
     }]
     if (route === '/faqs') return [page, {
       ...page, _id: `drafts.${id}`, useCustomContent: true, content: [block('New FAQs in draft.')],

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import {stegaClean} from 'next-sanity'
-import {homeShortcuts, type ShortcutName} from '@/lib/home-page-defaults'
+import {shortcutNames, type ShortcutName} from '@/lib/home-page-defaults'
 import type {SitePage} from '@/lib/sanity.queries'
 import {fieldMarker} from '@/sanity/lib/field-marker'
 import Container from './Container'
@@ -13,28 +13,30 @@ const icons: Record<ShortcutName, string> = {
 }
 
 export default function HomeShortcuts({page, preview}: {page: SitePage | null; preview: boolean}) {
-  const links = homeShortcuts.filter(({name}) => !page?.homeShortcuts?.[name]?.hidden)
+  const links = shortcutNames.flatMap((name) => {
+    const saved = page?.homeShortcuts?.[name]
+    const href = stegaClean(saved?.href)?.trim()
+    if (!saved || saved.hidden || !href || !stegaClean(saved.label)?.trim()) return []
+    return [{name, href, label: saved.label}]
+  })
   if (!links.length) return null
   const marker = fieldMarker(preview, 'sitePage', page?._id)
   return (
     <div className="border-b border-brand-royal-blue/20 bg-white">
       <Container>
         <ul className="grid grid-cols-2 divide-brand-royal-blue/20 py-2 md:grid-flow-col md:auto-cols-fr md:grid-cols-none md:divide-x">
-          {links.map(({name, label, href}) => {
-            const saved = page?.homeShortcuts?.[name]
-            return (
-              <li key={name} className="min-w-0">
-                <Link href={stegaClean(saved?.href ?? '').trim() || href}
-                  data-sanity={marker?.(['homeShortcuts', name, 'label'])}
-                  className="flex h-full min-h-14 items-center gap-2 px-1 py-3 text-sm font-semibold text-brand-royal-blue underline-offset-4 hover:bg-brand-off-white hover:underline md:justify-center md:gap-3 md:px-3 md:text-base lg:text-lg">
-                  <svg aria-hidden="true" className="size-5 shrink-0 md:size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
-                    <path d={icons[name]} />
-                  </svg>
-                  {stegaClean(saved?.label ?? '').trim() ? saved?.label : label}
-                </Link>
-              </li>
-            )
-          })}
+          {links.map(({name, label, href}) => (
+            <li key={name} className="min-w-0">
+              <Link href={href}
+                data-sanity={marker?.(['homeShortcuts', name, 'label'])}
+                className="flex h-full min-h-14 items-center gap-2 px-1 py-3 text-sm font-semibold text-brand-royal-blue underline-offset-4 hover:bg-brand-off-white hover:underline md:justify-center md:gap-3 md:px-3 md:text-base lg:text-lg">
+                <svg aria-hidden="true" className="size-5 shrink-0 md:size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                  <path d={icons[name]} />
+                </svg>
+                {label}
+              </Link>
+            </li>
+          ))}
         </ul>
       </Container>
     </div>

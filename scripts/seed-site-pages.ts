@@ -24,7 +24,7 @@ async function main() {
   const plan = await prepareSiteContentBackfill(client, Boolean(token))
   for (const line of [...plan.changes, ...plan.blockers]) console.log(line)
   if (apply) await plan.apply()
-  console.log(`${plan.changes.length} documents ${apply ? 'written' : 'would be written'}. Existing values are kept.`)
+  console.log(`${plan.changes.length} documents ${apply ? 'written' : 'would be written'}.`)
 }
 
 main().catch((error) => {

@@ -10,6 +10,9 @@ function usedIn(...locations: Array<{label: string; href: string}>) {
   ));
 }
 
+const news = {label: "Announcements", href: "/announcements"};
+const newsletter = {label: "Newsletter archive", href: "/the-inside-edge-newsletter-archive"};
+const membership = {label: "Membership", href: "/membership"};
 const footer = {label: "Site footer", href: "/#website-footer"};
 const header = {label: "Site header", href: "/#website-menu"};
 const board = {label: "Board & Contacts", href: "/about#board"};
@@ -53,7 +56,7 @@ export default defineType({
   ],
   fields: [
     // --- Org identity ---
-    field.string("orgName", "Organization Name", {fieldset: "organization", description: usedIn(footer, board)}),
+    field.string("orgName", "Organization Name", {fieldset: "organization", description: usedIn(footer, board, contact)}),
 
     // --- Mailing address ---
     field.string("poBox", "PO Box Line", {fieldset: "organization", description: usedIn(footer, board, contact)}),
@@ -73,7 +76,7 @@ export default defineType({
 
     // --- Social ---
     field.url("facebookUrl", "Facebook URL", {fieldset: "social", description: usedIn(footer, contact)}),
-    field.url("instagramUrl", "Instagram URL", {fieldset: "social", description: usedIn(footer, contact)}),
+    field.url("instagramUrl", "Instagram URL", {fieldset: "social", description: usedIn(footer, contact, news)}),
 
     field.string("facebookLabel", "Facebook link label", {fieldset: "social", description: usedIn(footer, contact)}),
     field.string("instagramLabel", "Instagram link label", {fieldset: "social", description: usedIn(footer, contact)}),
@@ -87,8 +90,8 @@ export default defineType({
     }),
     field.string("venuePhone", "Venue Phone", {fieldset: "rink", description: usedIn(footer, board, contact, iceTime)}),
 
-    field.url("entryEezeUrl", "EntryEeze URL", {fieldset: "registrations", description: usedIn(footer, competitions, registration)}),
-    field.url("emsUrl", "EMS Registration URL", {fieldset: "registrations", description: usedIn(footer, registration)}),
+    field.url("entryEezeUrl", "EntryEeze URL", {fieldset: "registrations", description: usedIn(footer, membership, registration)}),
+    field.url("emsUrl", "EMS Registration URL", {fieldset: "registrations", description: usedIn(footer, competitions, registration)}),
 
     field.image("headerLogo", "Club logo", {fieldset: "header", description: usedIn(header)}),
     field.url("headerLogoUrl", "Current logo address", {
@@ -114,9 +117,18 @@ export default defineType({
     field.string("footerEmsLabel", "EMS link text", {fieldset: "footer"}),
     field.string("footerCopyrightText", "Copyright note", {fieldset: "footer"}),
     field.string("footerPhoneLabel", "Phone label", {fieldset: "footer"}),
-    field.string("mobileMenuLabel", "Mobile menu button text", {fieldset: "header", description: "Appears beside the menu icon on phones. Use a short label such as Menu."}),
+    field.string("mobileMenuLabel", "Mobile menu button text", {fieldset: "header", description: "Appears beside the menu icon on phones."}),
+    field.string("mobileMenuAccessibleLabel", "Mobile menu button accessibility label", {fieldset: "header"}),
+    field.string("desktopNavigationLabel", "Desktop navigation accessibility label", {fieldset: "header"}),
+    field.string("mobileNavigationLabel", "Mobile navigation accessibility label", {fieldset: "header"}),
+    field.string("siteTitle", "Site name in browser titles", {
+      fieldset: "pageTemplates",
+      description: "Appears after the title on event details and custom pages.",
+    }),
+    field.string("previewPdfLabel", "PDF preview button text", {fieldset: "pageTemplates"}),
     field.string("openPdfLabel", "PDF link text", {fieldset: "pageTemplates", description: usedIn(calendar)}),
     field.string("pdfTitle", "Default PDF title", {fieldset: "pageTemplates"}),
+    field.number("embedHeight", "Default embed height", {fieldset: "pageTemplates", validation: (Rule) => Rule.positive().integer()}),
     field.string("embedTitle", "Default embed title", {fieldset: "pageTemplates", description: "Used when an embed has no title."}),
     field.string("customPageEmptyText", "Message on an empty custom page", {fieldset: "pageTemplates"}),
     field.string("customPageBackLabel", "Back link on custom pages", {fieldset: "pageTemplates", description: usedIn(customPage)}),
@@ -124,6 +136,7 @@ export default defineType({
       fieldset: "pageTemplates",
       validation: (Rule) => Rule.uri({allowRelative: true, scheme: ["http", "https"]}),
     }),
+    field.string("notFoundSeoTitle", "Browser title", {fieldset: "notFound"}),
     field.string("notFoundHeading", "Heading", {fieldset: "notFound", description: usedIn(missingPage)}),
     field.text("notFoundMessage", "Message", {fieldset: "notFound"}),
     field.string("notFoundHomeLabel", "Home link text", {fieldset: "notFound"}),
@@ -243,15 +256,13 @@ export default defineType({
       validation: (Rule) => Rule.regex(/^GTM-[A-Z0-9]+$/),
     }),
 
-    // These fields already contain the live Zeffy URLs in the production
-    // singleton. Keep them in the schema so editors can update them in Studio.
     field.url("zeffyDonateUrl", "Zeffy Donate Form Embed URL", {
       hidden: true,
       description: "The iframe src URL used by the Donate page.",
     }),
-    field.url("zeffyNewsletterUrl", "Zeffy Newsletter Signup Embed URL", {
-      hidden: true,
-      description: "The iframe src URL used by the newsletter archive page.",
+    field.url("zeffyNewsletterUrl", "Newsletter signup form address", {
+      fieldset: "social",
+      description: usedIn(news, newsletter),
     }),
 
     // --- Embeds / external tools ---

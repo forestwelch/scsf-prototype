@@ -300,7 +300,7 @@ test('homepage shortcuts follow saved destinations, labels and visibility in pre
   expect(await links.evaluateAll(items => items.map(item => item.getAttribute('href'))))
     .toEqual(['/membership#join', '/resources#coaches', '/events', '/about#history'])
   await page.goto('/api/draft-mode/enable?sanity-preview-secret=visual-tests-preview&sanity-preview-pathname=%2F&sanity-preview-perspective=drafts')
-  await expect.poll(async () => stegaClean(await links.allTextContents())).toEqual(['Join or Renew', 'Find a Coach', 'Calendar'])
+  await expect.poll(async () => stegaClean(await links.allTextContents())).toEqual(['Find a Coach', 'Calendar'])
   await expect(links.last()).toHaveAttribute('href', '/events#past')
   await expect(links.last()).toHaveAttribute('data-sanity', /homeShortcuts/)
 })

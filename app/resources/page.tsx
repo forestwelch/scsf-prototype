@@ -1,9 +1,7 @@
 import ExternalResourceLink from '@/components/ExternalResourceLink';
 import OrderedPageSections from '@/components/OrderedPageSections';
 import {siteMetadata} from '@/lib/site-metadata';
-import {stegaClean} from 'next-sanity';
 import ContentCards from '@/components/ContentCards';
-import {legacyCardGroups} from '@/lib/content-cards';
 import {fieldMarker} from '@/sanity/lib/field-marker';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
@@ -14,10 +12,7 @@ import Image from 'next/image';
 import { urlFor } from '@/sanity/lib/image';
 import Link from 'next/link';
 
-export const generateMetadata = siteMetadata('/resources', {
-  title: 'Club Resources | Skating Club of San Francisco',
-  description: 'Resources for SCSF members: coaches, testing information, ice time, competition resources, and more.',
-});
+export const generateMetadata = siteMetadata('/resources');
 
 export default async function ResourcesPage() {
   const [coaches, settings, pageCopy] = await Promise.all([getAllCoaches(), getSiteSettings(), getSitePage('/resources')]);
@@ -31,12 +26,8 @@ export default async function ResourcesPage() {
 
   const preview = await isVisualPreview();
   const copy = getPageEditorialCopy('/resources', pageCopy?.editorialCopy);
-  const benefits = copy.iceTimeMemberBenefitsIncludeReducedFreestyle;
-  const memberBenefits = stegaClean(benefits) === 'Member benefits include reduced freestyle session rates and priority booking for test sessions.'
-    ? 'Member benefits include priority booking for test sessions.'
-    : benefits;
   const coachField = (id: string) => fieldMarker(preview, 'coach', id)?.('name');
-  const support = pageCopy?.cardGroups?.support ?? legacyCardGroups('/resources', copy, pageCopy ?? {}).support ?? {};
+  const support = pageCopy?.cardGroups?.support ?? {};
 
   return (
     <SitePageFrame route="/resources" page={pageCopy}>
@@ -44,7 +35,7 @@ export default async function ResourcesPage() {
       {/* Jump Nav */}
       <div className="bg-white border-b border-gray-200 lg:sticky top-16 z-40">
         <Container>
-          <nav aria-label="Resource sections" className="flex flex-wrap gap-x-6 gap-y-1 py-2 text-sm font-medium">
+          <nav aria-label={copy.jumpNavigationLabel} className="flex flex-wrap gap-x-6 gap-y-1 py-2 text-sm font-medium">
             {[
               { label: copy.supportShortcut, href: copy.supportShortcutUrl },
               { label: copy.competitionShortcut, href: copy.competitionShortcutUrl },
@@ -213,7 +204,7 @@ export default async function ResourcesPage() {
                 <div>
                   <h3 className="text-xl font-semibold text-brand-charcoal mb-3">{copy.iceTimeFreestyleIceSessions}</h3>
                   <p className="text-gray-600">{copy.iceTimeScsfMembersHaveAccessTo} </p>
-                  <p className="text-gray-600 mt-3">{memberBenefits} </p>
+                  <p className="text-gray-600 mt-3">{copy.iceTimeMemberBenefitsIncludeReducedFreestyle} </p>
                 </div>
               </div>
             </div>

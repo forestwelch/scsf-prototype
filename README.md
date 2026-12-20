@@ -35,6 +35,7 @@ Use **Go to page** in Studio to return to the public page.
 
 | To change | Open in Studio |
 | --- | --- |
+| Homepage shortcut text, address, or visibility | **Pages → Home → Shortcuts below the slideshow** |
 | Page heading, wording, image, or search metadata | **Pages**, then the matching page |
 | Home, Membership, Programs, or Resources section order | **Section order** on that page |
 | About section order and inline images | **Page sections** on About |
@@ -42,10 +43,10 @@ Use **Go to page** in Studio to return to the public page.
 | Replace the built-in sections with your own content | Enable **Use the content below as the page body** and fill **Content blocks** |
 | Create a custom page | **Pages → Add a page** |
 | Add, move, or remove a menu link | **Pages**, the menu branch, then **Move submenu links** |
-| Contact email, rink address, social links, and shared registration URLs | **Website settings** |
+| Club name, contact email, rink address, social links, shared registration URLs, and newsletter signup address | **Website settings** |
 | Show or hide a coach on both public directories | **Pages → Coaches directory**, then **Show in the public directory** |
-| Current issue, newsletter archive, or signup link | **Pages → Newsletter Archive** |
-| Newsletter signup or Instagram on News | **Pages → News → Page text & links** |
+| Current issue or newsletter archive link | **Pages → Newsletter Archive** |
+| Show or hide newsletter signup or Instagram on News | **Pages → News → Page text & links** |
 | News, events, membership categories, board members, and FAQs | The relevant collection under **Pages** |
 | Test results or spreadsheet upload | **Pages → Tests → Tests Passed** |
 
@@ -57,6 +58,13 @@ Use the current issue's display control to choose a link or an inline frame.
 To remove a coach, turn off the public listing and publish. The existing record
 remains available in Studio. To take a custom page offline, unpublish it and
 remove its navigation links.
+
+### Check saved content and public routes
+
+Run `bun run audit:site-parity https://scsf-prototype.vercel.app` to check
+saved content, published pages, and internal links. Set
+`NEXT_PUBLIC_SANITY_DATASET` to match the site being checked. With a
+server-only `SANITY_TOKEN`, the audit also checks Sanity drafts and releases.
 
 ### Analytics and contact delivery
 

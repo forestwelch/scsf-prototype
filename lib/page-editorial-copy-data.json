@@ -157,7 +157,7 @@
       "kind": "text"
     },
     "competitionsEntryeezeCompetitionRegistration": {
-      "title": "EntryEeze link text",
+      "title": "EMS registration link text",
       "section": "competitions",
       "value": "EMS — Competition Registration",
       "kind": "string"
@@ -589,6 +589,12 @@
       "section": "page-links",
       "value": "#jackets",
       "kind": "url"
+    },
+    "jumpNavigationLabel": {
+      "title": "Section navigation accessibility label",
+      "section": "page-links",
+      "value": "Resource sections",
+      "kind": "string"
     }
   },
   "/events": {
@@ -717,6 +723,12 @@
       "section": "event-cards",
       "value": "Learn More",
       "kind": "string"
+    },
+    "filterLabel": {
+      "title": "Event filter accessibility label",
+      "section": "",
+      "value": "Filter events by type",
+      "kind": "string"
     }
   },
   "/contact": {
@@ -802,6 +814,12 @@
       "title": "Send button text",
       "section": "message-form",
       "value": "Send Message",
+      "kind": "string"
+    },
+    "sendError": {
+      "title": "Message when delivery fails",
+      "section": "message-form",
+      "value": "We couldn't send your message. Your entries are still here. Please try again later.",
       "kind": "string"
     }
   },
@@ -975,6 +993,12 @@
       "section": "policy",
       "value": "PSA membership (required for qualifying competitions only)",
       "kind": "string"
+    },
+    "emptyTableCell": {
+      "title": "Text when a coach detail is missing",
+      "section": "",
+      "value": "—",
+      "kind": "string"
     }
   },
   "/announcements": {
@@ -1078,6 +1102,24 @@
       "title": "Multiple search results message",
       "section": "news-search",
       "value": "{count} results for \"{query}\"",
+      "kind": "string"
+    },
+    "postTitleSuffix": {
+      "title": "Browser title suffix",
+      "section": "news-posts",
+      "value": "SCSF Announcements",
+      "kind": "string"
+    },
+    "postMissingTitle": {
+      "title": "Browser title for a missing post",
+      "section": "news-posts",
+      "value": "Announcement Not Found",
+      "kind": "string"
+    },
+    "postDefaultDescription": {
+      "title": "Search description for posts without an excerpt",
+      "section": "news-posts",
+      "value": "Read the latest announcement from the Skating Club of San Francisco.",
       "kind": "string"
     }
   },

@@ -1,15 +1,11 @@
 import {siteMetadata} from '@/lib/site-metadata';
-import {stegaClean} from 'next-sanity';
-import {editorialFields, getPageEditorialCopy} from '@/lib/page-editorial-copy';
+import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getSiteSettings, getSitePage } from '@/lib/sanity.queries';
 import ContactForm from './ContactForm';
 import SitePageFrame from '@/components/SitePageFrame';
 
-export const generateMetadata = siteMetadata('/contact', {
-  title: 'Contact Us | Skating Club of San Francisco',
-  description: 'Have a question? Reach out to the SCSF board or find us at Yerba Buena.',
-});
+export const generateMetadata = siteMetadata('/contact');
 
 export default async function ContactPage() {
   const [settings, pageCopy] = await Promise.all([getSiteSettings(), getSitePage('/contact')]);
@@ -25,14 +21,6 @@ export default async function ContactPage() {
   const igUrl    = settings.instagramUrl;
 
   const copy = getPageEditorialCopy('/contact', pageCopy?.editorialCopy);
-  const formFields = editorialFields['/contact'];
-  // Replace the original seed text on existing pages while preserving editor changes.
-  if (!copy.recipient || stegaClean(copy.recipient) === 'Direct this message to (optional)') {
-    copy.recipient = formFields.recipient.value;
-  }
-  if (!copy.recipientHint || stegaClean(copy.recipientHint) === 'Name of SCSF board member') {
-    copy.recipientHint = formFields.recipientHint.value;
-  }
 
   return (
     <SitePageFrame route="/contact" page={pageCopy}>
@@ -59,7 +47,7 @@ export default async function ContactPage() {
             <div className="bg-white rounded-lg shadow-sm p-6">
               <h3 className="text-lg font-bold text-brand-charcoal mb-4">{copy.mailingAddress}</h3>
               <address className="not-italic text-gray-700 text-sm space-y-1">
-                <p className="font-semibold">{copy.theSkatingClubOfSan}</p>
+                <p className="font-semibold">{settings.orgName}</p>
                 <p>{poBox}</p>
                 <p>{mailCity}</p>
               </address>

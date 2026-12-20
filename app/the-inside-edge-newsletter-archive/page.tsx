@@ -3,25 +3,24 @@ import {stegaClean} from 'next-sanity';
 import {siteMetadata} from '@/lib/site-metadata';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
-import { getSitePage } from '@/lib/sanity.queries';
+import { getSitePage, getSiteSettings } from '@/lib/sanity.queries';
 import SitePageFrame from '@/components/SitePageFrame';
 
-export const generateMetadata = siteMetadata('/the-inside-edge-newsletter-archive', {
-  title: 'The Inside Edge Quarterly Newsletter | Skating Club of San Francisco',
-  description: 'Subscribe to The Inside Edge and browse archived editions of the SCSF quarterly newsletter.',
-});
+export const generateMetadata = siteMetadata('/the-inside-edge-newsletter-archive');
 
 export default async function NewsletterArchivePage() {
-  const pageCopy = await getSitePage('/the-inside-edge-newsletter-archive');
+  const [pageCopy, settings] = await Promise.all([
+    getSitePage('/the-inside-edge-newsletter-archive'), getSiteSettings(),
+  ]);
 
-  const newsletterSignupUrl = pageCopy?.newsletterSignupUrl;
+  const newsletterSignupUrl = settings.zeffyNewsletterUrl;
   const archiveUrl = pageCopy?.newsletterArchiveUrl;
   const currentIssueUrl = pageCopy?.newsletterCurrentIssueUrl;
   const currentIssueLabel = pageCopy?.newsletterCurrentIssueLabel;
   const hostedIssue = hostedNewsletterUrl(stegaClean(currentIssueUrl));
   const issueLink = hostedIssue ? '/api/newsletter-issue' : currentIssueUrl;
   const issueDisplay = stegaClean(pageCopy?.newsletterIssueDisplay);
-  const embedIssue = issueDisplay === 'embed' || (!issueDisplay && Boolean(hostedIssue));
+  const embedIssue = issueDisplay === 'embed';
   const copy = getPageEditorialCopy('/the-inside-edge-newsletter-archive', pageCopy?.editorialCopy);
 
   return (
@@ -54,19 +53,19 @@ export default async function NewsletterArchivePage() {
           {issueLink && (
             <div className="min-w-0 lg:col-span-2">
               <div className="rounded-lg bg-white p-4 shadow-sm">
-                <h2 className="mb-3 text-lg font-bold text-brand-charcoal">{currentIssueLabel || 'Current issue'}</h2>
+                <h2 className="mb-3 text-lg font-bold text-brand-charcoal">{currentIssueLabel}</h2>
                 <a
                   href={issueLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-block rounded-md bg-brand-royal-blue px-4 py-2 text-sm font-semibold text-white hover:bg-brand-charcoal"
                 >
-                  {pageCopy?.newsletterIssueLinkLabel || 'Open the current issue'}
+                  {pageCopy?.newsletterIssueLinkLabel}
                 </a>
                 {embedIssue && (
                   <iframe
                     src={issueLink}
-                    title={currentIssueLabel || 'Current issue'}
+                    title={currentIssueLabel}
                     sandbox="allow-popups"
                     className="mt-4 h-[700px] w-full border-0"
                   />

@@ -14,10 +14,10 @@ interface PortableTextProps {
 const listItem = ({children}: {children?: ReactNode}) => <li className="ml-4">{children}</li>;
 const paragraphClass = 'mb-4 text-gray-700 leading-relaxed';
 
-function Pdf({url, caption, title, label, marker, legacy}: {
-  url: string; caption?: string; title: string; label: string; marker?: string; legacy?: boolean;
+function Pdf({url, caption, title, label, previewLabel, marker, legacy}: {
+  url: string; caption?: string; title: string; label: string; previewLabel?: string; marker?: string; legacy?: boolean;
 }) {
-  const viewer = <PdfPreview title={title} url={url} />;
+  const viewer = <PdfPreview title={title} url={url} label={previewLabel} />;
   return (
     <figure data-sanity={legacy ? marker : undefined} className="my-6">
       {caption && <figcaption className="mb-2 text-sm font-semibold text-gray-700">{caption}</figcaption>}
@@ -62,13 +62,13 @@ return {
       if (!fileUrl) return null;
       return (
         <Pdf url={fileUrl} caption={value.caption} title={value.caption || settings.pdfTitle}
-          label={settings.openPdfLabel} marker={blockMarker(value._key)} />
+          label={settings.openPdfLabel} previewLabel={settings.previewPdfLabel} marker={blockMarker(value._key)} />
       );
     },
     embed: ({ value }: any) => {
       if (!value?.url) return null;
       return (
-        <div data-sanity={blockMarker(value._key)} className="my-6 rounded-lg overflow-hidden shadow-sm" style={{ height: value.height || 800 }}>
+        <div data-sanity={blockMarker(value._key)} className="my-6 rounded-lg overflow-hidden shadow-sm" style={{ height: value.height || settings.embedHeight }}>
           <iframe
             title={value.label || settings.embedTitle}
             src={value.url}
@@ -104,7 +104,7 @@ return {
         const title = match[2] || settings.pdfTitle;
         rendered.push(
           <Pdf key={`pdf-${match.index}`} url={pdfUrl} caption={title} title={title}
-            label={settings.openPdfLabel} marker={blockMarker(value._key)} legacy />
+            label={settings.openPdfLabel} previewLabel={settings.previewPdfLabel} marker={blockMarker(value._key)} legacy />
         );
         lastIndex = shortcodePattern.lastIndex;
       }

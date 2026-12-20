@@ -15,10 +15,10 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
-  const page = await getPageBySlug(slug, 'published');
-  if (!page) return { title: 'Page Not Found | SCSF' };
+  const [page, settings] = await Promise.all([getPageBySlug(slug, 'published'), getSiteSettings('published')]);
+  if (!page) return {title: settings.notFoundSeoTitle};
   return {
-    title: `${page.title} | Skating Club of San Francisco`,
+    title: [page.title, settings.siteTitle].filter(Boolean).join(' | '),
   };
 }
 

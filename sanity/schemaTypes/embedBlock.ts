@@ -26,7 +26,6 @@ export default defineType({
       validation: required,
     }),
     field.number("height", "Height (pixels)", {
-      initialValue: 800,
       description: "How tall the embed should display. Adjust if content is cut off or there's extra empty space.",
     }),
     field.string("key", "Site slot (advanced, usually leave blank)", {

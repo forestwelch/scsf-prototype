@@ -78,7 +78,7 @@ export default function ContactForm({copy, recipientEmail}: {
               {copy.sendMessage}
             </button>
             <p role="alert" className={`flex-1 basis-64 text-red-700 ${state === 'failed' ? '' : 'invisible'}`}>
-              We couldn&apos;t send your message. Your entries are still here. Please try again later.
+              {copy.sendError}
             </p>
           </div>
           <div role="status" className={`col-start-1 row-start-1 rounded-md bg-green-50 p-3 text-green-900 ${state === 'sent' ? '' : 'invisible'}`}>

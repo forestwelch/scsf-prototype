@@ -1,4 +1,5 @@
 import {createClient} from '@sanity/client'
+import {prepareSiteContentBackfill} from '../lib/site-content-backfill'
 import {getSitePageDefaults} from '../lib/site-page-defaults'
 import {siteSettingsDefaults} from '../lib/site-settings-defaults'
 import {builtInPages} from '../lib/website-pages'
@@ -13,7 +14,9 @@ declare const HTMLRewriter: new () => LinkCollector
 type StoredPage = {_id: string; route: string; editorialCopy?: Record<string, unknown>} & Record<string, unknown>
 type WebsiteSnapshot = {pages: StoredPage[]; settings: SiteSettings | null; routes: string[]}
 
+const token = process.env.SANITY_TOKEN
 const client = createClient({
+  token,
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'xi18pbe1',
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
   apiVersion: '2026-01-14',
@@ -22,6 +25,7 @@ const client = createClient({
 })
 
 const origin = new URL(process.argv[2] || 'http://localhost:3000').origin
+const backfill = await prepareSiteContentBackfill(client, Boolean(token))
 const snapshot = await client.fetch<WebsiteSnapshot>(`{
   "pages": *[_type == "sitePage"],
   "settings": *[_id == "siteSettings"][0],
@@ -123,6 +127,7 @@ for (const [source, page] of pages) {
 
 console.log(`Checked ${fields} saved Sanity fields and ${paths.length} website routes at ${origin}.`)
 console.log(`${missingFields.length} missing fields, ${failures.length} route failures, ${brokenLinks.size} broken internal destinations.`)
-for (const issue of [...missingFields, ...failures]) console.log(issue)
+console.log(`${backfill.changes.length} documents with backfill candidates, ${backfill.blockers.length} content blockers.`)
+for (const issue of [...missingFields, ...backfill.changes, ...backfill.blockers, ...failures]) console.log(issue)
 for (const [destination, source] of brokenLinks) console.log(`${source} links to ${destination}`)
-if (missingFields.length || failures.length || brokenLinks.size) process.exitCode = 1
+if (missingFields.length || backfill.changes.length || backfill.blockers.length || failures.length || brokenLinks.size) process.exitCode = 1

@@ -8,10 +8,7 @@ import SitePageHeader from '@/components/SitePageHeader';
 import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
 import TestsPassedClient from './TestsPassedClient';
 
-export const generateMetadata = siteMetadata('/tests-passed', {
-  title: 'Tests Passed | Skating Club of San Francisco',
-  description: 'Records of skating tests passed by SCSF members, organized by year and discipline.',
-});
+export const generateMetadata = siteMetadata('/tests-passed');
 
 export default async function TestsPassedPage() {
   const [tests, page] = await Promise.all([getAllTestsPassed(), getSitePage('/tests-passed')]);

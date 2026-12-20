@@ -1,19 +1,18 @@
 import {siteMetadata} from '@/lib/site-metadata';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
-import { getAllAnnouncements, getSitePage } from '@/lib/sanity.queries';
+import { getAllAnnouncements, getSitePage, getSiteSettings } from '@/lib/sanity.queries';
 import AnnouncementsList from './AnnouncementsList';
 import SitePageFrame from '@/components/SitePageFrame';
 
-export const generateMetadata = siteMetadata('/announcements', {
-  title: 'Announcements | Skating Club of San Francisco',
-  description: 'Stay up to date with the latest news and announcements from the Skating Club of San Francisco.',
-});
+export const generateMetadata = siteMetadata('/announcements');
 
 export default async function AnnouncementsPage() {
-  const [announcements, pageCopy] = await Promise.all([getAllAnnouncements(), getSitePage('/announcements')]);
-  const newsletterUrl = pageCopy?.announcementsShowNewsletterSignup === false ? undefined : pageCopy?.announcementsNewsletterUrl;
-  const instagramUrl = pageCopy?.announcementsShowInstagram === false ? undefined : pageCopy?.announcementsInstagramUrl;
+  const [announcements, pageCopy, settings] = await Promise.all([
+    getAllAnnouncements(), getSitePage('/announcements'), getSiteSettings(),
+  ]);
+  const newsletterUrl = pageCopy?.announcementsShowNewsletterSignup === false ? undefined : settings.zeffyNewsletterUrl;
+  const instagramUrl = pageCopy?.announcementsShowInstagram === false ? undefined : settings.instagramUrl;
 
   const copy = getPageEditorialCopy('/announcements', pageCopy?.editorialCopy);
 

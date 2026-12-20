@@ -9,7 +9,10 @@ function isExternal(href: string) {
   return href.startsWith('http://') || href.startsWith('https://');
 }
 
-export default function HeaderNav({ items, mobileMenuLabel }: { items: NavItem[]; mobileMenuLabel: string }) {
+export default function HeaderNav({items, labels}: {
+  items: NavItem[];
+  labels: {mobileMenuLabel?: string; mobileMenuAccessibleLabel?: string; desktopNavigationLabel?: string; mobileNavigationLabel?: string};
+}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
@@ -53,7 +56,7 @@ export default function HeaderNav({ items, mobileMenuLabel }: { items: NavItem[]
       menuButton.current?.focus();
     }}>
       {/* Desktop Navigation */}
-      <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-0.5">
+      <nav aria-label={stegaClean(labels.desktopNavigationLabel)} className="hidden lg:flex items-center gap-0.5">
         {items.map((item) => {
           const href = resolveNavHref(item);
           const hasChildren = !!item.children?.length;
@@ -116,9 +119,9 @@ export default function HeaderNav({ items, mobileMenuLabel }: { items: NavItem[]
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation"
           className="min-h-11 flex items-center gap-2 px-2 text-sm font-semibold rounded-md border border-white/50 hover:bg-white/10"
-          aria-label={stegaClean(mobileMenuLabel) || 'Toggle menu'}
+          aria-label={stegaClean(labels.mobileMenuAccessibleLabel)}
         >
-          <span>{stegaClean(mobileMenuLabel) === 'Toggle menu' ? 'Menu' : mobileMenuLabel}</span>
+          <span>{labels.mobileMenuLabel}</span>
           <svg aria-hidden="true" className="size-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             {mobileMenuOpen ? (
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -131,7 +134,7 @@ export default function HeaderNav({ items, mobileMenuLabel }: { items: NavItem[]
 
       <nav
         id="mobile-navigation"
-        aria-label="Mobile navigation"
+        aria-label={stegaClean(labels.mobileNavigationLabel)}
         hidden={!mobileMenuOpen}
         className="absolute inset-x-0 top-full max-h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain border-t border-white/20 bg-brand-royal-blue px-[10px] py-3 shadow-lg lg:hidden"
       >

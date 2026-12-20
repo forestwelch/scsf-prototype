@@ -6,10 +6,7 @@ import Container from '@/components/Container';
 import { getSitePage } from '@/lib/sanity.queries';
 import SitePageFrame from '@/components/SitePageFrame';
 
-export const generateMetadata = siteMetadata('/donate', {
-  title: 'Donate | Skating Club of San Francisco',
-  description: 'Support SCSF skaters with a donation. Every dollar helps our athletes compete, train, and grow.',
-});
+export const generateMetadata = siteMetadata('/donate');
 
 export default async function DonatePage() {
   const pageCopy = await getSitePage('/donate');

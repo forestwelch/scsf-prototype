@@ -2,7 +2,7 @@ import {siteMetadata} from '@/lib/site-metadata';
 import {Fragment} from 'react';
 import PagePhoto from '@/components/PagePhoto';
 import {PortableText} from '@portabletext/react';
-import {defaultAboutLayout, type AboutSectionId} from '@/lib/page-layout';
+import type {AboutSectionId} from '@/lib/page-layout';
 import {fieldMarker} from '@/sanity/lib/field-marker';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
@@ -12,10 +12,7 @@ import { getAllBoardMembers, getSiteSettings } from '@/lib/sanity.queries';
 import {getSitePage} from '@/lib/sanity.queries';
 import SitePageFrame from '@/components/SitePageFrame';
 
-export const generateMetadata = siteMetadata('/about', {
-  title: 'About Us | Skating Club of San Francisco',
-  description: 'The Skating Club of San Francisco is dedicated to the promotion of the sport of figure skating. Founded in 1932, we support skaters of all levels.',
-});
+export const generateMetadata = siteMetadata('/about');
 
 export default async function AboutPage() {
   const [board, settings, pageCopy] = await Promise.all([
@@ -32,7 +29,7 @@ export default async function AboutPage() {
   const vCity    = settings.venueCityStateZip;
   const vPhone   = settings.venuePhone;
 
-  const layout = pageCopy?.aboutSections ?? defaultAboutLayout;
+  const layout = pageCopy?.aboutSections ?? [];
   const field = fieldMarker(await isVisualPreview(), 'sitePage', pageCopy?._id);
   const shortcuts: Record<AboutSectionId, [string, string]> = {
     mission: [copy.missionShortcut, copy.missionShortcutUrl],

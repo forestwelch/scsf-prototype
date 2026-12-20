@@ -1,5 +1,4 @@
 import {siteMetadata} from '@/lib/site-metadata';
-import {getCoachTableFields} from '@/lib/coach-table-fields';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import { getAllCoaches, getSitePage } from '@/lib/sanity.queries';
@@ -7,10 +6,7 @@ import SitePageFrame from '@/components/SitePageFrame';
 import {fieldMarker} from '@/sanity/lib/field-marker';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
 
-export const generateMetadata = siteMetadata('/scsf-coaches', {
-  title: 'SCSF Coaches | Skating Club of San Francisco',
-  description: 'Coaches who are current members of the Skating Club of San Francisco, including disciplines, PSA ratings, and contact information.',
-});
+export const generateMetadata = siteMetadata('/scsf-coaches');
 
 export default async function ScsfCoachesPage() {
   const [coaches, pageCopy, preview] = await Promise.all([
@@ -78,7 +74,6 @@ export default async function ScsfCoachesPage() {
                   </thead>
                   <tbody>
                     {coaches.map((coach, i) => {
-                      const {rink, psaRatings: ratings} = getCoachTableFields(coach);
                       const field = fieldMarker(preview, 'coach', coach._id);
 
                       return (
@@ -95,17 +90,17 @@ export default async function ScsfCoachesPage() {
                               ))}
                             </div>
                           </td>
-                          <td data-sanity={field?.(coach.rink ? 'rink' : 'bio')}
-                            className="px-4 py-3 text-gray-600 hidden md:table-cell">{rink}</td>
-                          <td data-sanity={field?.(coach.psaRatings ? 'psaRatings' : 'bio')}
-                            className="px-4 py-3 text-gray-600 hidden lg:table-cell">{ratings}</td>
+                          <td data-sanity={field?.('rink')}
+                            className="px-4 py-3 text-gray-600 hidden md:table-cell">{coach.rink || copy.emptyTableCell}</td>
+                          <td data-sanity={field?.('psaRatings')}
+                            className="px-4 py-3 text-gray-600 hidden lg:table-cell">{coach.psaRatings || copy.emptyTableCell}</td>
                           <td className="px-4 py-3">
                             {coach.email ? (
                               <a href={`mailto:${coach.email}`}
                                 className="text-brand-bridge-orange hover:underline break-all">
                                 {coach.email}
                               </a>
-                            ) : '—'}
+                            ) : copy.emptyTableCell}
                           </td>
                         </tr>
                       );

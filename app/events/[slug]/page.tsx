@@ -4,7 +4,7 @@ import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import { notFound } from 'next/navigation';
 import Container from '@/components/Container';
 import PortableText from '@/components/PortableText';
-import { getEventBySlug, getAllEvents, getSitePage } from '@/lib/sanity.queries';
+import { getEventBySlug, getAllEvents, getSitePage, getSiteSettings } from '@/lib/sanity.queries';
 import Link from 'next/link';
 
 export async function generateStaticParams() {
@@ -14,10 +14,10 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const event = await getEventBySlug(slug, 'published');
+  const [event, settings] = await Promise.all([getEventBySlug(slug, 'published'), getSiteSettings('published')]);
   if (!event) return {};
   return {
-    title: `${event.title} | Skating Club of San Francisco`,
+    title: [event.title, settings.siteTitle].filter(Boolean).join(' | '),
     description: `${event.title} — ${new Date(event.startDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`,
   };
 }

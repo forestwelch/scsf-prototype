@@ -8,6 +8,7 @@ import {SanityLive} from '@/sanity/lib/live';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import {previewReadToken} from '@/sanity/lib/preview-token';
 import Script from "next/script";
+import {siteMetadata} from "@/lib/site-metadata";
 import { getSiteSettings } from "@/lib/sanity.queries";
 
 // Keep the first painted font when the visitor has a slow connection.
@@ -26,10 +27,7 @@ const newsreader = localFont({
   adjustFontFallback: "Times New Roman",
 });
 
-export const metadata = {
-  title: "Skating Club of San Francisco",
-  description: "Supporting figure skaters of all levels in San Francisco. Join our community of skaters, coaches, and families.",
-};
+export const generateMetadata = siteMetadata('/');
 
 // Applies to every page in the app unless a page overrides it. Without this,
 // pages that fetch Sanity data (which is most of them) get statically built

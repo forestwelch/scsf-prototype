@@ -6,10 +6,7 @@ import FAQList from './FAQList';
 import {getSitePage} from '@/lib/sanity.queries';
 import SitePageFrame from '@/components/SitePageFrame';
 
-export const generateMetadata = siteMetadata('/faqs', {
-  title: 'Frequently Asked Questions | Skating Club of San Francisco',
-  description: 'Quick answers to common questions about SCSF membership, testing, competitions, and more.',
-});
+export const generateMetadata = siteMetadata('/faqs');
 
 export default async function FAQsPage() {
   const [faqs, pageCopy] = await Promise.all([getAllFaqs(), getSitePage('/faqs')]);

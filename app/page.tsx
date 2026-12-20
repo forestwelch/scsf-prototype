@@ -2,7 +2,6 @@ import OrderedPageSections from '@/components/OrderedPageSections';
 import {siteMetadata} from '@/lib/site-metadata';
 import FeaturedPageImage from '@/components/FeaturedPageImage';
 import Image from 'next/image';
-import {quickLinkIcons} from '@/lib/home-page-defaults';
 import {fieldMarker} from '@/sanity/lib/field-marker';
 import Link from 'next/link';
 import {urlFor} from '@/sanity/lib/image';
@@ -16,10 +15,7 @@ import HeroCarousel from '@/components/HeroCarousel';
 import SitePageContent, {CustomPageBody} from '@/components/SitePageContent';
 import { getLatestAnnouncements, getFeaturedEvents, getHeroSlides, getSitePage } from '@/lib/sanity.queries';
 
-export const generateMetadata = siteMetadata('/', {
-  title: 'Skating Club of San Francisco',
-  description: 'Supporting figure skaters of all levels in San Francisco. Join our community of skaters, coaches, and families.',
-});
+export const generateMetadata = siteMetadata('/');
 
 export default async function Home() {
   const [announcements, events, slides, page, newsPage, eventsPage, preview] = await Promise.all([
@@ -110,14 +106,13 @@ export default async function Home() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6">
               {quickLinks.map((link) => {
-                const stock = Object.hasOwn(quickLinkIcons, link._key) ? quickLinkIcons[link._key] : undefined;
-                const src = link.image?.asset ? urlFor(link.image).width(128).height(128).fit('max').url() : stock?.url;
+                const src = link.image?.asset ? urlFor(link.image).width(128).height(128).fit('max').url() : link.imageUrl;
                 return (
                   <Link key={link._key} href={link.href}
                     className="group grid grid-cols-[auto_1fr] items-center gap-x-3 border-t border-brand-royal-blue/25 py-4 hover:bg-white/60">
                     {src && <div aria-hidden="true" className="row-span-2">
-                      <Image src={src} alt="" width={32} height={32} className="size-8 object-contain"
-                        data-sanity={quickLinkField?.([{_key: link._key}, link.image?.asset ? 'image' : 'label'])} />
+                      <Image src={src} alt="" unoptimized={!link.image?.asset} width={32} height={32} className="size-8 object-contain"
+                        data-sanity={quickLinkField?.([{_key: link._key}, link.image?.asset ? 'image' : 'imageUrl'])} />
                     </div>}
                     <h3 data-sanity={quickLinkField?.([{_key: link._key}, 'label'])}
                       className="col-start-2 font-semibold text-brand-royal-blue group-hover:underline">{link.label}</h3>

@@ -63,8 +63,8 @@ export interface SiteSettings extends Partial<typeof siteSettingsDefaults> {
   emsUrl?: string;
 }
 
-export async function getSiteSettings(): Promise<SiteSettings> {
-  const result = await websiteFetch<SiteSettings | null>(`*[_type == "siteSettings"][0]`);
+export async function getSiteSettings(mode?: 'published'): Promise<SiteSettings> {
+  const result = await websiteFetch<SiteSettings | null>(`*[_id == "siteSettings"][0]`, undefined, mode);
   return result ?? {};
 }
 
@@ -200,7 +200,7 @@ export interface Page {
   content?: any[];
 }
 
-export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQuickLinks'>>, Partial<Omit<typeof aboutPageDefaults, 'aboutHistorySections'>> {
+export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQuickLinks' | 'homeShortcuts'>>, Partial<Omit<typeof aboutPageDefaults, 'aboutHistorySections'>> {
   seoTitle?: string;
   seoDescription?: string;
   useCustomContent?: boolean;
@@ -217,12 +217,11 @@ export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQui
   cardGroups?: ContentCardGroups;
   featuredImage?: SanityImage & {caption?: string};
   homeShortcuts?: HomeShortcuts;
-  homeQuickLinks?: Array<(typeof homePageDefaults.homeQuickLinks)[number] & {image?: SanityImage}>;
+  homeQuickLinks?: Array<Omit<(typeof homePageDefaults.homeQuickLinks)[number], 'imageUrl'> & {image?: SanityImage; imageUrl?: string}>;
   programsCallouts?: Partial<ReturnType<typeof getTeamCallouts>>;
   resourcesCardImages?: Partial<Record<keyof typeof supportImages, SanityImage>>;
 
   editorialCopy?: Record<string, string>;
-  newsletterSignupUrl?: string;
   newsletterArchiveUrl?: string;
   newsletterCurrentIssueUrl?: string;
   newsletterCurrentIssueLabel?: string;
@@ -234,7 +233,6 @@ export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQui
   photos?: Array<{_key: string; alt?: string; caption?: string; asset?: {url?: string}}>;
   membershipRenewalTitle?: string;
   membershipJoinButtonLabel?: string;
-  membershipEntryEezeUrl?: string;
   membershipCategoriesButtonLabel?: string;
   membershipRenewalParagraphs?: string[];
   membershipRenewalChecklistHeading?: string;
@@ -252,10 +250,8 @@ export interface SitePage extends Partial<Omit<typeof homePageDefaults, 'homeQui
   membershipInfoSections?: Array<{_key: string; title: string; text?: string; linkLabel?: string; linkUrl?: string}>;
   announcementsShowNewsletterSignup?: boolean;
   announcementsShowInstagram?: boolean;
-  announcementsNewsletterUrl?: string;
   announcementsNewsletterFrameTitle?: string;
   announcementsNewsletterFrameHeight?: number;
-  announcementsInstagramUrl?: string;
   announcementsInstagramHeading?: string;
   announcementsInstagramIntro?: string;
   donateFormUrl?: string;

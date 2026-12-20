@@ -1,0 +1,54 @@
+{
+  "/": {
+    "seoTitle": "Skating Club of San Francisco",
+    "seoDescription": "Supporting figure skaters of all levels in San Francisco. Join our community of skaters, coaches, and families."
+  },
+  "/contact": {
+    "seoTitle": "Contact Us | Skating Club of San Francisco",
+    "seoDescription": "Have a question? Reach out to the SCSF board or find us at Yerba Buena."
+  },
+  "/donate": {
+    "seoTitle": "Donate | Skating Club of San Francisco",
+    "seoDescription": "Support SCSF skaters with a donation. Every dollar helps our athletes compete, train, and grow."
+  },
+  "/resources": {
+    "seoTitle": "Club Resources | Skating Club of San Francisco",
+    "seoDescription": "Resources for SCSF members: coaches, testing information, ice time, competition resources, and more."
+  },
+  "/announcements": {
+    "seoTitle": "Announcements | Skating Club of San Francisco",
+    "seoDescription": "Stay up to date with the latest news and announcements from the Skating Club of San Francisco."
+  },
+  "/about": {
+    "seoTitle": "About Us | Skating Club of San Francisco",
+    "seoDescription": "The Skating Club of San Francisco is dedicated to the promotion of the sport of figure skating. Founded in 1932, we support skaters of all levels."
+  },
+  "/faqs": {
+    "seoTitle": "Frequently Asked Questions | Skating Club of San Francisco",
+    "seoDescription": "Quick answers to common questions about SCSF membership, testing, competitions, and more."
+  },
+  "/programs": {
+    "seoTitle": "Programs | Skating Club of San Francisco",
+    "seoDescription": "SCSF programs including Ice Theatre, Tremors performance team, skating tests, and competitions."
+  },
+  "/the-inside-edge-newsletter-archive": {
+    "seoTitle": "The Inside Edge Quarterly Newsletter | Skating Club of San Francisco",
+    "seoDescription": "Subscribe to The Inside Edge and browse archived editions of the SCSF quarterly newsletter."
+  },
+  "/scsf-coaches": {
+    "seoTitle": "SCSF Coaches | Skating Club of San Francisco",
+    "seoDescription": "Coaches who are current members of the Skating Club of San Francisco, including disciplines, PSA ratings, and contact information."
+  },
+  "/events": {
+    "seoTitle": "Events | Skating Club of San Francisco",
+    "seoDescription": "Upcoming events, galas, competitions, and test sessions hosted by the Skating Club of San Francisco."
+  },
+  "/membership": {
+    "seoTitle": "Membership | Skating Club of San Francisco",
+    "seoDescription": "Join or renew your SCSF membership. Home Club, Introductory, Associate, Parent, Coach, and more — all categories and fees listed here."
+  },
+  "/tests-passed": {
+    "seoTitle": "Tests Passed | Skating Club of San Francisco",
+    "seoDescription": "Records of skating tests passed by SCSF members, organized by year and discipline."
+  }
+}

@@ -35,7 +35,7 @@ export default defineConfig({
         parameters: [{name: 'route', type: 'string'}, {name: 'title', type: 'string'}],
         value: async (params: {route: string; title: string}, context: ReturnType<typeof useInitialValueResolverContext>) => {
           const settings = await context.getClient({apiVersion}).fetch<SiteSettings | null>(
-            '*[_type == "siteSettings"][0]', {}, {perspective: 'published'},
+            '*[_id == "siteSettings"][0]', {}, {perspective: 'published'},
           );
           return getSitePageDefaults(params.route, params.title, settings ?? {});
         },

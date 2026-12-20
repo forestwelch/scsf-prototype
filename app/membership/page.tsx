@@ -3,14 +3,11 @@ import {siteMetadata} from '@/lib/site-metadata';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
 import Link from 'next/link';
-import { getAllMembershipCategories, getSitePage } from '@/lib/sanity.queries';
+import { getAllMembershipCategories, getSitePage, getSiteSettings } from '@/lib/sanity.queries';
 import SitePageFrame from '@/components/SitePageFrame';
 import MembershipCategories from './MembershipCategories';
 
-export const generateMetadata = siteMetadata('/membership', {
-  title: 'Membership | Skating Club of San Francisco',
-  description: 'Join or renew your SCSF membership. Home Club, Introductory, Associate, Parent, Coach, and more — all categories and fees listed here.',
-});
+export const generateMetadata = siteMetadata('/membership');
 
 const policyAnchors: Record<string, string> = {
   '/volunteer-commitment': 'volunteer',
@@ -19,13 +16,14 @@ const policyAnchors: Record<string, string> = {
 };
 
 export default async function MembershipPage() {
-  const [categories, pageCopy] = await Promise.all([
+  const [categories, pageCopy, settings] = await Promise.all([
     getAllMembershipCategories(),
     getSitePage('/membership'),
+    getSiteSettings(),
   ]);
 
   const copy = getPageEditorialCopy('/membership', pageCopy?.editorialCopy);
-  const entryEezeUrl = pageCopy?.membershipEntryEezeUrl;
+  const entryEezeUrl = settings.entryEezeUrl;
   const renewalParagraphs = pageCopy?.membershipRenewalParagraphs ?? [];
   const renewalChecklist = pageCopy?.membershipRenewalChecklist ?? [];
   const infoSections = pageCopy?.membershipInfoSections ?? [];

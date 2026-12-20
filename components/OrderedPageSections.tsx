@@ -7,7 +7,7 @@ export default function OrderedPageSections({
   order?: readonly string[]
   sections: Record<string, ReactNode>
 }) {
-  const keys = new Set([...stegaClean(order ?? []), ...Object.keys(sections)])
+  const keys = new Set(stegaClean(order ?? []))
   return Array.from(keys, (key) => Object.hasOwn(sections, key)
     ? <Fragment key={key}>{sections[key]}</Fragment>
     : null)

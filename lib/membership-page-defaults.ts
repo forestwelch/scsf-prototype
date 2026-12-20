@@ -3,7 +3,6 @@ export const membershipPageDefaults = {
   title: 'Membership',
   description: 'Join or renew your SCSF membership for the 2025–26 season (July 1, 2025 – June 30, 2026).',
   membershipJoinButtonLabel: 'Join / Renew on EntryEeze →',
-  membershipEntryEezeUrl: 'http://comp.entryeeze.com/Membership/Welcome.aspx?cid=189',
   membershipCategoriesButtonLabel: 'View Membership Categories',
   membershipRenewalTitle: 'Join or Renew for 2025–26',
   membershipRenewalParagraphs: [

@@ -22,17 +22,18 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
-  const announcement = await getAnnouncementBySlug(slug, 'published');
+  const [announcement, page] = await Promise.all([getAnnouncementBySlug(slug, 'published'), getSitePage('/announcements', 'published')]);
+  const copy = getPageEditorialCopy('/announcements', page?.editorialCopy);
 
   if (!announcement) {
     return {
-      title: 'Announcement Not Found',
+      title: copy.postMissingTitle,
     };
   }
 
   return {
-    title: `${announcement.title} | SCSF Announcements`,
-    description: announcement.excerpt || 'Read the latest announcement from the Skating Club of San Francisco.',
+    title: [announcement.title, copy.postTitleSuffix].filter(Boolean).join(' | '),
+    description: announcement.excerpt || copy.postDefaultDescription,
   };
 }
 

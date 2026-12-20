@@ -1,9 +1,9 @@
 import type {FieldDefinition} from '@sanity/types'
-import {homeShortcuts} from '@/lib/home-page-defaults'
+import {shortcutNames} from '@/lib/home-page-defaults'
 import {richContent, field, required} from './fields'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
-import {editorialFields, editorialFieldName} from '@/lib/page-editorial-copy'
+import {editorialFields, editorialFieldName, isLegacyOrganizationName} from '@/lib/page-editorial-copy'
 import {pageSectionGroups} from '@/lib/page-section-order'
 import {defaultAboutLayout} from '@/lib/page-layout'
 import {cardGroups, isLegacyCardField} from '@/lib/content-cards'
@@ -14,6 +14,10 @@ import {PageEditorInput} from '../components/PageEditorInput'
 
 function fieldsFor(route: string, fields: FieldDefinition[]) {
   return fields.map((field) => ({...field, hidden: ({document}) => document?.route !== route}))
+}
+
+function isLegacyEditorialField(route: string, key: string) {
+  return isLegacyCardField(route, key) || isLegacyOrganizationName(route, key)
 }
 
 function copyFieldset(route: string, section: string) {
@@ -84,8 +88,12 @@ export default defineType({
       name: field, group: 'layout', title: 'Section order', type: 'array',
       of: [defineArrayMember({type: 'string', options: {list: sections.map(([value, title]) => ({value, title}))}})],
       hidden: ({document}) => document?.route !== route || document?.useCustomContent === true,
-      description: 'Add and drag the sections into order. Sections you leave out appear afterward in the default order.',
-      validation: (Rule) => Rule.unique(),
+      description: 'Drag the sections into the order you want visitors to see.',
+      validation: (Rule) => Rule.custom((value, {document}) => {
+        if (document?.route !== route || document.useCustomContent === true) return true
+        return (Array.isArray(value) && value.length === sections.length
+          && sections.every(([key]) => value.includes(key))) || 'Include each page section once.'
+      }),
     })),
     defineField({name: 'seoTitle', group: 'search', title: 'Browser and search title', type: 'string'}),
     defineField({name: 'seoDescription', group: 'search', title: 'Search description', type: 'text', rows: 2}),
@@ -162,7 +170,7 @@ export default defineType({
       components: {field: SectionFields},
       hidden: ({document}) => typeof document?.route !== 'string' || !editorialFields[document.route],
       fieldsets: Object.entries(editorialFields).flatMap(([route, fields]) => (
-        [...new Set(Object.entries(fields).filter(([key]) => !isLegacyCardField(route, key)).map(([, field]) => field.section))]
+        [...new Set(Object.entries(fields).filter(([key]) => !isLegacyEditorialField(route, key)).map(([, field]) => field.section))]
           .map((section) => ({
             name: copyFieldset(route, section),
             title: sectionTitles[section] ?? section.replaceAll('-', ' ').replace(/^./, (letter) => letter.toUpperCase()),
@@ -175,8 +183,8 @@ export default defineType({
             name,
             title: field.title,
             description: editorialDescriptions[name],
-            fieldset: isLegacyCardField(route, key) ? undefined : copyFieldset(route, field.section),
-            hidden: ({document}) => document?.route !== route || isLegacyCardField(route, key),
+            fieldset: isLegacyEditorialField(route, key) ? undefined : copyFieldset(route, field.section),
+            hidden: ({document}) => document?.route !== route || isLegacyEditorialField(route, key),
             type: field.kind === 'url' ? 'url' : field.kind === 'text' ? 'text' : 'string',
             ...(field.kind === 'url' ? {validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https', 'mailto']})} : {}),
           })
@@ -184,13 +192,21 @@ export default defineType({
     }),
     defineField({
       name: 'homeShortcuts', title: 'Shortcuts below the slideshow', type: 'object',
-      description: 'Open a shortcut to change its text or destination. Clear a field to restore the example shown.',
+      description: 'Open a shortcut to edit its text or destination, or turn on Hide this shortcut.',
       hidden: ({document}) => document?.route !== '/' || Boolean(document?.useCustomContent && document?.content),
-      fields: homeShortcuts.map(({name, label, href}) => defineField({
-        name, title: label, type: 'object', options: {collapsible: true, collapsed: true},
+      fields: shortcutNames.map((name) => defineField({
+        name, title: name.charAt(0).toUpperCase() + name.slice(1), type: 'object',
+        options: {collapsible: true, collapsed: true},
         fields: [
-          field.string('label', 'Link text', {placeholder: label}),
-          field.url('href', 'Link address', {placeholder: href, validation: rule => rule.uri({allowRelative: true, scheme: ['http', 'https']})}),
+          field.string('label', 'Link text', {validation: (rule) => rule.custom((value, {parent}) =>
+            (typeof parent === 'object' && parent !== null && 'hidden' in parent && parent.hidden === true) || Boolean(value?.trim()) || 'Enter link text.',
+          )}),
+          field.url('href', 'Link address', {validation: (rule) => rule
+            .uri({allowRelative: true, scheme: ['http', 'https']})
+            .custom((value, {parent}) =>
+              (typeof parent === 'object' && parent !== null && 'hidden' in parent && parent.hidden === true) || Boolean(value?.trim()) || 'Enter a link address.',
+            ),
+          }),
           field.boolean('hidden', 'Hide this shortcut'),
         ],
       })),
@@ -233,6 +249,10 @@ export default defineType({
       name: 'homeQuickLinks', title: 'Links', type: 'array', fieldset: 'homeLinks', hidden: ({document}) => document?.route !== '/',
       of: [{type: 'object', fields: [
         defineField({...websitePhoto, name: 'image', title: 'Image or icon', fields: []}),
+        field.url('imageUrl', 'Image or icon address', {
+          description: 'Used when no image is attached above.',
+          validation: (Rule) => Rule.uri({allowRelative: true, scheme: ['http', 'https']}),
+        }),
         field.string('label', 'Link text', {validation: required}),
         field.string('description', 'Short description'),
         field.url('href', 'Link address', {validation: (Rule) => Rule.required().uri({allowRelative: true, scheme: ['http', 'https']})}),
@@ -298,13 +318,10 @@ export default defineType({
     }),
     field.string('membershipJoinButtonLabel', 'Join button label', {
       fieldset: 'join',
+      description: 'Edit the destination under Website settings → Header, footer and links → Registration links.',
       hidden: ({document}) => document?.route !== '/membership',
     }),
-    field.url('membershipEntryEezeUrl', 'EntryEeze link', {
-      fieldset: 'join',
-      description: 'Address for the Membership Join button. Its label is in Join button label. The footer and competition pages use their own shared EntryEeze URL in Website settings.',
-      hidden: ({document}) => document?.route !== '/membership',
-    }),
+    field.url('membershipEntryEezeUrl', 'Former page-specific EntryEeze address', {hidden: true}),
     field.string('membershipCategoriesButtonLabel', 'Categories button label', {
       fieldset: 'join',
       description: 'Text for the Membership categories button. Its address is in Page wording → Categories button address.',
@@ -362,9 +379,7 @@ export default defineType({
     field.boolean('announcementsShowNewsletterSignup', 'Show newsletter signup', {
       hidden: ({document}) => document?.route !== '/announcements',
     }),
-    field.url('announcementsNewsletterUrl', 'Newsletter signup embed URL', {
-      hidden: ({document}) => document?.route !== '/announcements',
-    }),
+    field.url('announcementsNewsletterUrl', 'Former page-specific newsletter signup address', {hidden: true}),
     field.string('announcementsNewsletterFrameTitle', 'Newsletter signup accessibility label', {
       hidden: ({document}) => document?.route !== '/announcements',
     }),
@@ -372,8 +387,8 @@ export default defineType({
       validation: (Rule) => Rule.positive(),
       hidden: ({document}) => document?.route !== '/announcements',
     }),
-    field.boolean('announcementsShowInstagram', 'Show Instagram card', {hidden: ({document}) => document?.route !== '/announcements'}),
-    field.url('announcementsInstagramUrl', 'Instagram profile URL', {hidden: ({document}) => document?.route !== '/announcements'}),
+    field.boolean('announcementsShowInstagram', 'Show Instagram card', {description: 'Edit the profile address in Website settings → Club details → Social links.', hidden: ({document}) => document?.route !== '/announcements'}),
+    field.url('announcementsInstagramUrl', 'Former page-specific Instagram address', {hidden: true}),
     field.string('announcementsInstagramHeading', 'Instagram card heading', {
       hidden: ({document}) => document?.route !== '/announcements',
     }),
@@ -381,9 +396,7 @@ export default defineType({
       rows: 2,
       hidden: ({document}) => document?.route !== '/announcements',
     }),
-    field.url('newsletterSignupUrl', 'Zeffy signup form address', {
-      hidden: ({document}) => document?.route !== '/the-inside-edge-newsletter-archive',
-    }),
+    field.url('newsletterSignupUrl', 'Former page-specific signup address', {hidden: true}),
     field.url('newsletterArchiveUrl', 'Newsletter archive address', {
       hidden: ({document}) => document?.route !== '/the-inside-edge-newsletter-archive',
     }),

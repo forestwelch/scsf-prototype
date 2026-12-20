@@ -5,10 +5,7 @@ import EventsAgenda, {isEventTypeFilter} from './EventsAgenda';
 import { getAllEvents, getSitePage } from '@/lib/sanity.queries';
 import SitePageFrame from '@/components/SitePageFrame';
 
-export const generateMetadata = siteMetadata('/events', {
-  title: 'Events | Skating Club of San Francisco',
-  description: 'Upcoming events, galas, competitions, and test sessions hosted by the Skating Club of San Francisco.',
-});
+export const generateMetadata = siteMetadata('/events');
 
 interface EventsPageProps {
   searchParams: Promise<{type?: string | string[]}>;

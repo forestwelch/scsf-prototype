@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   const result = await submitContactFormMessage({
     input,
     getRecipient: () => websiteFetch<unknown>(
-      '*[_type == "siteSettings"][0].webmasterEmail', undefined, 'published',
+      '*[_id == "siteSettings"][0].webmasterEmail', undefined, 'published',
     ),
     apiKey: process.env.RESEND_API_KEY,
     fromEmail: process.env.RESEND_FROM_EMAIL,

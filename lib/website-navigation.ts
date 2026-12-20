@@ -24,7 +24,7 @@ export function resolveNavHref(link: NavLink): string {
 }
 
 
-export const navigationQuery = `*[_type == "navigation"][0] {
+export const navigationQuery = `*[_id == "navigation"][0] {
   items[] {
     _key, label, linkType, page->{_id, slug}, customPath, openInNewTab, highlightButton,
     children[]{_key, label, linkType, page->{_id, slug}, customPath, openInNewTab}

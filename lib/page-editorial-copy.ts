@@ -16,8 +16,12 @@ export function getPageEditorialCopy(route: string, stored?: EditorialCopy) {
   ]))
 }
 
+export function isLegacyOrganizationName(route: string, key: string) {
+  return route === '/contact' && key === 'theSkatingClubOfSan'
+}
+
 export function getEditorialCopyDefaults(route: string) {
-  return Object.fromEntries(Object.entries(editorialFields[route] ?? {}).map(([key, field]) => [
+  return Object.fromEntries(Object.entries(editorialFields[route] ?? {}).filter(([key]) => !isLegacyOrganizationName(route, key)).map(([key, field]) => [
     editorialFieldName(route, key), field.value,
   ]))
 }

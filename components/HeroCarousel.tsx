@@ -7,7 +7,6 @@ import {useState} from 'react';
 import {fieldMarker} from '@/sanity/lib/field-marker';
 import Container from './Container';
 import type {HeroSlide, SitePage} from '@/lib/sanity.queries';
-import {homePageDefaults} from '@/lib/home-page-defaults';
 import {useIsPreviewEmbedded} from './VisualEditingFrame';
 
 type SpotlightSlide = Omit<HeroSlide, 'backgroundImage'> & {mobileImageUrl?: string};
@@ -56,7 +55,7 @@ export default function HeroCarousel({slides, page, preview}: HeroCarouselProps)
     <section
       id="home-slides"
       className="bg-brand-royal-blue text-white"
-      aria-label={stegaClean(page?.homeSlidesLabel ?? homePageDefaults.homeSlidesLabel)}
+      aria-label={stegaClean(page?.homeSlidesLabel)}
     >
       <div className={`skating-trace grid items-stretch border-b-2 border-brand-golden-yellow ${hasPhoto ? "md:grid-cols-2" : ""}`}>
         {hasPhoto && (
@@ -150,7 +149,7 @@ export default function HeroCarousel({slides, page, preview}: HeroCarouselProps)
           <button
             type="button"
             onClick={() => selectAdjacentSlide(-1)}
-            aria-label={stegaClean(page?.homePreviousSlideLabel ?? homePageDefaults.homePreviousSlideLabel)}
+            aria-label={stegaClean(page?.homePreviousSlideLabel)}
             className={controlClass}
           >
             <svg aria-hidden="true" className="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -163,7 +162,7 @@ export default function HeroCarousel({slides, page, preview}: HeroCarouselProps)
                 key={_id}
                 type="button"
                 onClick={() => setSelectedId(_id)}
-                aria-label={`${stegaClean(page?.homeSlideLabel ?? homePageDefaults.homeSlideLabel)} ${index + 1}`}
+                aria-label={`${[stegaClean(page?.homeSlideLabel), index + 1].filter(Boolean).join(' ')}`}
                 aria-current={index === activeIndex ? 'true' : undefined}
                 className={controlClass}
               >
@@ -174,7 +173,7 @@ export default function HeroCarousel({slides, page, preview}: HeroCarouselProps)
           <button
             type="button"
             onClick={() => selectAdjacentSlide(1)}
-            aria-label={stegaClean(page?.homeNextSlideLabel ?? homePageDefaults.homeNextSlideLabel)}
+            aria-label={stegaClean(page?.homeNextSlideLabel)}
             className={controlClass}
           >
             <svg aria-hidden="true" className="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

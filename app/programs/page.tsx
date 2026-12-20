@@ -2,7 +2,6 @@ import ExternalResourceLink from '@/components/ExternalResourceLink';
 import OrderedPageSections from '@/components/OrderedPageSections';
 import {siteMetadata} from '@/lib/site-metadata';
 import ContentCards from '@/components/ContentCards';
-import {legacyCardGroups} from '@/lib/content-cards';
 import {isVisualPreview} from '@/sanity/lib/website-fetch';
 import {getPageEditorialCopy} from '@/lib/page-editorial-copy';
 import Container from '@/components/Container';
@@ -10,20 +9,16 @@ import Link from 'next/link';
 import { getSiteSettings, getSitePage } from '@/lib/sanity.queries';
 import SitePageFrame from '@/components/SitePageFrame';
 
-export const generateMetadata = siteMetadata('/programs', {
-  title: 'Programs | Skating Club of San Francisco',
-  description: 'SCSF programs including Ice Theatre, Tremors performance team, skating tests, and competitions.',
-});
+export const generateMetadata = siteMetadata('/programs');
 
 export default async function ProgramsPage() {
   const [settings, pageCopy] = await Promise.all([getSiteSettings(), getSitePage('/programs')]);
   const emsUrl = settings.emsUrl;
   const copy = getPageEditorialCopy('/programs', pageCopy?.editorialCopy);
   const preview = await isVisualPreview();
-  const legacy = legacyCardGroups('/programs', copy, pageCopy ?? {});
-  const teams = pageCopy?.cardGroups?.teams ?? legacy.teams ?? {};
-  const skateSf = pageCopy?.cardGroups?.skateSf ?? legacy.skateSf ?? {};
-  const testTypes = pageCopy?.cardGroups?.testTypes ?? legacy.testTypes ?? {};
+  const teams = pageCopy?.cardGroups?.teams ?? {};
+  const skateSf = pageCopy?.cardGroups?.skateSf ?? {};
+  const testTypes = pageCopy?.cardGroups?.testTypes ?? {};
 
   return (
     <SitePageFrame route="/programs" page={pageCopy}>

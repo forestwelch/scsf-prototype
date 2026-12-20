@@ -38,7 +38,12 @@ export default async function Header() {
             </span>
           </Link>
 
-          <HeaderNav items={navItems} mobileMenuLabel={settings.mobileMenuLabel} />
+          <HeaderNav items={navItems} labels={{
+            mobileMenuLabel: settings.mobileMenuLabel,
+            mobileMenuAccessibleLabel: settings.mobileMenuAccessibleLabel,
+            desktopNavigationLabel: settings.desktopNavigationLabel,
+            mobileNavigationLabel: settings.mobileNavigationLabel,
+          }} />
         </div>
       </Container>
     </header>

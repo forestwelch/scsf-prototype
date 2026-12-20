@@ -21,14 +21,14 @@ export default defineType({
       name: "bio",
       title: "Bio",
       type: "array",
-      description: 'Coach biography. Older records also store the rink and PSA ratings here; use the fields below for those columns.',
+      description: 'Use the dedicated Rink and PSA ratings fields to update the public table.',
       of: [{ type: "block" }],
     }),
     field.string("rink", "Rink", {
-      description: "Shown in the Rink column on the coaches page. Leave blank to use the value stored in older Bios.",
+      description: "Shown in the Rink column on the coaches page.",
     }),
     field.string("psaRatings", "PSA ratings", {
-      description: "Shown in the PSA Ratings column on the coaches page. Leave blank to use the value stored in older Bios.",
+      description: "Shown in the PSA Ratings column on the coaches page.",
     }),
     defineField({
       name: "specialties",

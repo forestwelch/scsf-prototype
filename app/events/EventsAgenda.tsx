@@ -55,7 +55,7 @@ export default function EventsAgenda({ events, copy, activeType }: EventsAgendaP
   return (
     <>
       {(activeType || filterTypes.length > 1) && (
-        <nav aria-label="Filter events by type" className="mb-10">
+        <nav aria-label={copy.filterLabel} className="mb-10">
           <ul className="flex flex-wrap gap-2">
             <li>
               <Link
