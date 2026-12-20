@@ -22,6 +22,9 @@ test('public navigation and FAQ work without overflow or browser errors', async 
   const controls = spotlight.getByRole('button', {name: /previous slide|next slide|go to slide/i})
   await expect(controls).toHaveCount(process.env.SCSF_SMOKE_ONLY === '1' ? 0 : 4)
   await expect(page.getByRole('navigation', {name: 'Club editors', includeHidden: true})).toHaveCount(0)
+  await expect(page.getByRole('heading', {name: 'Quick Links', exact: true})).toHaveCount(1)
+  const footerNav = page.getByRole('contentinfo').getByRole('navigation', {name: 'Quick Links'})
+  await expect(footerNav.getByRole('link', {name: 'FAQs'})).toHaveAttribute('href', '/faqs')
   await expectNoHorizontalOverflow(page, 'Home')
 
   const toggle = page.getByRole('button', {name: 'Toggle menu', exact: true})

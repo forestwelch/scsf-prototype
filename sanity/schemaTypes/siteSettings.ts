@@ -104,9 +104,9 @@ export default defineType({
     field.string("headerTitle", "Club name, first line", {fieldset: "header"}),
     field.string("headerSubtitle", "Club name, second line", {fieldset: "header"}),
     field.string("footerContactHeading", "Contact heading", {fieldset: "footer", description: usedIn(footer)}),
-    field.string("footerLinksHeading", "Quick links heading", {fieldset: "footer"}),
+    field.string("footerLinksHeading", "Footer navigation label for screen readers", {fieldset: "footer"}),
     defineField({
-      name: "footerLinks", title: "Quick links", type: "array", fieldset: "footer",
+      name: "footerLinks", title: "Footer navigation links", type: "array", fieldset: "footer",
       of: [{type: "object", fields: [
         field.string("label", "Link text", {validation: required}),
         field.url("href", "Link address", {validation: (Rule) => Rule.required().uri({allowRelative: true, scheme: ["http", "https"]})}),
