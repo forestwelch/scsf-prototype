@@ -5,7 +5,7 @@ const port = process.env.SCSF_PLAYWRIGHT_PORT || '3142'
 const baseURL = `http://127.0.0.1:${port}`
 const smokeSpec = '**/smoke.browser.ts'
 const touchChrome = {...devices['Desktop Chrome'], isMobile: true, hasTouch: true}
-// Screenshots use overlay scrollbars to match baselines and smoke exercises classic 15px gutters.
+// Exercise classic scrollbars even on Macs with overlay scrollbars.
 const smokeProjects = [
   {name: 'smoke-mobile', use: {...touchChrome, viewport: {width: 375, height: 812}}},
   {name: 'smoke-tablet', use: {...touchChrome, viewport: {width: 768, height: 1024}}},
@@ -44,7 +44,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         viewport: {width: 1280, height: 900},
-        launchOptions: {args: ['--enable-features=OverlayScrollbar']},
+        launchOptions: {args: ['--disable-features=OverlayScrollbar']},
       },
     },
     {name: 'mobile', testIgnore: smokeSpec, use: {...devices['Pixel 7'], viewport: {width: 390, height: 844}}},

@@ -7,7 +7,8 @@ Verified the baseline with `git fetch origin` and `git merge-base --is-ancestor 
 | DESIGN-01 | Staged | task/DESIGN-01 | d396237616f36c207ef725399e879853cf995bb1 pushed with `git push origin HEAD:staging` after `git fetch origin` and `git rebase origin/staging` (already current). See checks below. | None | None |
 | DESIGN-02 | Staged | task/DESIGN-02 | c381f2e18f9092b2ddd773c325834b0c8578ef92 pushed to staging. Checks below. | None | None |
 | DESIGN-03 | Staged | task/DESIGN-03 | fd93f0925631f367aed98afeb724f132bda13a7c pushed to staging. See verification below. | None | Awaiting staging checks and deployment for release. |
-| DESIGN-04 | Active | task/DESIGN-04 | Pin Chromium overlay scrollbars for desktop screenshots and classic scrollbars for desktop smoke. Verify with lint and full test suite. | playwright.config.ts | None |
+| DESIGN-04 | Staged | task/DESIGN-04 | ba66a27e3734a716b55178197b34deec955bc3d2 deployed to preview. GitHub regression failed. | None | Follow-up DESIGN-05 |
+| DESIGN-05 | Active | task/DESIGN-05 | Normalize desktop screenshot scrollbar width before paint. Prove with classic scrollbars, unchanged baselines, lint and full suite. | playwright.config.ts, visual-tests/fixtures/browser.ts | None |
 
 ## DESIGN-01
 
@@ -48,3 +49,11 @@ Newsreader display type uses local optional loading. The history timeline uses e
 ## DESIGN-04
 
 Verified baseline b943e7767c7270e9045b0e6fe10b168fd89591c4 with `git fetch origin` and `git merge-base --is-ancestor origin/main origin/staging`. [Regression run](https://github.com/forestwelch/scsf-prototype/actions/runs/50555566350) failed on 21 desktop comparisons. Chromium reproduced the 15 px difference with classic scrollbars and the stable gutter.
+
+## DESIGN-05
+
+Verified ba66a27e3734a716b55178197b34deec955bc3d2 with `git fetch origin` and `git merge-base --is-ancestor origin/main origin/staging`. [GitHub regression](https://github.com/forestwelch/scsf-prototype/actions/runs/50560068791) still rendered a 15 px classic gutter on 21 desktop screenshots. A local Chromium probe with classic scrollbars forced measured 1265 px before and 1280 px after applying scrollbar-width before first paint.
+
+Both desktop projects now force classic scrollbars. The screenshot fixture sets scrollbar-width before first paint. Native smoke tests retain the full gutter. The local homepage at http://127.0.0.1:3280 measured 1265 px with the gutter and 1280 px in the screenshot fixture, with stable gutter CSS in both. No application, snapshot or threshold changes.
+
+`bun install --frozen-lockfile`, `bunx tsc --noEmit --pretty false`, `bun run lint`, `DEBUG=pw:browser bun run test` and `git diff --check` passed. 49 unit tests and 145 browser tests passed, 28 skipped. Launch logs confirmed classic scrollbar flags. `git fetch origin` and `git rebase --autostash origin/staging` confirmed the baseline was unchanged. The local DESIGN-04 handoff commit acf4262 is superseded by this updated row.
