@@ -4,11 +4,11 @@ Verified the baseline with `git fetch origin` and `git merge-base --is-ancestor 
 
 | Task | Status | Branch | Staging evidence | Active locks | Blockers |
 |---|---|---|---|---|---|
-| DESIGN-01 | Staged | task/DESIGN-01 | d396237616f36c207ef725399e879853cf995bb1 pushed with `git push origin HEAD:staging` after `git fetch origin` and `git rebase origin/staging` (already current). See checks below. | None | None |
-| DESIGN-02 | Staged | task/DESIGN-02 | c381f2e18f9092b2ddd773c325834b0c8578ef92 pushed to staging. Checks below. | None | None |
-| DESIGN-03 | Staged | task/DESIGN-03 | fd93f0925631f367aed98afeb724f132bda13a7c pushed to staging. See verification below. | None | Awaiting staging checks and deployment for release. |
-| DESIGN-04 | Staged | task/DESIGN-04 | ba66a27e3734a716b55178197b34deec955bc3d2 deployed to preview. GitHub regression failed. | None | Follow-up DESIGN-05 |
-| DESIGN-05 | Staged | task/DESIGN-05 | 6c980c10402eb56ed9de541782b10879a8caf252 pushed with `git push origin HEAD:staging`. Checks below. | None | Awaiting staging verification. |
+| DESIGN-01 | Done | task/DESIGN-01 | d396237616f36c207ef725399e879853cf995bb1 pushed with `git push origin HEAD:staging` after `git fetch origin` and `git rebase origin/staging` (already current). See checks below. Production [6c980c1](https://github.com/forestwelch/scsf-prototype/commit/6c980c10402eb56ed9de541782b10879a8caf252) [verified on Vercel](https://vercel.com/forests-projects-99e1a069/scsf-prototype/AfDyMmuRsVGzFS5YfJNhH3yqMGD3). | None | None |
+| DESIGN-02 | Done | task/DESIGN-02 | c381f2e18f9092b2ddd773c325834b0c8578ef92 pushed to staging. Checks below. Production [6c980c1](https://github.com/forestwelch/scsf-prototype/commit/6c980c10402eb56ed9de541782b10879a8caf252) [verified on Vercel](https://vercel.com/forests-projects-99e1a069/scsf-prototype/AfDyMmuRsVGzFS5YfJNhH3yqMGD3). | None | None |
+| DESIGN-03 | Done | task/DESIGN-03 | fd93f0925631f367aed98afeb724f132bda13a7c pushed to staging. See verification below. Production [6c980c1](https://github.com/forestwelch/scsf-prototype/commit/6c980c10402eb56ed9de541782b10879a8caf252) [verified on Vercel](https://vercel.com/forests-projects-99e1a069/scsf-prototype/AfDyMmuRsVGzFS5YfJNhH3yqMGD3). | None | None |
+| DESIGN-04 | Done | task/DESIGN-04 | ba66a27e3734a716b55178197b34deec955bc3d2 deployed to preview. GitHub regression failed. Production [6c980c1](https://github.com/forestwelch/scsf-prototype/commit/6c980c10402eb56ed9de541782b10879a8caf252) [verified on Vercel](https://vercel.com/forests-projects-99e1a069/scsf-prototype/AfDyMmuRsVGzFS5YfJNhH3yqMGD3). | None | None |
+| DESIGN-05 | Done | task/DESIGN-05 | 6c980c10402eb56ed9de541782b10879a8caf252 pushed with `git push origin HEAD:staging`. Checks below. Production [6c980c1](https://github.com/forestwelch/scsf-prototype/commit/6c980c10402eb56ed9de541782b10879a8caf252) [verified on Vercel](https://vercel.com/forests-projects-99e1a069/scsf-prototype/AfDyMmuRsVGzFS5YfJNhH3yqMGD3). | None | None |
 
 ## DESIGN-01
 
@@ -57,3 +57,12 @@ Verified ba66a27e3734a716b55178197b34deec955bc3d2 with `git fetch origin` and `g
 Both desktop projects now force classic scrollbars. The screenshot fixture sets scrollbar-width before first paint. Native smoke tests retain the full gutter. The local homepage at http://127.0.0.1:3280 measured 1265 px with the gutter and 1280 px in the screenshot fixture, with stable gutter CSS in both. No application, snapshot or threshold changes.
 
 `bun install --frozen-lockfile`, `bunx tsc --noEmit --pretty false`, `bun run lint`, `DEBUG=pw:browser bun run test` and `git diff --check` passed. 49 unit tests and 145 browser tests passed, 28 skipped. Launch logs confirmed classic scrollbar flags. `git fetch origin` and `git rebase --autostash origin/staging` confirmed the baseline was unchanged. The local DESIGN-04 handoff commit acf4262 is superseded by this updated row.
+
+## Production verification for DESIGN-01 through DESIGN-05
+
+[Staging](https://github.com/forestwelch/scsf-prototype/actions/runs/50561091786) and [main](https://github.com/forestwelch/scsf-prototype/actions/runs/50562087029) passed for `6c980c10402eb56ed9de541782b10879a8caf252`. DESIGN-05 resolved the DESIGN-04 screenshot failures. Vercel showed the exact commit as Current for [production](https://scsf-prototype.vercel.app). The staging alias served the same revision. Studio opened Pages → Home → Shortcuts below the slideshow without any edits.
+
+- `node /tmp/prod6c98.cjs` checked all five slides, four shortcuts and the history link on production. At 375×812, 768×1024 and 1440×900 the heading, action, controls, shortcuts and news stayed in place. No load shifts or horizontal overflow were observed.
+- At 320×812 changing text size after load caused a reflow. `node /tmp/prod6c98zoom.cjs` set 200% text before first paint and confirmed zero observed shifts, stable slide positions and no horizontal overflow.
+- `curl -sSL -o /dev/null -w '%{http_code}' https://scsf-prototype.vercel.app/{about,membership,contact,resources,programs,events,studio}` checked each path individually. All seven returned 200. No production content was changed.
+- `git branch -a --no-merged origin/main`, `git worktree list --porcelain`, per-checkout `git status --porcelain` and `gh pr list --state open` found no open PRs or unmerged feature commits. The only outstanding commits were handoff records acf4262 (superseded) and 6a766ce (included in the closing documentation). Older local edits in the primary and NOTES-03 checkouts remain untouched.
