@@ -1,42 +1,31 @@
-# Skating Club of San Francisco website
+# Skating Club of San Francisco
 
-This is the Next.js site and its Sanity Studio. Vercel deploys the website.
-Club editors can publish content from [Studio](https://scsf-prototype.vercel.app/studio).
+For content changes, [open Studio](https://scsf-prototype.vercel.app/studio),
+edit the page, and publish. No code deploy is needed.
 
-## Make a change
+## Ship code
 
-Use the [feature request form](https://github.com/forestwelch/scsf-prototype/issues/new?template=feature.yml)
-or work directly from a request in chat. Include the page and the result you
-want. A contributor can implement it, run the relevant checks, and push a branch
-for a Vercel preview. Merge verified changes into `main` to deploy to production.
+On `main`, run `git pull --ff-only`. Make the edit and check what changed.
+Stage the files you edited, commit, and run `git push`. Vercel builds and
+deploys each push to `main`. Check the live page once the deployment finishes.
 
-```sh
-bun install --frozen-lockfile
-bun run dev:fixture
-```
+## Run locally
 
-Open [localhost:3000](http://localhost:3000). The fixture server uses local
-content and needs no Sanity credentials. To develop against Sanity, use
-`bun dev` and set the following in `.env.local`:
+Use `bun install --frozen-lockfile` for setup and `bun run dev:fixture` for
+[local development](http://localhost:3000) without credentials.
+For Sanity, run `bun dev` with these values in `.env.local`.
 
 ```dotenv
 NEXT_PUBLIC_SANITY_PROJECT_ID=xi18pbe1
 NEXT_PUBLIC_SANITY_DATASET=staging
 ```
 
-For draft preview, set the server-only `SANITY_API_READ_TOKEN` and add the site's
-origin to the Sanity project's allowed CORS origins. Keep tokens out of Git.
+Draft previews require a server-only `SANITY_API_READ_TOKEN` and an allowed
+CORS origin. Use the staging dataset for test writes.
 
-| Command | What it checks |
-| --- | --- |
-| `bun run check` | Lint, unit tests, and a browser smoke check at three widths |
-| `bun run test` | Unit tests and the full Chromium regression suite, including macOS screenshots |
-| `bun run build` | Production build using the configured Sanity dataset |
-| `bun run audit:site-parity <url>` | Published Sanity fields, page responses, and internal destinations |
-| `bun run seed:site-pages` | Dry run for missing built-in page content and settings |
-
-The pre-commit hook checks the staged diff. GitHub Actions runs the full
-regression suite for pull requests and pushes to `main` or `staging`.
+Run a focused test with `bun test tests/<file>`. For broader changes,
+`bun run check` runs lint, unit tests, and browser smoke tests. Run the full
+suite with `bun run test` on macOS or start **Site regression** in GitHub Actions.
 
 ## Edit in Studio
 
@@ -79,13 +68,3 @@ Contact uses the published **Website Contact Email**. To enable web form
 delivery, set the server-only `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in Vercel.
 The sender must be verified with Resend. Without those credentials the page
 shows the club's direct email link.
-
-## Deployment and data
-
-Use the matching Sanity dataset when auditing a deployment. Test editable
-content with disposable staging records. For a backfill, inspect the dry run
-with a token that can read drafts and releases before applying on staging.
-Publish only the intended live changes.
-
-The original WordPress import scripts and exports remain available at
-[commit 8b5d0ba](https://github.com/forestwelch/scsf-prototype/tree/8b5d0ba/scripts).

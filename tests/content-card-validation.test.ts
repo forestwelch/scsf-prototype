@@ -25,7 +25,7 @@ function validateUri(value: string | undefined, allowRelative: boolean): boolean
   return allowed.some((s) => s.test(scheme))
 }
 
-describe('STUDIO-09 ContentCard currentImageUrl validation', () => {
+describe('ContentCard currentImageUrl validation', () => {
   test('field is editable so editors can clear an invalid legacy value', () => {
     expect(currentImageUrlField).toBeDefined()
     expect(currentImageUrlField.readOnly).not.toBe(true)

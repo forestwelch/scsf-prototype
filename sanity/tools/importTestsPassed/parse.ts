@@ -1,12 +1,3 @@
-/**
- * Parsing logic for the "Import Tests Passed" Studio tool.
- *
- * The classification rules here (dance pattern list, honors/distinction
- * marker convention) are intentionally kept in sync with
- * scripts/migrate-tests-passed.mjs, which used the same rules against the
- * old WordPress tables. Keep the two in sync if the club's naming
- * conventions change.
- */
 export type TestType = 'moves' | 'freeskate' | 'dance'
 export type Distinction = 'none' | 'honors' | 'distinction'
 

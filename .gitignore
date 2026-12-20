@@ -48,9 +48,5 @@ public/uploads/
 /playwright-report/
 /test-results/
 
-# Restored from skills-lock.json. Keep the local pstack entry point in Git.
-/.agents/skills/*
-!/.agents/skills/pstack/
-
-# Local audit output
+/.agents/
 /.audit/

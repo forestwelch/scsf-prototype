@@ -1,13 +1,7 @@
 name: Site regression
 
 on:
-  push:
-    branches: [main, staging]
-  pull_request:
-
-concurrency:
-  group: regression-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  workflow_dispatch:
 
 permissions:
   contents: read

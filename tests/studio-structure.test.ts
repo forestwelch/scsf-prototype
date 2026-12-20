@@ -96,7 +96,7 @@ const aboutMenu = {
   ],
 }
 
-describe('STUDIO-03 Studio tree grouping', () => {
+describe('Studio tree grouping', () => {
   test('folds FAQs under About with page copy and Q&A together', () => {
     const nodes = buildTree(aboutMenu)
     const faqs = nodes.find((n) => n.id === 'faqs')
@@ -145,7 +145,7 @@ describe('STUDIO-03 Studio tree grouping', () => {
   })
 })
 
-describe('STUDIO-04 Tests group dedup', () => {
+describe('Tests group dedup', () => {
   const testsMenu = {
     items: [
       {
