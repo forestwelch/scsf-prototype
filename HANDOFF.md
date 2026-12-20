@@ -8,7 +8,7 @@ Verified the baseline with `git fetch origin` and `git merge-base --is-ancestor 
 | DESIGN-02 | Staged | task/DESIGN-02 | c381f2e18f9092b2ddd773c325834b0c8578ef92 pushed to staging. Checks below. | None | None |
 | DESIGN-03 | Staged | task/DESIGN-03 | fd93f0925631f367aed98afeb724f132bda13a7c pushed to staging. See verification below. | None | Awaiting staging checks and deployment for release. |
 | DESIGN-04 | Staged | task/DESIGN-04 | ba66a27e3734a716b55178197b34deec955bc3d2 deployed to preview. GitHub regression failed. | None | Follow-up DESIGN-05 |
-| DESIGN-05 | Active | task/DESIGN-05 | Normalize desktop screenshot scrollbar width before paint. Prove with classic scrollbars, unchanged baselines, lint and full suite. | playwright.config.ts, visual-tests/fixtures/browser.ts | None |
+| DESIGN-05 | Staged | task/DESIGN-05 | 6c980c10402eb56ed9de541782b10879a8caf252 pushed with `git push origin HEAD:staging`. Checks below. | None | Awaiting staging verification. |
 
 ## DESIGN-01
 
